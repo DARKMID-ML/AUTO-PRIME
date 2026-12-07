@@ -83,7 +83,7 @@ export default function NavbarAtelier() {
       </div>
 
       {ouvert && (
-        <div className="max-h-[calc(100svh-5rem)] overflow-y-auto border-b-2 border-[color:var(--at-ink)] bg-[color:var(--at-paper)] px-5 py-4 md:hidden">
+        <div className="max-h-[calc(100svh-5rem)] animate-slide-down overflow-y-auto border-b-2 border-[color:var(--at-ink)] bg-[color:var(--at-paper)] px-5 py-4 md:hidden">
           <nav className="space-y-0.5" aria-label="Navigation principale">
             {navLinks.map((lien) => (
               <NavLink

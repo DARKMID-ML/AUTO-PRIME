@@ -26,7 +26,7 @@ function labelStatut(statut: StatutDevis) {
 }
 
 export default function AdminDevis() {
-  const { devis, changerStatut, supprimer, enLigne } = useDevis();
+  const { devis, changerStatut, supprimer, enLigne, erreur } = useDevis();
   const [filtre, setFiltre] = useState<"" | StatutDevis>("");
 
   const affiches = (filtre === "" ? devis : devis.filter((d) => d.statut === filtre))
@@ -62,13 +62,22 @@ export default function AdminDevis() {
             className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${
               enLigne ? "bg-green-100 text-green-700" : "bg-orange-100 text-orange-700"
             }`}
-            title={enLigne ? "Lecture depuis le serveur" : "Serveur éteint — boîte locale"}
+            title={enLigne ? "Lecture depuis le serveur" : "Serveur injoignable — aucune donnée affichée"}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${enLigne ? "bg-green-600" : "bg-orange-600"}`} aria-hidden="true" />
-            {enLigne ? "Serveur" : "Local"}
+            {enLigne ? "Serveur" : "Hors ligne"}
           </span>
         </p>
       </div>
+
+      {erreur && (
+        <p
+          role="alert"
+          className="bg-red-50 border border-brand-red/30 text-brand-red text-sm font-medium rounded-xl px-4 py-3"
+        >
+          {erreur}
+        </p>
+      )}
 
       {/* Onglets de filtre */}
       <div className="flex flex-wrap gap-2">

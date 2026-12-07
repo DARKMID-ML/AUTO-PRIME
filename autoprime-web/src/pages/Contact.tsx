@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { mailtoHref, telHref } from '@/config/site';
 import { adresseComplete, useEntreprise } from '@/config/entreprise';
 import { apiSend } from '@/config/api';
@@ -8,6 +8,10 @@ export default function Contact() {
     const entreprise = useEntreprise();
     // Envoi du message : formulaire maison branché sur POST /api/contact
     // (repli Formspree conservé dans SITE.formspreeContact pour le futur).
+    useEffect(() => {
+      document.title = "Contact — AutoPrime";
+    }, []);
+
     const [envoi, setEnvoi] = useState<'repos' | 'enCours' | 'ok' | 'echec'>('repos');
 
     async function envoyer(event: React.FormEvent<HTMLFormElement>) {

@@ -1,8 +1,11 @@
 package com.autoprime.controller;
 
+import com.autoprime.config.AccesRole;
 import com.autoprime.dto.ContactDTO;
 import com.autoprime.service.ContactService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,12 +32,18 @@ public class ContactController {
     }
 
     @GetMapping
-    public List<ContactDTO> getAll() {
-        return service.getAll();
+    public ResponseEntity<List<ContactDTO>> getAll(HttpServletRequest requete) {
+        if (!AccesRole.peutTraiterDemandes(requete)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        return ResponseEntity.ok(service.getAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ContactDTO> getById(@PathVariable Long id) {
+    public ResponseEntity<ContactDTO> getById(@PathVariable Long id, HttpServletRequest requete) {
+        if (!AccesRole.peutTraiterDemandes(requete)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         ContactDTO message = service.getById(id);
         return message == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(message);
     }
@@ -48,7 +57,11 @@ public class ContactController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ContactDTO> update(@PathVariable Long id,
-                                             @Valid @RequestBody ContactDTO dto) {
+                                             @Valid @RequestBody ContactDTO dto,
+                                             HttpServletRequest requete) {
+        if (!AccesRole.peutTraiterDemandes(requete)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         if (service.getById(id) == null) {
             return ResponseEntity.notFound().build();
         }
@@ -59,13 +72,21 @@ public class ContactController {
     /** Marque un message comme lu / archivé. */
     @PatchMapping("/{id}/statut")
     public ResponseEntity<ContactDTO> changerStatut(@PathVariable Long id,
-                                                    @RequestBody Map<String, String> corps) {
+                                                    @RequestBody Map<String, String> corps,
+                                                    HttpServletRequest requete) {
+        if (!AccesRole.peutTraiterDemandes(requete)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         ContactDTO modifie = service.changerStatut(id, corps.getOrDefault("statut", "read"));
         return modifie == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(modifie);
     }
 
+    /** Supprimer un message est réservé à l'administrateur (ou au mainteneur). */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id, HttpServletRequest requete) {
+        if (!AccesRole.peutAdministrer(requete)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         if (service.getById(id) == null) {
             return ResponseEntity.notFound().build();
         }

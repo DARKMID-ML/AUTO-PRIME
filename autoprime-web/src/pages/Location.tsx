@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect } from "react"
 import { useVehicules } from "@/hooks/useVehicules"
 import { type Vehicule } from "../types/vehicule"
 import PageHeader from "@/components/PageHeader"
@@ -50,6 +50,10 @@ const correspondPlaces = (places: string, tranche: string) => {
 export default function Location() {
     // --- DONNÉES : uniquement les véhicules en location (API + repli local) ---
     const { vehicules } = useVehicules()
+    useEffect(() => {
+        document.title = "Location — AutoPrime";
+    }, [])
+
     const vehiculesLocation = useMemo(
         () => vehicules.filter((v) => v.service === "Location"),
         [vehicules]

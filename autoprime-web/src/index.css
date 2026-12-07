@@ -54,6 +54,15 @@
   --animate-bob: bob 4s ease-in-out infinite;
   --animate-line-pulse: line-pulse 2.8s ease-in-out infinite;
   --animate-soft-glow: soft-glow 4.5s ease-in-out infinite;
+
+  /* Entrées courtes pour les compositions Atelier / Catalogue */
+  --animate-line-grow: line-grow 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-down: slide-down 0.26s cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-rail-grow: rail-grow 0.35s cubic-bezier(0.2, 0, 0, 1) both;
+
+  /* Hachures techniques qui défilent lentement (fond de CTA Atelier) */
+  --animate-stripe-drift: stripe-drift 18s linear infinite;
 }
 
 @keyframes ken-burns {
@@ -159,6 +168,36 @@
 @keyframes soft-glow {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
+}
+
+/* Trait qui se déploie de gauche à droite (filets d'acier, séparateurs) */
+@keyframes line-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Ouverture d'un panneau (menu mobile) */
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Montée courte pour les éléments révélés (grilles denses) */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Barre latérale active qui pousse depuis le haut (filtres catalogue) */
+@keyframes rail-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+/* Hachures qui glissent en diagonale (ambiance atelier) */
+@keyframes stripe-drift {
+  from { background-position: 0 0; }
+  to { background-position: 48px 48px; }
 }
 
 /* ---------- Refonte premium : utilitaires ---------- */
@@ -272,10 +311,59 @@
   transform: translateY(0);
 }
 
+/* Variantes directionnelles (Atelier / Catalogue) */
+.reveal--left { transform: translateX(-36px); }
+.reveal--right { transform: translateX(36px); }
+.reveal--zoom { transform: scale(0.94); }
+.reveal--wipe {
+  transform: none;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  will-change: clip-path, opacity;
+}
+.reveal--wipe.is-visible { clip-path: inset(0 0 0 0); }
+.reveal--left.is-visible,
+.reveal--right.is-visible,
+.reveal--zoom.is-visible { transform: translateX(0) scale(1); }
+
+/* Rythmes : Atelier = posé mais net, Catalogue = vif et dense */
+.reveal--snappy { transition-duration: 0.5s; }
+.reveal--quick { transition-duration: 0.36s; }
+
+/* Trait qui se déploie (filets de section) */
+.line-grow {
+  transform-origin: left center;
+  animation: var(--animate-line-grow);
+}
+
+/* Trait qui se déploie quand le bloc Reveal parent devient visible */
+.line-reveal {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.is-visible .line-reveal {
+  transform: scaleX(1);
+}
+
 /* Respect des préférences d'accessibilité */
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal,
+  .reveal--left,
+  .reveal--right,
+  .reveal--zoom,
+  .reveal--wipe {
     opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+  .line-grow {
+    animation: none;
+    transform: none;
+  }
+  .line-reveal,
+  .is-visible .line-reveal {
     transform: none;
     transition: none;
   }
@@ -305,6 +393,11 @@
   .animate-bob,
   .animate-line-pulse,
   .animate-soft-glow,
+  .animate-line-grow,
+  .animate-slide-down,
+  .animate-rise,
+  .animate-rail-grow,
+  .animate-stripe-drift,
   .text-gradient-animated,
   .btn-premium::after,
   .card-shine::after,

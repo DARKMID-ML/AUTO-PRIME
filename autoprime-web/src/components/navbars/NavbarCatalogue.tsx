@@ -175,7 +175,7 @@ export default function NavbarCatalogue() {
       </div>
 
       {isMenuOpen && (
-        <div className="md:hidden bg-white border-b border-black/10 animate-fade-in">
+        <div className="md:hidden bg-white border-b border-black/10 animate-slide-down">
           {rechercheDisponible && (
           <form onSubmit={lancerRecherche} className="flex items-stretch border-b border-black/10" role="search">
             <label className="sr-only" htmlFor="nav-recherche-mobile">Rechercher un véhicule</label>

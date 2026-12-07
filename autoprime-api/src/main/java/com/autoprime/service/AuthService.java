@@ -4,7 +4,10 @@ import com.autoprime.dto.CompteCreeDTO;
 import com.autoprime.dto.CompteDTO;
 import com.autoprime.entity.Compte;
 import com.autoprime.repository.CompteRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +46,8 @@ public class AuthService {
         }
     }
 
+    private static final Logger LOG = LoggerFactory.getLogger(AuthService.class);
+
     private static final String ROLE_ADMIN = "admin";
     private static final String ROLE_VENDEUR = "vendeur";
 
@@ -54,6 +59,8 @@ public class AuthService {
 
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
     private final SecureRandom aleatoire = new SecureRandom();
+    /** Hachage des mots de passe (BCrypt, sel aléatoire inclus). */
+    private final BCryptPasswordEncoder encodeur = new BCryptPasswordEncoder();
     private final CompteRepository compteRepository;
 
     private final String devIdentifiant;
@@ -61,14 +68,18 @@ public class AuthService {
     private final long dureeHeures;
 
     public AuthService(
-            @Value("${app.auth.dev.identifiant}") String devIdentifiant,
-            @Value("${app.auth.dev.mot-de-passe}") String devMotDePasse,
+            @Value("${app.auth.dev.identifiant:}") String devIdentifiant,
+            @Value("${app.auth.dev.mot-de-passe:}") String devMotDePasse,
             @Value("${app.auth.duree-session-heures:12}") long dureeHeures,
             CompteRepository compteRepository) {
-        this.devIdentifiant = devIdentifiant;
-        this.devMotDePasse = devMotDePasse;
+        this.devIdentifiant = devIdentifiant == null ? "" : devIdentifiant.trim();
+        this.devMotDePasse = devMotDePasse == null ? "" : devMotDePasse;
         this.dureeHeures = dureeHeures;
         this.compteRepository = compteRepository;
+        if (!compteDevActif()) {
+            // Facultatif en production : on prévient sans faire échouer le démarrage.
+            LOG.warn("Compte technique `dev` désactivé : DEV_IDENTIFIANT / DEV_MOT_DE_PASSE ne sont pas renseignés.");
+        }
     }
 
     /**
@@ -84,14 +95,13 @@ public class AuthService {
             return Optional.empty();
         }
 
-        if (egal(id, devIdentifiant) && egalSecret(motDePasse, devMotDePasse)) {
+        if (compteDevActif() && egal(id, devIdentifiant) && egalSecret(motDePasse, devMotDePasse)) {
             return Optional.of(ouvrirSession(id, "Développeur", "dev"));
         }
 
         return compteRepository.findByIdentifiant(id)
                 .filter(compte -> Boolean.TRUE.equals(compte.getActif()))
-                .filter(compte -> compte.getMotDePasseHash() != null)
-                .filter(compte -> egalSecret(hacherMotDePasse(motDePasse), compte.getMotDePasseHash()))
+                .filter(compte -> verifierMotDePasse(motDePasse, compte))
                 .map(compte -> ouvrirSession(compte.getIdentifiant(), nomAffiche(compte), compte.getRole()));
     }
 
@@ -133,7 +143,7 @@ public class AuthService {
                 || !Boolean.TRUE.equals(compte.getActif())) {
             return false;
         }
-        if (!egalSecret(hacherMotDePasse(ancien == null ? "" : ancien), compte.getMotDePasseHash())) {
+        if (!verifierMotDePasse(ancien == null ? "" : ancien, compte)) {
             return false;
         }
         compte.setMotDePasseHash(hacherMotDePasse(nouveau));
@@ -170,7 +180,7 @@ public class AuthService {
         if (compteRepository.existsByIdentifiant(id)) {
             throw new IllegalArgumentException("Cet identifiant est déjà utilisé.");
         }
-        if (devIdentifiant != null && id.equalsIgnoreCase(devIdentifiant)) {
+        if (compteDevActif() && id.equalsIgnoreCase(devIdentifiant)) {
             throw new IllegalArgumentException("Cet identifiant est réservé au compte technique.");
         }
         String roleNormalise = normaliserRole(role);
@@ -273,6 +283,11 @@ public class AuthService {
     // Helpers privés.                                                     //
     // ------------------------------------------------------------------ //
 
+    /** Le compte `dev` n'existe que si l'identifiant ET le mot de passe sont configurés. */
+    private boolean compteDevActif() {
+        return !devIdentifiant.isBlank() && !devMotDePasse.isBlank();
+    }
+
     private boolean estDernierAdminActif(Compte compte) {
         return ROLE_ADMIN.equals(compte.getRole())
                 && Boolean.TRUE.equals(compte.getActif())
@@ -319,8 +334,35 @@ public class AuthService {
         return resultat.toString();
     }
 
-    /** Empreinte SHA-256 du mot de passe. */
+    /** Empreinte BCrypt du mot de passe (sel aléatoire inclus dans l'empreinte). */
     private String hacherMotDePasse(String motDePasse) {
+        return encodeur.encode(motDePasse);
+    }
+
+    /**
+     * Vérifie un mot de passe. Les empreintes héritées (SHA-256 nu, 64
+     * caractères hexadécimaux) restent acceptées une seule fois : la première
+     * connexion réussie les remplace par une empreinte BCrypt.
+     */
+    private boolean verifierMotDePasse(String motDePasse, Compte compte) {
+        String hash = compte.getMotDePasseHash();
+        if (hash == null || hash.isBlank()) {
+            return false;
+        }
+        if (hash.startsWith("$2")) {
+            return encodeur.matches(motDePasse, hash);
+        }
+        if (!egalSecret(hacherSha256(motDePasse), hash)) {
+            return false;
+        }
+        compte.setMotDePasseHash(encodeur.encode(motDePasse));
+        compteRepository.save(compte);
+        LOG.info("Empreinte SHA-256 migrée vers BCrypt pour le compte « {} ».", compte.getIdentifiant());
+        return true;
+    }
+
+    /** Ancienne empreinte SHA-256 : lue uniquement pour migrer vers BCrypt. */
+    private static String hacherSha256(String motDePasse) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(motDePasse.getBytes(StandardCharsets.UTF_8));

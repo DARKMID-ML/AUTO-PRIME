@@ -6,6 +6,7 @@ import com.autoprime.dto.CompteDTO;
 import com.autoprime.dto.LoginRequest;
 import com.autoprime.dto.SessionDTO;
 import com.autoprime.service.AuthService;
+import com.autoprime.service.LimiteurConnexions;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -44,9 +45,11 @@ import java.util.Optional;
 public class AuthController {
 
     private final AuthService authService;
+    private final LimiteurConnexions limiteur;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, LimiteurConnexions limiteur) {
         this.authService = authService;
+        this.limiteur = limiteur;
     }
 
     // ------------------------------------------------------------------ //
@@ -54,17 +57,33 @@ public class AuthController {
     // ------------------------------------------------------------------ //
 
     @PostMapping("/login")
-    public ResponseEntity<SessionDTO> login(@RequestBody @Valid LoginRequest request) {
+    public ResponseEntity<?> login(@RequestBody @Valid LoginRequest request,
+                                   HttpServletRequest requete) {
+        String cle = cleLimite(request.getIdentifiant(), requete);
+        if (limiteur.estBloque(cle)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body(Map.of("erreur",
+                            "Trop de tentatives de connexion. Réessayez dans quelques minutes."));
+        }
+
         Optional<AuthService.Session> session =
                 authService.connecter(request.getIdentifiant(), request.getMotDePasse());
 
         if (session.isEmpty()) {
+            limiteur.echec(cle);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new SessionDTO("err", "err", "err", "err"));
+                    .body(Map.of("erreur", "Identifiant ou mot de passe incorrect."));
         }
 
+        limiteur.reussite(cle);
         AuthService.Session s = session.get();
         return ResponseEntity.ok(new SessionDTO(s.token(), s.identifiant(), s.nom(), s.role()));
+    }
+
+    /** Clé de comptage : identifiant normalisé + adresse du client. */
+    private static String cleLimite(String identifiant, HttpServletRequest requete) {
+        String id = identifiant == null ? "" : identifiant.trim().toLowerCase();
+        return id + "|" + requete.getRemoteAddr();
     }
 
     @PostMapping("/logout")

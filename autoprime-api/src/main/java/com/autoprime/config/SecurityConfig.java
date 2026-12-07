@@ -46,11 +46,14 @@ public class SecurityConfig {
                             response.getWriter().write("{\"erreur\":\"Accès refusé.\"}");
                         })
                 )
-                // AUCUNE règle d'autorisation ici : l'AuthFilter gère TOUTE l'autorisation
-                // sur les routes /api/**. On autorise tout pour laisser passer le filtre,
-                // l'AuthFilter décidera si le token est requis/valide.
+                // L'AuthFilter valide le jeton des routes /api/** ; les rôles fins
+                // sont vérifiés dans les contrôleurs (AccesRole).
+                // Hors API : seuls /actuator/health et la page d'erreur restent
+                // publics — actuator détaillé, Swagger et le reste sont fermés.
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll()
+                        .requestMatchers("/api/**").permitAll()
+                        .requestMatchers("/actuator/health", "/error").permitAll()
+                        .anyRequest().denyAll()
                 )
                 // Ajout du filtre JWT avant le filtre standard
                 .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class);

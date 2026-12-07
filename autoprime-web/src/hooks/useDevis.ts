@@ -1,49 +1,29 @@
 /**
  * Hook boîte de réception des demandes de devis transit.
- * Même modèle que `useMessages` : API `/api/devis-transit` + miroir local.
+ *
+ * Source unique : l'API (`/api/devis-transit`). Aucun miroir local : une
+ * écriture n'est reflétée que si le serveur l'a confirmée.
  */
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { apiGet, apiSend, apiDelete } from "@/config/api"
-import { devisInitiaux } from "@/data/inbox"
 import type { DemandeDevis, StatutDevis } from "@/types/admin"
 
-const CLE = "admin:devis"
-
-function lireLocal(repli: DemandeDevis[]): DemandeDevis[] {
-  try {
-    const brut = window.localStorage.getItem(CLE);
-    if (brut) {
-      const parse = JSON.parse(brut) as DemandeDevis[];
-      if (Array.isArray(parse)) return parse;
-    }
-  } catch {
-    // JSON corrompu → démo
-  }
-  return repli;
-}
-
-function ecrireLocal(liste: DemandeDevis[]) {
-  try {
-    window.localStorage.setItem(CLE, JSON.stringify(liste));
-  } catch {
-    // quota dépassé : on ignore
-  }
-}
-
 export function useDevis() {
-  const [devis, setDevisEtat] = useState<DemandeDevis[]>(() =>
-    lireLocal(devisInitiaux),
-  );
-  const [enLigne, setEnLigne] = useState(false);
-  const [charge, setCharge] = useState(true);
+  const [devis, setDevis] = useState<DemandeDevis[]>([])
+  const [enLigne, setEnLigne] = useState(false)
+  const [charge, setCharge] = useState(true)
+  const [erreur, setErreur] = useState<string | null>(null)
+  const ref = useRef(devis)
+  useEffect(() => {
+    ref.current = devis;
+  }, [devis]);
 
   useEffect(() => {
     let vivant = true;
     apiGet<DemandeDevis[]>("/api/devis-transit").then((reponse) => {
       if (!vivant) return;
       if (reponse !== null) {
-        setDevisEtat(reponse);
-        ecrireLocal(reponse);
+        setDevis(reponse);
         setEnLigne(true);
       }
       setCharge(false);
@@ -54,35 +34,37 @@ export function useDevis() {
     return () => { vivant = false; };
   }, []);
 
-  const appliquer = useCallback((liste: DemandeDevis[]) => {
-    setDevisEtat(liste);
-    ecrireLocal(liste);
-  }, []);
-
   /** Marquer comme contacté / archivé. */
   const changerStatut = useCallback(
     async (id: number, statut: StatutDevis) => {
       const reponse = await apiSend<DemandeDevis>(`/api/devis-transit/${id}/statut`, "PATCH", { statut });
-      if (reponse) {
-        appliquer(lireLocal([]).map((d) => (d.id === id ? reponse : d)));
-        setEnLigne(true);
-      } else {
-        appliquer(lireLocal([]).map((d) => (d.id === id ? { ...d, statut } : d)));
+      if (!reponse) {
+        setErreur("Le serveur n'a pas confirmé le changement de statut : rien n'a été enregistré.");
         setEnLigne(false);
+        return;
       }
+      setDevis(ref.current.map((d) => (d.id === id ? reponse : d)));
+      setErreur(null);
+      setEnLigne(true);
     },
-    [appliquer],
+    [],
   );
 
-  /** Supprime une demande. */
+  /** Supprime une demande (seulement si le serveur l'a supprimée). */
   const supprimer = useCallback(
     async (id: number) => {
       const ok = await apiDelete(`/api/devis-transit/${id}`);
-      appliquer(lireLocal([]).filter((d) => d.id !== id));
-      setEnLigne(ok);
+      if (!ok) {
+        setErreur("Suppression refusée par le serveur : la demande est conservée.");
+        setEnLigne(false);
+        return;
+      }
+      setDevis(ref.current.filter((d) => d.id !== id));
+      setErreur(null);
+      setEnLigne(true);
     },
-    [appliquer],
+    [],
   );
 
-  return { devis, charge, enLigne, changerStatut, supprimer };
+  return { devis, charge, enLigne, erreur, changerStatut, supprimer };
 }

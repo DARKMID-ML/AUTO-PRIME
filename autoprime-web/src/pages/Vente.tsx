@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect } from "react"
 import { useSearchParams } from "react-router-dom"
 import { useVehicules } from "@/hooks/useVehicules"
 import { type Vehicule } from "../types/vehicule"
 import PageHeader from "@/components/PageHeader"
 import VehicleCard from "../components/VehicleCard"
 import VehicleModal from "../components/VehicleModal"
+import { useSiteLayout } from "@/hooks/useSiteLayout"
 
 // Nombre de véhicules affichés par page
 const PAR_PAGE = 6
@@ -12,6 +13,10 @@ const PAR_PAGE = 6
 export default function Vente() {
     // --- DONNÉES : uniquement les véhicules en vente (API + repli local) ---
     const { vehicules } = useVehicules()
+    const layout = useSiteLayout()
+    useEffect(() => {
+        document.title = "Vente — AutoPrime";
+    }, [])
     const vehiculesVente = useMemo(
         () => vehicules.filter((v) => v.service === "Vente"),
         [vehicules]
@@ -149,7 +154,7 @@ export default function Vente() {
                     </div>
 
                     {/* Boutons de changement d'affichage (visuels) */}
-                    <div className="flex items-center gap-2">
+                    <div className={`flex items-center gap-2 ${layout === "atelier" ? "hidden" : ""}`}>
                         <button
                             onClick={() => setVue("grille")}
                             aria-label="Vue grille"
@@ -196,9 +201,13 @@ export default function Vente() {
             {/* CONTENU : FILTRES + GRILLE      */}
             {/* ============================== */}
             <section className="py-12 px-4 bg-brand-light relative overflow-hidden">
-                {/* Orbes flottantes derrière le catalogue (animations permanentes) */}
-                <div className="absolute top-10 -left-24 w-72 h-72 bg-brand-red/10 rounded-full blur-3xl animate-drift pointer-events-none" aria-hidden="true" />
-                <div className="absolute bottom-10 -right-24 w-80 h-80 bg-brand-blue/10 rounded-full blur-3xl animate-float-slow pointer-events-none" aria-hidden="true" />
+                {/* Orbes décoratifs réservés aux compositions qui les utilisent. */}
+                {layout !== "atelier" && (
+                    <>
+                        <div className="absolute top-10 -left-24 w-72 h-72 bg-brand-red/10 rounded-full blur-3xl animate-drift pointer-events-none" aria-hidden="true" />
+                        <div className="absolute bottom-10 -right-24 w-80 h-80 bg-brand-blue/10 rounded-full blur-3xl animate-float-slow pointer-events-none" aria-hidden="true" />
+                    </>
+                )}
                 <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[260px_1fr] gap-8 relative">
 
                     {/* ----------BARRE LATÉRALE DE FILTRES (sticky)----------- */}
@@ -300,7 +309,11 @@ export default function Vente() {
                     {/* ----------GRILLE DE VÉHICULES----------- */}
                     <div>
                         {visibles.length > 0 ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                            <div className={layout === "atelier"
+                                ? "grid grid-cols-1 gap-6 xl:grid-cols-3"
+                                : vue === "liste"
+                                    ? "grid grid-cols-1 gap-8"
+                                    : "grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"}>
                                 {visibles.map((vehicule) => (
                                     <VehicleCard
                                         key={vehicule.id}
@@ -371,7 +384,5 @@ export default function Vente() {
         </>
     )
 }
-
-
 
 

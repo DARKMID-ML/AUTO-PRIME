@@ -25,7 +25,7 @@
 | `./mvnw test` | Lancer les tests |
 | `./mvnw package` | Build du jar |
 
-> Le front fonctionne aussi **sans backend** : les hooks (`useVehicules`, `useMessages`, `useDevis`, `useAdminVehicules`) replient sur les données locales / localStorage si l'API est éteinte.
+> Le front **exige l'API** : aucun repli local n'existe. Sans backend, le catalogue, les messages, les devis et l'espace admin sont vides (bandeau « Hors ligne »).
 
 ---
 
@@ -80,7 +80,6 @@ AutoPrime/
 │   │   ├── pages/admin/          # Espace admin (dashboard, CRUD, messages, devis, demande…)
 │   │   ├── pages/home/           # 3 variantes d'accueil (HomeSignature, HomeAtelier, HomeCatalogue)
 │   │   ├── config/               # ⭐ site.ts, api.ts, auth.ts, theme.ts… (config unique)
-│   │   ├── data/                 # Données statiques (repli hors ligne)
 │   │   ├── hooks/                # useVehicules, useMessages, useDevis, useAdminVehicules…
 │   │   ├── store/                # demandes (persistance localStorage)
 │   │   ├── types/  utils/        # Interfaces TypeScript + helpers
@@ -88,7 +87,6 @@ AutoPrime/
 │   │   ├── main.tsx              # Point d'entrée
 │   │   └── index.css             # Thème Tailwind (couleurs custom)
 │   ├── public/                   # Assets statiques (logo, images/vehicules/)
-│   ├── doc/                      # Documentation
 │   └── index.html                # HTML entry point
 │
 └── autoprime-api/               # Backend Spring Boot 3 + SQLite
@@ -112,24 +110,15 @@ AutoPrime/
 
 ---
 
-## Fichiers de données
+## Données
 
-Les données statiques sont dans `autoprime-web/src/data/` — elles servent de **repli hors ligne** et de seed du backend (`DataSeeder`) :
-
-- `vehicle.ts` — 8 véhicules (5 Vente, 3 Location), images locales `public/images/vehicules/`
-- `services.ts` — Domaines d'expertise + valeurs
-- `testimonials.ts` — Témoignages clients (avis)
-- `location.ts` — Flotte/locations (admin)
-- `inbox.ts` — Boîte de réception (admin)
-
-La source de vérité est désormais l'API : `GET/POST/PUT/DELETE /api/vehicules`, `/api/contact`, `/api/devis-transit`, `/api/services`, `/api/avis`, `/api/auth` (voir `autoprime-api/GUIDE.md`).
+Aucune donnée statique n'est livrée dans le front (`src/data/` a été supprimé).
+Tout vient de l'API : `GET/POST/PUT/DELETE /api/vehicules`, `/api/contact`,
+`/api/devis-transit`, `/api/services`, `/api/avis`, `/api/auth`, et
+`GET/PUT /api/site/parametres` pour les contenus administrables (services,
+témoignages, engagements, domaines). Le backend initialise seulement le compte
+admin et les domaines d'expertise (`DataSeeder`).
 
 ---
 
-## Cahier des charges
-
-Le fichier `CAHIER_DES_CHARGES_AUTOPRIME.md` (racine) contient toutes les spécifications fonctionnelles. C'est la **référence principale** pour le contenu et le comportement des pages.
-
----
-
-*Dernière mise à jour : Octobre 2026*
+*Dernière mise à jour : Décembre 2026*

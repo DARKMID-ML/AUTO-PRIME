@@ -1,10 +1,9 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
 import ImageHero from "../assets/voiture.jpg"
 import { useEntreprise } from "@/config/entreprise"
 import { apiSend } from "@/config/api"
 import PageHeader from "@/components/PageHeader"
-import Faq from "@/components/Faq"
 
 // Les 5 étapes du processus d'importation
 const etapes = [
@@ -67,6 +66,10 @@ export default function Transit() {
     // Envoi de la demande de devis : POST /api/devis-transit
     // 'repos' → formulaire ; 'enCours' → attente ; 'ok' → confirmation ; 'echec' → erreur
     const [envoi, setEnvoi] = useState<'repos' | 'enCours' | 'ok' | 'echec'>('repos')
+
+    useEffect(() => {
+        document.title = "Transit — AutoPrime";
+    }, [])
 
     async function envoyerDemande(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -150,11 +153,6 @@ export default function Transit() {
                     </div>
                 </div>
             </section>
-
-            {/* ============================== */}
-            {/* FAQ — QUESTIONS FRÉQUENTES       */}
-            {/* ============================== */}
-            <Faq />
 
             {/* ============================== */}
             {/* FORMULAIRE DE DEMANDE DE DEVIS  */}

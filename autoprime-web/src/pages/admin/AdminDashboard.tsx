@@ -108,7 +108,7 @@ export default function AdminDashboard() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border-light bg-white px-3 py-1.5 text-xs font-semibold text-text-secondary">
             <span className={`h-2 w-2 rounded-full ${enLigne ? "bg-green-600" : "bg-brand-red"}`} aria-hidden="true" />
-            {enLigne ? "API synchronisée" : "Mode local"}
+            {enLigne ? "API synchronisée" : "API injoignable"}
           </span>
           {vehiculesActifs && (
             <Link

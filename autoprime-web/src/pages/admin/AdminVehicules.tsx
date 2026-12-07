@@ -69,7 +69,7 @@ const inputCls =
   "w-full rounded-lg border border-border-standard bg-white px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-red/40 focus:border-brand-red transition-colors";
 
 export default function AdminVehicules() {
-  const { vehicules, enLigne, creer, modifier, supprimer } = useAdminVehicules();
+  const { vehicules, enLigne, erreur, creer, modifier, supprimer } = useAdminVehicules();
   const [recherche, setRecherche] = useState("");
   const [filtreService, setFiltreService] = useState("");
   const [formulaireOuvert, setFormulaireOuvert] = useState(false);
@@ -136,11 +136,11 @@ export default function AdminVehicules() {
               title={
                 enLigne
                   ? "Les modifications sont enregistrées sur le serveur"
-                  : "Serveur éteint — les modifications restent locales"
+                  : "Serveur injoignable — aucune modification enregistrée"
               }
             >
               <span className={`w-1.5 h-1.5 rounded-full ${enLigne ? "bg-green-600" : "bg-orange-600"}`} aria-hidden="true" />
-              {enLigne ? "Serveur" : "Local"}
+              {enLigne ? "Serveur" : "Hors ligne"}
             </span>
           </p>
         </div>
@@ -153,6 +153,15 @@ export default function AdminVehicules() {
           Ajouter un véhicule
         </button>
       </div>
+
+      {erreur && (
+        <p
+          role="alert"
+          className="bg-red-50 border border-brand-red/30 text-brand-red text-sm font-medium rounded-xl px-4 py-3"
+        >
+          {erreur}
+        </p>
+      )}
 
       {/* Barre de filtres */}
       <div className="bg-white rounded-2xl shadow-card p-4 flex flex-col sm:flex-row gap-3">

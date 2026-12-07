@@ -27,4 +27,25 @@ public final class AccesRole {
         String role = role(request);
         return "admin".equals(role) || "dev".equals(role);
     }
+
+    /** Rôle reconnu (session valide) : admin, vendeur ou dev. */
+    public static boolean estConnecte(HttpServletRequest request) {
+        String role = role(request);
+        return "admin".equals(role) || "vendeur".equals(role) || "dev".equals(role);
+    }
+
+    /** Catalogue : les vendeurs gèrent les véhicules. */
+    public static boolean peutGererCatalogue(HttpServletRequest request) {
+        return estConnecte(request);
+    }
+
+    /** Boîte de réception : les vendeurs traitent les demandes. */
+    public static boolean peutTraiterDemandes(HttpServletRequest request) {
+        return estConnecte(request);
+    }
+
+    /** Suppression de données reçues : réservée au responsable et au mainteneur. */
+    public static boolean peutAdministrer(HttpServletRequest request) {
+        return estAdminOuDev(request);
+    }
 }

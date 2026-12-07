@@ -125,7 +125,7 @@ export default function FooterCatalogue() {
             <ul className="mt-3 space-y-2">
               {colonne.liens.map((lien) => (
                 <li key={`${colonne.titre}-${lien.nom}`}>
-                  <Link to={lien.to} className="text-sm text-text-secondary hover:text-brand-red transition-colors">
+                  <Link to={lien.to} className="inline-block text-sm text-text-secondary transition-[color,transform] duration-200 hover:translate-x-0.5 hover:text-brand-red">
                     {lien.nom}
                   </Link>
                 </li>

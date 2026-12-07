@@ -94,8 +94,8 @@ export const SITE: SiteConfig = {
   logoInvert: lu("VITE_SITE_LOGO_INVERT", "/logo-invert.svg"),
   favicon: lu("VITE_SITE_FAVICON", "/logo.svg"),
   logoAlt: `Logo ${lu("VITE_SITE_NOM", "AutoPrime")}`,
-  telephoneFixe: lu("VITE_TELEPHONE_FIXE", "+XXX XX XX XX XX"),
-  telephoneMobile: lu("VITE_TELEPHONE_MOBILE", "+XXX XX XX XX XX"),
+  telephoneFixe: lu("VITE_TELEPHONE_FIXE", "+223 20 22 22 22"),
+  telephoneMobile: lu("VITE_TELEPHONE_MOBILE", "+223 76 00 00 00"),
   whatsapp: lu("VITE_WHATSAPP", "33600000000"),
   email: lu("VITE_EMAIL", "contact@votremarque.com"),
   adresse: {

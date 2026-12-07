@@ -1,8 +1,8 @@
 # ── Secrets / config locale ───────────────────────────────────
 .env
 *.env.local
-# Identifiants du compte technique (DEV_IDENTIFIANT / DEV_MOT_DE_PASSE)
-autoprime-api/src/main/resources/application-prod.properties
+# application-prod.properties est versionné : il ne contient que des
+# références ${VARIABLE}, jamais de secret (ceux-ci vivent dans /etc/autoprime/api.env).
 
 # ── Bases de données locales ──────────────────────────────────
 *.db
@@ -29,6 +29,7 @@ dist-ssr/
 target/
 .pnpm-store/
 *.log
+*.log.gz
 
 # ── OS ────────────────────────────────────────────────────────
 .DS_Store

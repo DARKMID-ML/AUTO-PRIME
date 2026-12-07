@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { services } from "@/data/services";
 import { enregistrerParametreSite } from "@/config/parametresSite";
 import type { ServiceItem } from "@/types/admin";
 
@@ -26,11 +25,6 @@ const ICONES = [
   "engineering",
 ];
 
-/** Conversion des données statiques en ServiceItem (avec ordre). */
-function versServiceItem(s: (typeof services)[number]): ServiceItem {
-  return { ...s, ordre: s.id };
-}
-
 const serviceVide: Omit<ServiceItem, "id"> = {
   titre: "",
   description: "",
@@ -42,10 +36,7 @@ const serviceVide: Omit<ServiceItem, "id"> = {
 };
 
 export default function AdminServices() {
-  const [liste, setListe] = useLocalStorage<ServiceItem[]>(
-    CLE_SERVICES,
-    services.map(versServiceItem)
-  );
+  const [liste, setListe] = useLocalStorage<ServiceItem[]>(CLE_SERVICES, []);
   /** Met à jour la liste et la persiste côté serveur. */
   function majListe(suivante: ServiceItem[]) {
     setListe(suivante);

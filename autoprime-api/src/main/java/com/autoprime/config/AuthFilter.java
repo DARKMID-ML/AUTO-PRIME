@@ -14,24 +14,24 @@ import java.util.Optional;
 /**
  * Filtre d'authentification des routes /api/.
  *
- * Ce filtre ne prend PAS de décision de sécurité (c'est le rôle de SecurityConfig).
- * Il valide seulement le jeton Bearer s'il est présent, et détermine si la route
- * est publique selon la règle du cahier des charges.
+ * Ce filtre gère TOUTE l'autorisation sur /api/** (SecurityConfig déclare
+ * /api/** en permitAll pour laisser passer le filtre). Il détermine si la
+ * route est publique selon la règle du cahier des charges et répond 401
+ * directement pour les routes privées ou les jetons invalides.
  *
  * Règles publiques (pas de token requis) :
  *   - GET  /api/vehicules/** , /api/services/** , /api/avis/**
  *   - GET  /api/site/parametres
  *   - POST /api/contact
  *   - POST /api/devis-transit
+ *   - POST /api/demandes/location , /api/demandes/essai
+ *   - POST /api/sinistres
  *   - POST /api/auth/login
  *
  * Tout le reste exige un jeton Bearer valide.
  *
  * Si un jeton est fourni mais invalide (expiré, compte modifié, API redémarrée),
  * le filtre répond 401 immédiatement.
- *
- * Si aucun jeton n'est fourni sur une route privée, on laisse Spring Security
- * gérer la réponse 401 via l'authenticationEntryPoint.
  */
 @Component
 public class AuthFilter extends OncePerRequestFilter {
@@ -120,6 +120,9 @@ public class AuthFilter extends OncePerRequestFilter {
         if (ecriture) {
             if (chemin.equals("/api/contact") || chemin.equals("/api/contact/")) return true;
             if (chemin.equals("/api/devis-transit") || chemin.equals("/api/devis-transit/")) return true;
+            if (chemin.equals("/api/demandes/location") || chemin.equals("/api/demandes/location/")) return true;
+            if (chemin.equals("/api/demandes/essai") || chemin.equals("/api/demandes/essai/")) return true;
+            if (chemin.equals("/api/sinistres") || chemin.equals("/api/sinistres/")) return true;
             if (chemin.equals("/api/auth/login") || chemin.equals("/api/auth/login/")) return true;
             return false;
         }

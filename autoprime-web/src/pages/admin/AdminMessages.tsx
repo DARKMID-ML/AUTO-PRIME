@@ -26,7 +26,7 @@ function labelStatut(statut: StatutMessage) {
 }
 
 export default function AdminMessages() {
-  const { messages, changerStatut, supprimer, enLigne } = useMessages();
+  const { messages, changerStatut, supprimer, enLigne, erreur } = useMessages();
   const [filtre, setFiltre] = useState<"" | StatutMessage>("");
   const [ouvert, setOuvert] = useState<number | null>(null);
 
@@ -62,13 +62,22 @@ export default function AdminMessages() {
             className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${
               enLigne ? "bg-green-100 text-green-700" : "bg-orange-100 text-orange-700"
             }`}
-            title={enLigne ? "Lecture depuis le serveur" : "Serveur éteint — boîte locale"}
+            title={enLigne ? "Lecture depuis le serveur" : "Serveur injoignable — aucune donnée affichée"}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${enLigne ? "bg-green-600" : "bg-orange-600"}`} aria-hidden="true" />
-            {enLigne ? "Serveur" : "Local"}
+            {enLigne ? "Serveur" : "Hors ligne"}
           </span>
         </p>
       </div>
+
+      {erreur && (
+        <p
+          role="alert"
+          className="bg-red-50 border border-brand-red/30 text-brand-red text-sm font-medium rounded-xl px-4 py-3"
+        >
+          {erreur}
+        </p>
+      )}
 
       {/* Onglets de filtre */}
       <div className="flex flex-wrap gap-2">

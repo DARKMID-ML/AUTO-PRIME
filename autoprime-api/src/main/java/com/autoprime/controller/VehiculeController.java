@@ -1,8 +1,11 @@
 package com.autoprime.controller;
 
+import com.autoprime.config.AccesRole;
 import com.autoprime.dto.VehiculeDTO;
 import com.autoprime.service.VehiculeService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 /** API vehicules. Toutes les réponses sont des DTOs (JSON en français).
  *
@@ -50,14 +54,23 @@ public class VehiculeController {
     }
 
     @PostMapping
-    public VehiculeDTO create(@Valid @RequestBody VehiculeDTO dto) {
+    public ResponseEntity<VehiculeDTO> create(@Valid @RequestBody VehiculeDTO dto,
+                                              HttpServletRequest requete) {
+        if (!AccesRole.peutGererCatalogue(requete)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         dto.setId(null);
-        return service.save(dto);
+        return ResponseEntity.ok(service.save(dto));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<VehiculeDTO> update(@PathVariable Long id,
-                                              @Valid @RequestBody VehiculeDTO dto) {
+    public ResponseEntity<?> update(@PathVariable Long id,
+                                    @Valid @RequestBody VehiculeDTO dto,
+                                    HttpServletRequest requete) {
+        if (!AccesRole.peutGererCatalogue(requete)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("erreur", "Accès refusé."));
+        }
         if (service.getById(id) == null) {
             return ResponseEntity.notFound().build();
         }
@@ -66,7 +79,11 @@ public class VehiculeController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<?> delete(@PathVariable Long id, HttpServletRequest requete) {
+        if (!AccesRole.peutGererCatalogue(requete)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("erreur", "Accès refusé."));
+        }
         if (service.getById(id) == null) {
             return ResponseEntity.notFound().build();
         }

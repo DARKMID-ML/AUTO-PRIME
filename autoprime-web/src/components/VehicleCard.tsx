@@ -111,7 +111,7 @@ export default function VehicleCard({ vehicule, onVoirDetails }: VehicleCardProp
   )
 }
 
-/** Composition « Atelier » — fiche horizontale : papier béton, filets d'acier, zéro ombre. */
+/** Composition « Atelier » — fiche d'inventaire ample, une voiture par rangée. */
 function CarteAtelier({ vehicule, onVoirDetails }: VehicleCardProps) {
   const encre = "text-[color:var(--at-ink,#171a1c)]"
   const regle = "border-[color:var(--at-line,rgba(23,26,28,.2))]"
@@ -132,56 +132,69 @@ function CarteAtelier({ vehicule, onVoirDetails }: VehicleCardProps) {
         ]
 
   return (
-    <article className={`bg-[color:var(--at-paper,#ece7dd)] border-t-2 border-[color:var(--at-ink,#171a1c)] pt-3 ${encre}`}>
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
-        <div className="min-w-0">
-          <p className="text-[11px] tracking-[0.2em] uppercase text-brand-red">
-            {vehicule.marque} · {vehicule.type}
-          </p>
-          <h3 className="mt-1 font-heading text-2xl leading-tight tracking-[-0.01em]">
-            {vehicule.marque} {vehicule.model}
-          </h3>
-          <p className={`mt-2 text-sm leading-relaxed ${encre}/75`}>{vehicule.description}</p>
-
-          <dl className={`mt-3 grid grid-cols-2 gap-x-5 gap-y-1 border-t ${regle} pt-3 text-[13px]`}>
-            {caracteristiques.map(([libelle, valeur]) => (
-              <div key={libelle} className="flex justify-between gap-2">
-                <dt className={`${encre}/55`}>{libelle}</dt>
-                <dd className="font-medium">{valeur}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className={`mt-3 flex items-baseline justify-between border-t ${regle} pt-3`}>
-            <p className="font-heading text-xl">
-              {vehicule.prix}
-              {vehicule.service === "Location" && <span className={`ml-1.5 text-[13px] ${encre}/60`}>/ jour</span>}
-            </p>
-            <button
-              onClick={() => onVoirDetails(vehicule)}
-              className="font-heading text-sm underline underline-offset-4 hover:text-brand-red transition-colors"
-            >
-              Lire la fiche
-            </button>
-          </div>
-        </div>
-
-        <figure className="order-first sm:order-none">
-          <Link to={`/vehicule/${vehicule.id}`} aria-label={`Ouvrir la fiche complète du ${vehicule.marque} ${vehicule.model}`}>
+    <article className={`flex h-full flex-col overflow-hidden border ${regle} border-t-2 border-t-[color:var(--at-ink,#171a1c)] bg-[color:var(--at-paper,#ece7dd)] ${encre}`}>
+      <figure className={`relative aspect-[16/10] min-w-0 bg-white ${regle}`}>
+          <Link
+            to={`/vehicule/${vehicule.id}`}
+            aria-label={`Ouvrir la fiche complète du ${vehicule.marque} ${vehicule.model}`}
+            className="absolute inset-0 block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[color:var(--at-ink,#171a1c)]"
+          >
             <img
               src={vehicule.image}
               alt={`${vehicule.marque} ${vehicule.model}`}
-              className={`h-40 w-full object-cover border ${regle} sm:h-full hover:opacity-90 transition-opacity`}
+              className="h-full w-full object-contain p-2 transition-opacity hover:opacity-90 sm:p-4"
               loading="lazy"
               onError={repliImage}
             />
           </Link>
-          <figcaption className={`mt-1.5 text-[11px] tracking-[0.12em] uppercase ${encre}/55`}>
-            <Link to={`/vehicule/${vehicule.id}`} className="hover:text-brand-red">
-              {vehicule.statut} — {vehicule.localisation} · fiche complète ↗
-            </Link>
-          </figcaption>
-        </figure>
+          <span className="absolute left-4 top-4 bg-[color:var(--at-ink,#171a1c)] px-3 py-1.5 text-xs font-semibold text-white">
+            {vehicule.statut}
+          </span>
+      </figure>
+
+      <div className="flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] opacity-80">
+              {vehicule.marque} <span aria-hidden="true">/</span> {vehicule.type}
+            </p>
+            <h3 className="mt-2 font-heading text-3xl leading-tight tracking-[-0.01em] sm:text-4xl">
+              {vehicule.marque} {vehicule.model}
+            </h3>
+            <p className="mt-4 max-w-2xl text-base leading-7 opacity-75">{vehicule.description}</p>
+
+            <dl className={`mt-6 grid grid-cols-1 gap-x-8 gap-y-3 border-y ${regle} py-4 text-sm sm:grid-cols-2 sm:text-base`}>
+              {caracteristiques.map(([libelle, valeur]) => (
+                <div key={libelle} className="flex min-w-0 items-baseline justify-between gap-3">
+                  <dt className="shrink-0 opacity-70">{libelle}</dt>
+                  <dd className="min-w-0 text-right font-semibold tabular-nums">{valeur}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className={`mt-6 flex flex-wrap items-end justify-between gap-4 border-t ${regle} pt-5`}>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] opacity-70">
+                {vehicule.service === "Location" ? "Tarif journalier" : "Prix"}
+              </p>
+              <p className="mt-1 font-heading text-2xl leading-tight tabular-nums sm:text-3xl">{vehicule.prix}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onVoirDetails(vehicule)}
+                className={`min-h-11 border ${regle} px-4 py-2 text-sm font-semibold transition-colors hover:border-brand-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--at-ink,#171a1c)]`}
+              >
+                Aperçu rapide
+              </button>
+              <Link
+                to={`/vehicule/${vehicule.id}`}
+                className="inline-flex min-h-11 items-center bg-[color:var(--at-ink,#171a1c)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--at-ink,#171a1c)]"
+              >
+                Fiche complète
+              </Link>
+            </div>
+          </div>
       </div>
     </article>
   )
@@ -205,12 +218,12 @@ function CarteCatalogue({ vehicule, onVoirDetails }: VehicleCardProps) {
         ]
 
   return (
-    <article className="group flex flex-col border border-black/10 bg-white transition-colors hover:border-brand-red/50">
-      <div className="relative">
+    <article className="group flex h-full flex-col border border-black/10 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-brand-red/50 hover:shadow-[0_18px_40px_-30px_rgba(15,23,42,0.45)]">
+      <div className="relative overflow-hidden">
         <img
           src={vehicule.image}
           alt={`${vehicule.marque} ${vehicule.model}`}
-          className="h-44 w-full object-cover"
+          className="h-44 w-full object-cover transition-transform duration-700 will-change-transform group-hover:scale-[1.05]"
           loading="lazy"
           onError={repliImage}
         />
@@ -224,7 +237,7 @@ function CarteCatalogue({ vehicule, onVoirDetails }: VehicleCardProps) {
 
       <div className="flex flex-1 flex-col p-4">
         <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-red">{vehicule.marque}</p>
-        <h3 className="mt-1 text-xl font-bold leading-tight text-text-primary">{vehicule.model}</h3>
+        <h3 className="mt-1 text-xl font-bold leading-tight text-text-primary transition-colors duration-200 group-hover:text-brand-red">{vehicule.model}</h3>
 
         <dl className="mt-3 divide-y divide-black/5 border-y border-black/10 text-[13px]">
           {lignes.map(([libelle, valeur]) => (

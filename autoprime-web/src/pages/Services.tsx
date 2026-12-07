@@ -1,11 +1,19 @@
+import { useEffect } from "react"
 import { Link } from "react-router-dom"
 import PageHeader from "@/components/PageHeader"
 import { useEntreprise } from "@/config/entreprise"
 import { useAdminServices } from "@/config/contenu"
 
+/**
+ * Page publique : présentation des services.
+ */
 export default function Services() {
     const services = useAdminServices()
     const entreprise = useEntreprise()
+
+    useEffect(() => {
+        document.title = "Services — AutoPrime";
+    }, []);
 
     return (
         <>

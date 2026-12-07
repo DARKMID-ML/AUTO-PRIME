@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { flotteInitiale, locationsInitiales } from "@/data/location";
 import type { Location, StatutFlotte, StatutLocation, VehiculeFlotte } from "@/types/admin";
 import { calculerJours } from "@/utils/format";
 import FlotteTab from "./FlotteTab";
@@ -42,11 +41,11 @@ export default function AdminLocation() {
 
   const [flotte, setFlotte] = useLocalStorage<VehiculeFlotte[]>(
     "admin:flotte",
-    flotteInitiale,
+    [],
   );
   const [locations, setLocations] = useLocalStorage<Location[]>(
     "admin:locations",
-    locationsInitiales,
+    [],
   );
 
   const [modalFlotte, setModalFlotte] = useState(false);

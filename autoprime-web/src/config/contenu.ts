@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { services as servicesStatiques, domainesAccueil as domainesStatiques, pourquoiNousChoisir as engagementsStatiques } from "@/data/services";
-import { temoignages as temoignagesStatiques } from "@/data/testimonials";
 import type { ServiceItem } from "@/types/admin";
 import type { Avis } from "@/types/avis";
 import { enregistrerParametreSite } from "@/config/parametresSite";
@@ -13,7 +11,7 @@ import { enregistrerParametreSite } from "@/config/parametresSite";
  * `Admin → Services` écrit la liste des services ; `Admin → Contenu du site`
  * écrit les témoignages, les engagements (« Pourquoi nous choisir ») et les
  * domaines de la page d'accueil. Ce module expose les listes effectives
- * (personnalisées ou livrées avec le template) aux pages publiques.
+ * (enregistrées côté serveur) aux pages publiques.
  *
  * Les listes sont lues au montage et à jour du storage inter-onglets ; les
  * vues se remontent à la navigation, ce qui suffit tant qu'il n'y a pas d'API.
@@ -26,11 +24,8 @@ import { enregistrerParametreSite } from "@/config/parametresSite";
 const CLE_SERVICES = "admin:services";
 const EVENEMENT_SERVICES = "autoprime:services-updated";
 
-/** Les services livrés avec le template, avec leur ordre d'affichage. */
-export const servicesParDefaut: ServiceItem[] = servicesStatiques.map((s) => ({
-  ...s,
-  ordre: s.id,
-}));
+/** Aucun service en dur : la liste vient de l'API (`GET /api/site/parametres`). */
+export const servicesParDefaut: ServiceItem[] = [];
 
 const estService = (valeur: unknown): valeur is ServiceItem =>
   !!valeur &&
@@ -96,27 +91,12 @@ export interface DomaineEdit {
   lien: string;
 }
 
-export const temoignagesParDefaut: TemoignageEdit[] = temoignagesStatiques.map((a) => ({
-  id: a.id,
-  nom: a.nom,
-  initiales: a.initiales,
-  message: a.message,
-}));
+/** Aucun contenu en dur : tout vient de l'API (`GET /api/site/parametres`). */
+export const temoignagesParDefaut: TemoignageEdit[] = [];
 
-export const engagementsParDefaut: EngagementEdit[] = engagementsStatiques.map((e) => ({
-  id: e.id,
-  titre: e.titre,
-  description: e.description,
-  icone: e.icone,
-}));
+export const engagementsParDefaut: EngagementEdit[] = [];
 
-export const domainesParDefaut: DomaineEdit[] = domainesStatiques.map((d) => ({
-  id: d.id,
-  titre: d.titre,
-  description: d.description,
-  icone: d.icone,
-  lien: d.lien,
-}));
+export const domainesParDefaut: DomaineEdit[] = [];
 
 const CLE_TEMOIGNAGES = "autoprime:temoignages";
 const CLE_ENGAGEMENTS = "autoprime:engagements";

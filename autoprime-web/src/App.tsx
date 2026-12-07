@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -12,23 +12,37 @@ import Location from './pages/Location'
 import Transit from './pages/Transit'
 import MesDemandes from './pages/MesDemandes'
 import VehiculeDetails from './pages/VehiculeDetails'
-import AdminLayout from './pages/admin/AdminLayout'
-import AdminConnexion from './pages/admin/AdminConnexion'
-import AdminDashboard from './pages/admin/AdminDashboard'
-import AdminVehicules from './pages/admin/AdminVehicules'
-import AdminLocation from './pages/admin/AdminLocation'
-import AdminDemandes from './pages/admin/AdminDemandes'
-import AdminMessages from './pages/admin/AdminMessages'
-import AdminDevis from './pages/admin/AdminDevis'
-import AdminServices from './pages/admin/AdminServices'
-import AdminAppearance from './pages/admin/AdminAppearance'
-import AdminEntreprise from './pages/admin/AdminEntreprise'
-import AdminContenu from './pages/admin/AdminContenu'
-import AdminParametres from './pages/admin/AdminParametres'
-import AdminComptes from './pages/admin/AdminComptes'
-import AdminPages from './pages/admin/AdminPages'
 import { estDev, useSession, verifierSession } from './config/auth'
 import { usePages, type ClePage } from './config/pages'
+
+// Espace d'administration : chargé à la demande (code-splitting). Le visiteur
+// du site public ne télécharge jamais le code de l'admin ni les écrans de
+// configuration. `AdminLayout` reste eager car c'est l'enveloppe de la garde.
+import AdminLayout from './pages/admin/AdminLayout'
+const AdminConnexion = lazy(() => import('./pages/admin/AdminConnexion'))
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
+const AdminVehicules = lazy(() => import('./pages/admin/AdminVehicules'))
+const AdminLocation = lazy(() => import('./pages/admin/AdminLocation'))
+const AdminDemandes = lazy(() => import('./pages/admin/AdminDemandes'))
+const AdminMessages = lazy(() => import('./pages/admin/AdminMessages'))
+const AdminDevis = lazy(() => import('./pages/admin/AdminDevis'))
+const AdminServices = lazy(() => import('./pages/admin/AdminServices'))
+const AdminAppearance = lazy(() => import('./pages/admin/AdminAppearance'))
+const AdminEntreprise = lazy(() => import('./pages/admin/AdminEntreprise'))
+const AdminContenu = lazy(() => import('./pages/admin/AdminContenu'))
+const AdminParametres = lazy(() => import('./pages/admin/AdminParametres'))
+const AdminComptes = lazy(() => import('./pages/admin/AdminComptes'))
+const AdminPages = lazy(() => import('./pages/admin/AdminPages'))
+
+// Indicateur discret pendant le chargement d'un écran admin.
+function ChargementAdmin() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center text-text-muted">
+      <span className="material-symbols-outlined animate-spin text-3xl" aria-hidden="true">progress_activity</span>
+      <span className="ml-2 text-sm">Chargement…</span>
+    </div>
+  )
+}
 
 // Layout du site public : Navbar + page + Footer
 function PublicLayout() {
@@ -105,24 +119,27 @@ export default function App() {
         </Route>
 
         {/* ===== Connexion admin (hors layout protégé) ===== */}
-        <Route path="/admin/connexion" element={<AdminConnexion />} />
+        <Route
+          path="/admin/connexion"
+          element={<Suspense fallback={<ChargementAdmin />}><AdminConnexion /></Suspense>}
+        />
 
         {/* ===== Espace d'administration du site ===== */}
         <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="vehicules" element={<AdminVehicules />} />
-          <Route path="location" element={<RouteAdmin><AdminLocation /></RouteAdmin>} />
-          <Route path="demandes" element={<AdminDemandes />} />
-          <Route path="messages" element={<AdminMessages />} />
-          <Route path="devis" element={<AdminDevis />} />
-          <Route path="parametres" element={<AdminParametres />} />
-          <Route path="comptes" element={<RouteDev><AdminComptes /></RouteDev>} />
+          <Route index element={<Suspense fallback={<ChargementAdmin />}><AdminDashboard /></Suspense>} />
+          <Route path="vehicules" element={<Suspense fallback={<ChargementAdmin />}><AdminVehicules /></Suspense>} />
+          <Route path="location" element={<RouteAdmin><Suspense fallback={<ChargementAdmin />}><AdminLocation /></Suspense></RouteAdmin>} />
+          <Route path="demandes" element={<Suspense fallback={<ChargementAdmin />}><AdminDemandes /></Suspense>} />
+          <Route path="messages" element={<Suspense fallback={<ChargementAdmin />}><AdminMessages /></Suspense>} />
+          <Route path="devis" element={<Suspense fallback={<ChargementAdmin />}><AdminDevis /></Suspense>} />
+          <Route path="parametres" element={<Suspense fallback={<ChargementAdmin />}><AdminParametres /></Suspense>} />
+          <Route path="comptes" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminComptes /></Suspense></RouteDev>} />
           {/* Configuration du site : compte technique `dev` uniquement. */}
-          <Route path="apparence" element={<RouteDev><AdminAppearance /></RouteDev>} />
-          <Route path="entreprise" element={<RouteDev><AdminEntreprise /></RouteDev>} />
-          <Route path="contenu" element={<RouteDev><AdminContenu /></RouteDev>} />
-          <Route path="pages" element={<RouteDev><AdminPages /></RouteDev>} />
-          <Route path="services" element={<RouteDev><AdminServices /></RouteDev>} />
+          <Route path="apparence" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminAppearance /></Suspense></RouteDev>} />
+          <Route path="entreprise" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminEntreprise /></Suspense></RouteDev>} />
+          <Route path="contenu" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminContenu /></Suspense></RouteDev>} />
+          <Route path="pages" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminPages /></Suspense></RouteDev>} />
+          <Route path="services" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminServices /></Suspense></RouteDev>} />
         </Route>
       </Routes>
     </>

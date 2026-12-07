@@ -36,7 +36,7 @@ export default function FooterAtelier() {
                 <li key={lien.to}>
                   <Link
                     to={lien.to}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-white/75 transition-colors hover:text-white"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-white/75 transition-[color,transform] duration-200 hover:translate-x-0.5 hover:text-white"
                   >
                     <span className="h-1 w-1 bg-brand-red" aria-hidden="true" />
                     {lien.name}

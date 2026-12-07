@@ -1,5 +1,5 @@
 import { type Vehicule } from "@/types/vehicule"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import DemandeModal from "./DemandeModal"
 import { telHref } from "@/config/site"
@@ -20,6 +20,10 @@ interface ModaleProps {
   vehicule: Vehicule
   onClose: () => void
   integre: boolean
+  photos: string[]
+  photoActive: string
+  indexPhotoActive: number
+  onChoisirPhoto: (index: number) => void
   estVendu: boolean
   estLocation: boolean
   equipements: string[]
@@ -56,6 +60,20 @@ const getCouleurStatut = (statut: string) => {
 export default function VehicleModal({ vehicule, onClose, integre = false }: VehicleModalProps) {
   // Ouverture du formulaire de demande (location ou essai)
   const [demandeOuverte, setDemandeOuverte] = useState(false)
+  const photos = useMemo(
+    () => Array.from(new Set([vehicule.image, ...(vehicule.photos ?? [])]
+      .map((photo) => photo.trim())
+      .filter(Boolean))).slice(0, 6),
+    [vehicule.image, vehicule.photos],
+  )
+  const [selectionPhoto, setSelectionPhoto] = useState({ idVehicule: vehicule.id, index: 0 })
+  if (selectionPhoto.idVehicule !== vehicule.id) {
+    setSelectionPhoto({ idVehicule: vehicule.id, index: 0 })
+  }
+  const indexPhoto = selectionPhoto.idVehicule === vehicule.id ? selectionPhoto.index : 0
+  const indexPhotoActive = Math.min(indexPhoto, Math.max(photos.length - 1, 0))
+  const photoActive = photos[indexPhotoActive] ?? vehicule.image
+
   // Fermer la modale avec la touche Échap
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -81,6 +99,10 @@ export default function VehicleModal({ vehicule, onClose, integre = false }: Veh
     vehicule,
     onClose,
     integre,
+    photos,
+    photoActive,
+    indexPhotoActive,
+    onChoisirPhoto: (index) => setSelectionPhoto({ idVehicule: vehicule.id, index }),
     estVendu,
     estLocation,
     equipements,
@@ -100,6 +122,10 @@ function ModaleSignature({
   vehicule,
   onClose,
   integre,
+  photos,
+  photoActive,
+  indexPhotoActive,
+  onChoisirPhoto,
   estVendu,
   estLocation,
   equipements,
@@ -137,9 +163,9 @@ function ModaleSignature({
         {/* Image principale + galerie miniatures */}
         <div className="relative">
           <img
-            src={vehicule.image}
+            src={photoActive}
             alt={`${vehicule.marque} ${vehicule.model}`}
-            className="w-full h-64 md:h-80 object-cover"
+            className="w-full h-64 bg-brand-surface object-contain md:h-80"
             onError={repliImage}
           />
           <span
@@ -149,17 +175,27 @@ function ModaleSignature({
             {vehicule.statut}
           </span>
         </div>
-        <div className="flex gap-2 p-3 bg-brand-surface">
-          {[0, 1, 2, 3].map((i) => (
-            <img
-              key={i}
-              src={vehicule.image}
-              alt={`Vue ${i + 1} du ${vehicule.model}`}
-              className="w-16 h-12 object-cover rounded border border-border-light"
-              onError={repliImage}
-            />
-          ))}
-        </div>
+        {photos.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto bg-brand-surface p-3" role="group" aria-label="Photos du véhicule">
+            {photos.map((photo, index) => (
+              <button
+                key={`${photo}-${index}`}
+                type="button"
+                onClick={() => onChoisirPhoto(index)}
+                aria-label={`Afficher la photo ${index + 1} sur ${photos.length}`}
+                aria-pressed={index === indexPhotoActive}
+                className={`h-12 w-16 shrink-0 overflow-hidden rounded border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 ${index === indexPhotoActive ? "border-brand-red" : "border-border-light"}`}
+              >
+                <img
+                  src={photo}
+                  alt=""
+                  className="h-full w-full bg-white object-contain"
+                  onError={repliImage}
+                />
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="p-6">
           {/* Titre : Marque + Modèle */}
@@ -306,6 +342,7 @@ function ModaleAtelier({
   vehicule,
   onClose,
   integre,
+  photoActive,
   estLocation,
   equipements,
   demandeOuverte,
@@ -372,9 +409,9 @@ function ModaleAtelier({
             {/* Photo légendée façon planche technique */}
             <figure>
               <img
-                src={vehicule.image}
+                src={photoActive}
                 alt={`${vehicule.marque} ${vehicule.model}`}
-                className="w-full h-52 md:h-64 object-cover border border-[color:var(--at-line,rgba(23,26,28,.2))]"
+                className="w-full h-52 bg-white object-contain border border-[color:var(--at-line,rgba(23,26,28,.2))] md:h-64"
                 onError={repliImage}
               />
               <figcaption className={`mt-1.5 text-[11px] uppercase tracking-[0.12em] ${encre}/55`}>
@@ -496,6 +533,7 @@ function ModaleCatalogue({
   vehicule,
   onClose,
   integre,
+  photoActive,
   estVendu,
   estLocation,
   equipements,
@@ -552,9 +590,9 @@ function ModaleCatalogue({
             {/* Colonne photo, badge de statut à l'angle */}
             <div className="relative border-b border-black/10 md:border-b-0 md:border-r">
               <img
-                src={vehicule.image}
+                src={photoActive}
                 alt={`${vehicule.marque} ${vehicule.model}`}
-                className="h-56 w-full object-cover md:h-full md:min-h-[20rem]"
+                className="h-56 w-full bg-brand-surface object-contain md:h-full md:min-h-[20rem]"
                 onError={repliImage}
               />
               <span

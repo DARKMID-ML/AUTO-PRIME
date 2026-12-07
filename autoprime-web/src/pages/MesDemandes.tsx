@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useDemandes } from "@/store/demandes";
 import type { StatutDemande, StatutSinistre } from "@/types/demandes";
@@ -43,6 +43,10 @@ const inputCls =
 /** Page publique : le client suit ses demandes et signale un problème. */
 export default function MesDemandes() {
   const { locations, essais, sinistres } = useDemandes();
+
+  useEffect(() => {
+    document.title = "Mes demandes — AutoPrime";
+  }, []);
 
   const [nom, setNom] = useState("");
   const [telephone, setTelephone] = useState("");
