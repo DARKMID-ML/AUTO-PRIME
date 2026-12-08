@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMediaAccueil, urlMediaAccueil, type MediaAccueilElement } from "@/config/accueil";
 
-interface AtelierHeroCarouselProps {
+interface AccueilHeroCarouselProps {
   fallback: string;
   className: string;
+  ariaLabel?: string;
+  controlsClassName?: string;
 }
 
-/** Défilement manuel et automatique des médias du hero Atelier. */
-export default function AtelierHeroCarousel({ fallback, className }: AtelierHeroCarouselProps) {
+/** Défilement manuel et automatique des médias du hero d'accueil. */
+export default function AccueilHeroCarousel({ fallback, className, ariaLabel = "Galerie de l'accueil", controlsClassName = "right-4 top-4 sm:right-5 sm:top-5" }: AccueilHeroCarouselProps) {
   const media = useMediaAccueil();
   const slides = useMemo<MediaAccueilElement[]>(() => {
     if (media.galerieAtelier?.length) return media.galerieAtelier;
     if (media.source.trim()) {
       return [{ id: "media-accueil", type: media.type, source: media.source }];
     }
-    return [{ id: "image-defaut", type: "image", source: fallback }];
+    return fallback ? [{ id: "image-defaut", type: "image", source: fallback }] : [];
   }, [fallback, media]);
   const [index, setIndex] = useState(0);
   const [survol, setSurvol] = useState(false);
@@ -25,7 +27,7 @@ export default function AtelierHeroCarousel({ fallback, className }: AtelierHero
   );
   const videoRef = useRef<HTMLVideoElement>(null);
   const enPause = survol || focus || pauseManuelle || mouvementReduit;
-  const indexActif = index % slides.length;
+  const indexActif = slides.length > 0 ? index % slides.length : 0;
   const diapositive = slides[indexActif];
 
   useEffect(() => {
@@ -51,18 +53,20 @@ export default function AtelierHeroCarousel({ fallback, className }: AtelierHero
     } else {
       void video.play().catch(() => undefined);
     }
-  }, [diapositive.id, enPause]);
+  }, [diapositive?.id, enPause]);
 
   function allerA(etape: number) {
     setIndex((actuel) => (actuel + etape + slides.length) % slides.length);
   }
+
+  if (!diapositive) return null;
 
   return (
     <div
       className="absolute inset-0"
       role="region"
       aria-roledescription="carrousel"
-      aria-label="Photos et vidéos de l'atelier"
+      aria-label={ariaLabel}
       onMouseEnter={() => setSurvol(true)}
       onMouseLeave={() => setSurvol(false)}
       onFocusCapture={() => setFocus(true)}
@@ -93,7 +97,7 @@ export default function AtelierHeroCarousel({ fallback, className }: AtelierHero
       )}
 
       {slides.length > 1 && (
-        <div className="absolute right-4 top-4 z-20 flex items-center gap-1 border border-white/25 bg-black/45 p-1 text-white backdrop-blur-sm sm:right-5 sm:top-5">
+        <div className={`absolute z-20 flex items-center gap-1 border border-white/25 bg-black/45 p-1 text-white backdrop-blur-sm ${controlsClassName}`}>
           <span className="px-2 text-xs tabular-nums" aria-live={enPause ? "polite" : "off"}>
             {indexActif + 1} / {slides.length}
           </span>

@@ -121,8 +121,9 @@ function EntetesEditor() {
   );
 }
 
-function AccueilMediaEditor() {
+function AccueilMediaEditor({ siteLayout }: { siteLayout: SiteLayout }) {
   const media = useMediaAccueil();
+  const galerieDisponible = siteLayout === "atelier" || siteLayout === "catalogue";
   const [brouillonLocal, setBrouillonLocal] = useState<MediaAccueil | null>(null);
   const [statut, setStatut] = useState<"idle" | "dirty" | "saved" | "local">("idle");
   const [televersement, setTeleversement] = useState(false);
@@ -155,7 +156,7 @@ function AccueilMediaEditor() {
   async function ajouterFichiers(selection: File[]) {
     setErreurTeleversement(null);
     if (galerie.length + selection.length > 12) {
-      setErreurTeleversement("La galerie Atelier peut contenir jusqu'à 12 médias.");
+      setErreurTeleversement("La galerie d'accueil peut contenir jusqu'à 12 médias.");
       return;
     }
     const formatAccepte = new Set(["image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/webm"]);
@@ -201,7 +202,7 @@ function AccueilMediaEditor() {
         Le média remplace le visuel principal des trois compositions. Laissez le champ vide pour garder le visuel livré avec le template.
       </p>
 
-      <fieldset className="mt-5">
+      {siteLayout === "atelier" && <fieldset className="mt-5">
         <legend className="text-sm font-medium text-text-primary">Affichage du média dans Atelier</legend>
         <p className="mt-1 text-xs text-text-muted">Choisissez si le média reste dans sa colonne ou devient le fond complet du hero.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Affichage du média dans Atelier">
@@ -230,7 +231,7 @@ function AccueilMediaEditor() {
             </label>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
 
       <label className="mt-4 block text-sm font-medium text-text-primary">
         Type de média
@@ -277,11 +278,11 @@ function AccueilMediaEditor() {
 
       {!sourceValide && <p className="mt-2 text-sm text-red-700" role="alert">Entrez un chemin commençant par / ou une URL HTTP(S) valide.</p>}
 
-      <div className="mt-6 border-t border-border-light pt-5">
+      {galerieDisponible && <div className="mt-6 border-t border-border-light pt-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 className="font-semibold text-text-primary">Galerie défilante — Atelier</h3>
-            <p className="mt-1 text-xs text-text-muted">Ajoutez jusqu'à 12 photos ou vidéos. Elles défilent automatiquement sur l'accueil Atelier.</p>
+            <h3 className="font-semibold text-text-primary">Galerie défilante — Atelier et Catalogue</h3>
+            <p className="mt-1 text-xs text-text-muted">Ajoutez jusqu'à 12 photos ou vidéos : cette galerie partagée défile sur les deux accueils.</p>
           </div>
           <label className={`inline-flex min-h-11 cursor-pointer items-center justify-center border border-border-standard px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:border-brand-red hover:text-brand-red focus-within:outline focus-within:outline-2 focus-within:outline-brand-red ${televersement ? "pointer-events-none opacity-50" : ""}`}>
             {televersement ? "Envoi en cours…" : "Choisir des fichiers"}
@@ -307,7 +308,7 @@ function AccueilMediaEditor() {
                 {element.type === "video" ? (
                   <video src={urlMediaAccueil(element.source)} muted controls playsInline className="aspect-video w-full object-contain" />
                 ) : (
-                  <img src={urlMediaAccueil(element.source)} alt={`Média ${index + 1} de la galerie Atelier`} className="aspect-video w-full object-contain" />
+                  <img src={urlMediaAccueil(element.source)} alt={`Média ${index + 1} de la galerie d'accueil`} className="aspect-video w-full object-contain" />
                 )}
                 <button
                   type="button"
@@ -324,7 +325,7 @@ function AccueilMediaEditor() {
           <p className="mt-3 border border-dashed border-border-standard px-4 py-5 text-sm text-text-muted">Aucun média ajouté. Le visuel principal ci-dessus reste utilisé.</p>
         )}
         {erreurTeleversement && <p className="mt-3 text-sm text-red-700" role="alert">{erreurTeleversement}</p>}
-      </div>
+      </div>}
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => void enregistrer()} disabled={!sourceValide} className="btn-premium rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
@@ -512,7 +513,7 @@ export default function AdminAppearance() {
           </section>
 
           <EntetesEditor />
-          <AccueilMediaEditor />
+          <AccueilMediaEditor siteLayout={settings.siteLayout} />
 
           <section className={card} aria-labelledby="navbar-heading">
             <h2 id="navbar-heading" className="text-lg font-bold text-text-primary">Barre de navigation</h2>

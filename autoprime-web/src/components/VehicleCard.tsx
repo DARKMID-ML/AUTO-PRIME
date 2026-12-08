@@ -218,8 +218,8 @@ function CarteCatalogue({ vehicule, onVoirDetails }: VehicleCardProps) {
         ]
 
   return (
-    <article className="group flex h-full flex-col border border-black/10 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-brand-red/50 hover:shadow-[0_18px_40px_-30px_rgba(15,23,42,0.45)]">
-      <div className="relative overflow-hidden">
+    <article className="group flex h-full flex-col rounded-template border border-black/10 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-brand-red/50 hover:shadow-[0_18px_40px_-30px_rgba(15,23,42,0.45)]">
+      <div className="catalogue-card-media relative overflow-hidden">
         <img
           src={vehicule.image}
           alt={`${vehicule.marque} ${vehicule.model}`}
@@ -227,10 +227,10 @@ function CarteCatalogue({ vehicule, onVoirDetails }: VehicleCardProps) {
           loading="lazy"
           onError={repliImage}
         />
-        <span className={`absolute left-0 top-0 ${couleurStatut(vehicule.statut)} px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white`}>
+        <span className={`catalogue-card-status absolute left-0 top-0 ${couleurStatut(vehicule.statut)} px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white`}>
           {vehicule.statut}
         </span>
-        <span className="absolute right-0 top-0 bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-text-primary">
+        <span className="catalogue-card-service absolute right-0 top-0 bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-text-primary">
           {vehicule.service}
         </span>
       </div>
@@ -260,13 +260,13 @@ function CarteCatalogue({ vehicule, onVoirDetails }: VehicleCardProps) {
               onClick={() => onVoirDetails(vehicule)}
               aria-label="Aperçu rapide"
               title="Aperçu rapide"
-              className="border border-black/15 px-2.5 py-2.5 text-text-muted hover:text-brand-red hover:border-brand-red/60 transition-colors"
+              className="rounded-template border border-black/15 px-2.5 py-2.5 text-text-muted hover:text-brand-red hover:border-brand-red/60 transition-colors"
             >
               <span className="material-symbols-outlined text-lg align-middle">visibility</span>
             </button>
             <Link
               to={`/vehicule/${vehicule.id}`}
-              className="bg-brand-red px-4 py-2.5 text-[12px] font-bold uppercase tracking-wide text-white hover:bg-brand-red-dark transition-colors inline-block"
+              className="rounded-template bg-brand-red px-4 py-2.5 text-[12px] font-bold uppercase tracking-wide text-white hover:bg-brand-red-dark transition-colors inline-block"
             >
               Voir la fiche
             </Link>

@@ -16,7 +16,11 @@ export interface MediaAccueil {
   fondIntegralAtelier?: boolean;
 }
 
-export const MEDIA_ACCUEIL_DEFAUT: MediaAccueil = { type: "image", source: "", fondIntegralAtelier: false };
+export const MEDIA_ACCUEIL_DEFAUT: MediaAccueil = {
+  type: "image",
+  source: "",
+  fondIntegralAtelier: false,
+};
 
 const CLE = "autoprime:accueil-media";
 const EVENEMENT = "autoprime:accueil-updated";
@@ -59,7 +63,9 @@ export function sourceMediaValide(source: string): boolean {
 }
 
 export function urlMediaAccueil(source: string): string {
-  return source.startsWith("/api/site/medias/") ? endPoint(source) : source;
+  return source.startsWith("/api/site/media/") || source.startsWith("/api/site/medias/")
+    ? endPoint(source)
+    : source;
 }
 
 export function useMediaAccueil(): MediaAccueil {

@@ -8,6 +8,7 @@ set -euo pipefail
 
 DB="${DB_PATH:-/var/lib/autoprime/autoprime.db}"
 SITE="${SITE_DIR:-/var/www/autoprime}"
+MEDIA="${SITE_MEDIA_DIRECTORY:-/var/lib/autoprime/site-media}"
 DEST="${1:-/var/backups/autoprime}"
 HORODATAGE="$(date +%Y-%m-%d_%H%M)"
 
@@ -24,6 +25,11 @@ sqlite3 "$DB" ".backup '$DEST/autoprime-$HORODATAGE.db'"
 # Images (photos véhicules, logo…) si le dossier existe
 if [ -d "$SITE/images" ]; then
     tar czf "$DEST/images-$HORODATAGE.tar.gz" -C "$SITE" images
+fi
+
+# Médias téléversés dans l'apparence (galerie Atelier).
+if [ -d "$MEDIA" ]; then
+    tar czf "$DEST/site-media-$HORODATAGE.tar.gz" -C "$(dirname "$MEDIA")" "$(basename "$MEDIA")"
 fi
 
 # Conservation : 30 jours

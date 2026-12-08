@@ -465,7 +465,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
 }
 :root[data-site-layout="catalogue"] .btn-premium {
-  border-radius: 0;
+  border-radius: var(--template-radius);
   box-shadow: none;
 }
 :root[data-site-layout="catalogue"] .btn-premium::after,
@@ -578,11 +578,8 @@ h1, h2, h3, h4, h5, h6 {
    d'un hero hérité, donc plus de titre noir sur fond sombre ni de bandeau
    vide à la place d'une image. Ici on ne règle que les surfaces communes. */
 
-/* Inventaire : aucune courbe, aucun relief. Les surfaces colorées deviennent
-   un gris de rayon, les ombres disparaissent. */
-:root[data-site-layout="catalogue"] {
-  --template-radius: 0px;
-}
+/* Inventaire : surfaces nettes et sans relief; les angles suivent le réglage
+   de l'apparence pour que les trois compositions restent personnalisables. */
 :root[data-site-layout="catalogue"] .bg-brand-light {
   background-color: #f4f4f3;
 }
@@ -613,9 +610,26 @@ h1, h2, h3, h4, h5, h6 {
 :root[data-radius="sharp"] { --template-radius: 2px; }
 :root:not([data-radius]), :root[data-radius="rounded"] { --template-radius: 18px; }
 
-/* Les compositions conservent leur caractère, tout en respectant le choix de
-   forme de l'administration sur les composants qui utilisent ces tokens. */
+/* Les compositions gardent leur caractère tout en appliquant les rayons configurés. */
 :root[data-site-layout="catalogue"] { --template-radius: 0px; }
-:root[data-site-layout="atelier"] { --template-radius: 8px; }
+:root[data-site-layout="catalogue"][data-radius="rounded"] { --template-radius: 18px; }
+:root[data-site-layout="catalogue"][data-radius="soft"] { --template-radius: 8px; }
+:root[data-site-layout="catalogue"][data-radius="sharp"] { --template-radius: 2px; }
+:root[data-site-layout="catalogue"] [class*="rounded"] {
+  border-radius: var(--template-radius);
+}
+:root[data-site-layout="catalogue"] .catalogue-card-media {
+  border-radius: var(--template-radius) var(--template-radius) 0 0;
+}
+:root[data-site-layout="catalogue"] .catalogue-card-status {
+  border-top-left-radius: var(--template-radius);
+}
+:root[data-site-layout="catalogue"] .catalogue-card-service {
+  border-top-right-radius: var(--template-radius);
+}
+
+/* L'Atelier conserve son rayon mécanique par défaut et respecte les variantes. */
+:root[data-site-layout="atelier"] { --template-radius: 4px; }
+:root[data-site-layout="atelier"][data-radius="rounded"] { --template-radius: 8px; }
 :root[data-site-layout="atelier"][data-radius="soft"] { --template-radius: 5px; }
 :root[data-site-layout="atelier"][data-radius="sharp"] { --template-radius: 2px; }

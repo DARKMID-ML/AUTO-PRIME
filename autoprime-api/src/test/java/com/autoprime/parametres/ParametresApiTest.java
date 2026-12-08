@@ -41,7 +41,7 @@ class ParametresApiTest extends ApiTestSupport {
     @DisplayName("un réglage enregistré est relu tel quel")
     void enregistrementPuisRelecture() throws Exception {
         String pages = "{\"mes-demandes\":true,\"vente\":false}";
-        String accueil = "{\"type\":\"video\",\"source\":\"/videos/accueil.mp4\"}";
+        String accueil = "[{\"url\":\"/api/site/media/test.jpg\",\"type\":\"image\",\"nom\":\"test.jpg\"}]";
 
         mockMvc.perform(put("/api/site/parametres")
                         .header("Authorization", bearer(tokenDev()))

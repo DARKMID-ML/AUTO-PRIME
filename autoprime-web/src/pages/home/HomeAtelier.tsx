@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ImageHero from "@/assets/voiture.jpg";
-import AtelierHeroCarousel from "@/components/AtelierHeroCarousel";
+import AccueilHeroCarousel from "@/components/AccueilHeroCarousel";
 import { useVehicules } from "@/hooks/useVehicules";
 import { type Vehicule } from "@/types/vehicule";
 import { useDomaines, useEngagements, useTemoignages } from "@/config/contenu";
@@ -64,7 +64,7 @@ export default function HomeAtelier() {
         <section className={`site-nav-offset relative overflow-hidden border-b border-[color:var(--at-line)] ${fondIntegral ? "min-h-svh bg-[color:var(--at-ink)]" : "bg-[color:var(--at-paper)] px-5 md:px-10"}`}>
           {fondIntegral && (
             <>
-              <AtelierHeroCarousel fallback={ImageHero} className="h-full w-full object-cover" />
+              <AccueilHeroCarousel fallback={ImageHero} className="h-full w-full object-cover" />
               <div
                 className="absolute inset-0"
                 style={{ background: "linear-gradient(90deg, rgba(23,26,28,.94) 0%, rgba(23,26,28,.78) 48%, rgba(23,26,28,.38) 100%)" }}
@@ -135,7 +135,7 @@ export default function HomeAtelier() {
             </div>
 
             {!fondIntegral && <div className="relative min-h-[420px] overflow-hidden rounded-template lg:min-h-full">
-              <AtelierHeroCarousel
+              <AccueilHeroCarousel
                 fallback={ImageHero}
                 className="h-full w-full object-cover"
               />

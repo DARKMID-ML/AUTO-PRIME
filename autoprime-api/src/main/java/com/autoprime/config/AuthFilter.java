@@ -22,6 +22,7 @@ import java.util.Optional;
  * Règles publiques (pas de token requis) :
  *   - GET  /api/vehicules/** , /api/services/** , /api/avis/**
  *   - GET  /api/site/parametres
+ *   - GET  /api/site/media/{fichier}
  *   - POST /api/contact
  *   - POST /api/devis-transit
  *   - POST /api/demandes/location , /api/demandes/essai
@@ -112,7 +113,7 @@ public class AuthFilter extends OncePerRequestFilter {
             if (chemin.equals("/api/services") || chemin.startsWith("/api/services/")) return true;
             if (chemin.equals("/api/avis") || chemin.startsWith("/api/avis/")) return true;
             if (chemin.equals("/api/site/parametres")) return true;
-            if (chemin.startsWith("/api/site/medias/")) return true;
+            if (chemin.startsWith("/api/site/media/") || chemin.startsWith("/api/site/medias/")) return true;
             return false;
         }
 
