@@ -123,7 +123,7 @@ function EntetesEditor() {
 
 function AccueilMediaEditor({ siteLayout }: { siteLayout: SiteLayout }) {
   const media = useMediaAccueil();
-  const galerieDisponible = siteLayout === "atelier" || siteLayout === "catalogue";
+  const galerieDisponible = siteLayout === "atelier" || siteLayout === "catalogue" || siteLayout === "signature";
   const [brouillonLocal, setBrouillonLocal] = useState<MediaAccueil | null>(null);
   const [statut, setStatut] = useState<"idle" | "dirty" | "saved" | "local">("idle");
   const [televersement, setTeleversement] = useState(false);
@@ -281,8 +281,8 @@ function AccueilMediaEditor({ siteLayout }: { siteLayout: SiteLayout }) {
       {galerieDisponible && <div className="mt-6 border-t border-border-light pt-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 className="font-semibold text-text-primary">Galerie défilante — Atelier et Catalogue</h3>
-            <p className="mt-1 text-xs text-text-muted">Ajoutez jusqu'à 12 photos ou vidéos : cette galerie partagée défile sur les deux accueils.</p>
+            <h3 className="font-semibold text-text-primary">Galerie défilante de l'accueil</h3>
+            <p className="mt-1 text-xs text-text-muted">Ajoutez jusqu'à 12 photos ou vidéos : cette galerie partagée défile sur les trois compositions.</p>
           </div>
           <label className={`inline-flex min-h-11 cursor-pointer items-center justify-center border border-border-standard px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:border-brand-red hover:text-brand-red focus-within:outline focus-within:outline-2 focus-within:outline-brand-red ${televersement ? "pointer-events-none opacity-50" : ""}`}>
             {televersement ? "Envoi en cours…" : "Choisir des fichiers"}

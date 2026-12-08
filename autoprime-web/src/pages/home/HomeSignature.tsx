@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import ImageHero from "@/assets/voiture.jpg"
-import AccueilHeroMedia from "@/components/AccueilHeroMedia"
+import AccueilHeroCarousel from "@/components/AccueilHeroCarousel"
 import { useVehicules } from "@/hooks/useVehicules"
 import { type Vehicule } from "@/types/vehicule"
 import { useDomaines, useEngagements, useTemoignages } from "@/config/contenu"
@@ -44,7 +44,7 @@ export default function HomeSignature() {
       <main>
         {/* ----------HERO PLEIN ÉCRAN----------- */}
         <section className="relative min-h-svh flex items-center justify-center overflow-hidden">
-          <AccueilHeroMedia fallback={ImageHero} className="absolute inset-0 h-full w-full object-cover animate-ken-burns" />
+          <AccueilHeroCarousel fallback={ImageHero} className="absolute inset-0 h-full w-full object-cover animate-ken-burns" ariaLabel="Galerie d'accueil Signature" />
           <div className="absolute inset-0 bg-gradient-to-b from-brand-blue-dark/85 via-brand-blue/60 to-brand-blue-dark/90" aria-hidden="true" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(196,30,58,0.35),transparent_55%)]" aria-hidden="true" />
 
