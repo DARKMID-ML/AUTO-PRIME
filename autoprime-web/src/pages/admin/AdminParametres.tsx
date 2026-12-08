@@ -1,6 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { apiSend } from "@/config/api"
+import { apiEnvoyer, apiGet, apiSend } from "@/config/api"
 import { estDev, seDeconnecter, useSession } from "@/config/auth"
 import { SITE } from "@/config/site"
 
@@ -21,6 +21,50 @@ function InfoLigne({ libelle, valeur, mono = false }: { libelle: string; valeur:
   )
 }
 
+type ConfigurationSmtp = {
+  active: boolean
+  hote: string
+  port: number
+  utilisateur: string
+  expediteur: string
+  destinataire: string
+  authentification: boolean
+  startTls: boolean
+  motDePasseConfigure: boolean
+}
+
+const configurationSmtpDemo: ConfigurationSmtp = {
+  active: false,
+  hote: "smtp.example.invalid",
+  port: 587,
+  utilisateur: "demo@example.invalid",
+  expediteur: "no-reply@example.invalid",
+  destinataire: "contact@example.invalid",
+  authentification: true,
+  startTls: true,
+  motDePasseConfigure: false,
+}
+
+type ConfigurationWhatsApp = {
+  active: boolean
+  identifiantNumero: string
+  destinataire: string
+  modele: string
+  langue: string
+  jetonConfigure: boolean
+}
+
+type DemandeWhatsApp = Omit<ConfigurationWhatsApp, "jetonConfigure">
+
+const configurationWhatsAppDemo: ConfigurationWhatsApp = {
+  active: false,
+  identifiantNumero: "123456789012345",
+  destinataire: "22370000000",
+  modele: "autoprime_nouveau_contact",
+  langue: "fr",
+  jetonConfigure: false,
+}
+
 /**
  * Paramètres du compte connecté : identité, identifiant et mot de passe.
  * Le changement ferme toutes les sessions : reconnexion obligatoire.
@@ -30,12 +74,147 @@ export default function AdminParametres() {
   const navigate = useNavigate()
   const dev = estDev(session)
   const roleLabel = dev ? "Développeur" : session?.role === "vendeur" ? "Vendeur" : "Administrateur"
+  const peutGererSmtp = session?.role === "admin" || dev
 
   const [ancien, setAncien] = useState("")
   const [nouveau, setNouveau] = useState("")
   const [confirmation, setConfirmation] = useState("")
   const [erreur, setErreur] = useState<string | null>(null)
   const [envoi, setEnvoi] = useState(false)
+  const [smtp, setSmtp] = useState<ConfigurationSmtp>(configurationSmtpDemo)
+  const [motDePasseSmtp, setMotDePasseSmtp] = useState("")
+  const [emailTest, setEmailTest] = useState("")
+  const [chargementSmtp, setChargementSmtp] = useState(true)
+  const [enregistrementSmtp, setEnregistrementSmtp] = useState(false)
+  const [testSmtpEnCours, setTestSmtpEnCours] = useState(false)
+  const [erreurSmtp, setErreurSmtp] = useState<string | null>(null)
+  const [succesSmtp, setSuccesSmtp] = useState<string | null>(null)
+  const [whatsapp, setWhatsApp] = useState<ConfigurationWhatsApp>(configurationWhatsAppDemo)
+  const [jetonWhatsApp, setJetonWhatsApp] = useState("")
+  const [chargementWhatsApp, setChargementWhatsApp] = useState(true)
+  const [enregistrementWhatsApp, setEnregistrementWhatsApp] = useState(false)
+  const [testWhatsAppEnCours, setTestWhatsAppEnCours] = useState(false)
+  const [erreurWhatsApp, setErreurWhatsApp] = useState<string | null>(null)
+  const [succesWhatsApp, setSuccesWhatsApp] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!peutGererSmtp) return
+
+    let actif = true
+    void apiGet<ConfigurationSmtp>("/api/admin/smtp").then((configuration) => {
+      if (!actif) return
+      if (configuration) setSmtp(configuration)
+      else setErreurSmtp("Impossible de charger la configuration SMTP depuis l'API.")
+      setChargementSmtp(false)
+    })
+
+    return () => {
+      actif = false
+    }
+  }, [peutGererSmtp])
+
+  useEffect(() => {
+    if (!peutGererSmtp) return
+
+    let actif = true
+    void apiGet<ConfigurationWhatsApp>("/api/admin/whatsapp").then((configuration) => {
+      if (!actif) return
+      if (configuration) setWhatsApp(configuration)
+      else setErreurWhatsApp("Impossible de charger la configuration WhatsApp depuis l'API.")
+      setChargementWhatsApp(false)
+    })
+
+    return () => {
+      actif = false
+    }
+  }, [peutGererSmtp])
+
+  function modifierSmtp(champSmtp: keyof ConfigurationSmtp, valeur: boolean | number | string) {
+    setSmtp((configuration) => ({ ...configuration, [champSmtp]: valeur }))
+    setErreurSmtp(null)
+    setSuccesSmtp(null)
+  }
+
+  async function enregistrerSmtp(evenement: React.FormEvent) {
+    evenement.preventDefault()
+    setErreurSmtp(null)
+    setSuccesSmtp(null)
+    setEnregistrementSmtp(true)
+    const resultat = await apiEnvoyer<ConfigurationSmtp>("/api/admin/smtp", "PUT", {
+      ...smtp,
+      motDePasse: motDePasseSmtp,
+    })
+    setEnregistrementSmtp(false)
+
+    if (resultat.etat === "ok" && resultat.donnees) {
+      setSmtp(resultat.donnees)
+      setMotDePasseSmtp("")
+      setSuccesSmtp("Configuration SMTP enregistrée côté serveur.")
+    } else if (resultat.etat === "refus") {
+      setErreurSmtp(resultat.message)
+    } else {
+      setErreurSmtp("Impossible de joindre l'API pour enregistrer la configuration.")
+    }
+  }
+
+  async function envoyerTestSmtp() {
+    setErreurSmtp(null)
+    setSuccesSmtp(null)
+    setTestSmtpEnCours(true)
+    const resultat = await apiEnvoyer<{ message: string }>("/api/admin/smtp/test", "POST", { email: emailTest })
+    setTestSmtpEnCours(false)
+
+    if (resultat.etat === "ok") setSuccesSmtp(resultat.donnees?.message ?? "E-mail de test envoyé.")
+    else if (resultat.etat === "refus") setErreurSmtp(resultat.message)
+    else setErreurSmtp("Impossible de joindre l'API pour envoyer l'e-mail de test.")
+  }
+
+  function modifierWhatsApp(champWhatsApp: keyof DemandeWhatsApp, valeur: boolean | string) {
+    setWhatsApp((configuration) => ({ ...configuration, [champWhatsApp]: valeur }))
+    setErreurWhatsApp(null)
+    setSuccesWhatsApp(null)
+  }
+
+  async function enregistrerWhatsApp() {
+    setErreurWhatsApp(null)
+    setSuccesWhatsApp(null)
+    setEnregistrementWhatsApp(true)
+    const demande: DemandeWhatsApp = {
+      active: whatsapp.active,
+      identifiantNumero: whatsapp.identifiantNumero,
+      destinataire: whatsapp.destinataire,
+      modele: whatsapp.modele,
+      langue: whatsapp.langue,
+    }
+    const resultat = await apiEnvoyer<ConfigurationWhatsApp>("/api/admin/whatsapp", "PUT", {
+      ...demande,
+      jetonAcces: jetonWhatsApp,
+      supprimerJeton: false,
+    })
+    setEnregistrementWhatsApp(false)
+
+    if (resultat.etat === "ok" && resultat.donnees) {
+      setWhatsApp(resultat.donnees)
+      setJetonWhatsApp("")
+      setSuccesWhatsApp("Configuration WhatsApp enregistrée côté serveur.")
+    } else if (resultat.etat === "refus") {
+      setErreurWhatsApp(resultat.message)
+    } else {
+      setErreurWhatsApp("Impossible de joindre l'API pour enregistrer la configuration WhatsApp.")
+    }
+  }
+
+  async function envoyerTestWhatsApp() {
+    setErreurWhatsApp(null)
+    setSuccesWhatsApp(null)
+    setTestWhatsAppEnCours(true)
+    const resultat = await apiEnvoyer<{ message: string }>("/api/admin/whatsapp/test", "POST")
+    setTestWhatsAppEnCours(false)
+
+    if (resultat.etat === "ok") setSuccesWhatsApp(resultat.donnees?.message ?? "Message WhatsApp de test envoyé.")
+    else if (resultat.etat === "refus") setErreurWhatsApp(resultat.message)
+    else setErreurWhatsApp("Impossible de joindre l'API pour envoyer le message de test WhatsApp.")
+  }
 
   async function soumettre(evenement: React.FormEvent) {
     evenement.preventDefault()
@@ -205,6 +384,241 @@ export default function AdminParametres() {
           </section>
         )}
       </div>
+
+      {peutGererSmtp && (
+        <section className={`${carte} overflow-hidden`}>
+          <div className="border-b border-border-light p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-heading text-lg font-bold text-text-primary">E-mail et serveur SMTP</h2>
+                <p className="mt-0.5 text-xs text-text-muted">
+                  Les messages restent dans la boîte de réception; activez SMTP pour recevoir aussi une notification par e-mail.
+                </p>
+              </div>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${smtp.active ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
+                {smtp.active ? "Notifications actives" : "Désactivé"}
+              </span>
+            </div>
+          </div>
+
+          {chargementSmtp ? (
+            <p className="p-5 text-sm text-text-muted">Chargement de la configuration…</p>
+          ) : (
+            <div className="space-y-5 p-5">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                Les valeurs préremplies sont fictives (`.invalid`) et ne peuvent pas envoyer de vrais e-mails. Remplacez-les par les paramètres de votre fournisseur.
+              </div>
+
+              <form onSubmit={enregistrerSmtp} className="space-y-4">
+                <label className="flex items-start gap-3 rounded-lg border border-border-light p-3 text-sm font-semibold text-text-primary">
+                  <input
+                    type="checkbox"
+                    checked={smtp.active}
+                    onChange={(e) => modifierSmtp("active", e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-brand-red"
+                  />
+                  Activer les notifications e-mail pour les nouveaux messages du formulaire
+                </label>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <label className="block text-sm font-medium text-text-primary">
+                    Serveur SMTP
+                    <input required maxLength={253} value={smtp.hote} onChange={(e) => modifierSmtp("hote", e.target.value)} className={champ} autoComplete="off" />
+                  </label>
+                  <label className="block text-sm font-medium text-text-primary">
+                    Port
+                    <input required type="number" min={1} max={65535} value={smtp.port} onChange={(e) => modifierSmtp("port", Number(e.target.value))} className={champ} />
+                  </label>
+                  <label className="block text-sm font-medium text-text-primary">
+                    Nom d'utilisateur
+                    <input value={smtp.utilisateur} onChange={(e) => modifierSmtp("utilisateur", e.target.value)} className={champ} autoComplete="username" />
+                  </label>
+                  <label className="block text-sm font-medium text-text-primary">
+                    Mot de passe SMTP
+                    <input
+                      type="password"
+                      value={motDePasseSmtp}
+                      onChange={(e) => setMotDePasseSmtp(e.target.value)}
+                      className={champ}
+                      autoComplete="new-password"
+                      placeholder={smtp.motDePasseConfigure ? "Secret enregistré — vide pour le conserver" : "Aucun secret enregistré"}
+                    />
+                    <span className="mt-1 block text-xs text-text-muted">
+                      Jamais relu dans le navigateur; le serveur le chiffre avant de le stocker.
+                    </span>
+                  </label>
+                  <label className="block text-sm font-medium text-text-primary">
+                    Adresse expéditrice
+                    <input required type="email" value={smtp.expediteur} onChange={(e) => modifierSmtp("expediteur", e.target.value)} className={champ} autoComplete="email" />
+                  </label>
+                  <label className="block text-sm font-medium text-text-primary">
+                    Destinataire des notifications
+                    <input required type="email" value={smtp.destinataire} onChange={(e) => modifierSmtp("destinataire", e.target.value)} className={champ} autoComplete="email" />
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap gap-5">
+                  <label className="flex items-center gap-2 text-sm text-text-primary">
+                    <input type="checkbox" checked={smtp.authentification} onChange={(e) => modifierSmtp("authentification", e.target.checked)} className="h-4 w-4 accent-brand-red" />
+                    Authentification SMTP
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-text-primary">
+                    <input type="checkbox" checked={smtp.startTls} onChange={(e) => modifierSmtp("startTls", e.target.checked)} className="h-4 w-4 accent-brand-red" />
+                    Utiliser STARTTLS
+                  </label>
+                </div>
+
+                <div className="rounded-lg bg-brand-surface px-4 py-3 text-xs text-text-secondary">
+                  Si vous ajoutez un mot de passe, configurez d'abord `SMTP_CONFIG_ENCRYPTION_KEY` dans l'environnement de l'API (32 caractères minimum), puis redémarrez-la. N'ajoutez jamais les identifiants SMTP à `VITE_*`.
+                </div>
+
+                {erreurSmtp && <p role="alert" className="rounded-lg border border-brand-red/20 bg-brand-red/5 px-3 py-2 text-sm font-semibold text-brand-red">{erreurSmtp}</p>}
+                {succesSmtp && <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800">{succesSmtp}</p>}
+
+                <button
+                  type="submit"
+                  disabled={enregistrementSmtp}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-red px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 md:w-auto"
+                >
+                  <span className="material-symbols-outlined text-[19px]" aria-hidden="true">save</span>
+                  {enregistrementSmtp ? "Enregistrement…" : "Enregistrer la configuration SMTP"}
+                </button>
+              </form>
+
+              <div className="border-t border-border-light pt-5">
+                <h3 className="font-heading text-base font-bold text-text-primary">Tester l'envoi</h3>
+                <p className="mt-1 text-xs text-text-muted">Le test envoie un vrai e-mail à l'adresse indiquée si le serveur SMTP est configuré.</p>
+                <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                  <label className="sr-only" htmlFor="smtp-test-email">Adresse e-mail de test</label>
+                  <input
+                    id="smtp-test-email"
+                    type="email"
+                    required
+                    value={emailTest}
+                    onChange={(e) => setEmailTest(e.target.value)}
+                    placeholder="votre-adresse@exemple.com"
+                    className={`${champ} mt-0 sm:flex-1`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void envoyerTestSmtp()}
+                    disabled={testSmtpEnCours || !emailTest.trim()}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-border-standard px-4 py-2.5 text-sm font-bold text-text-primary transition-colors hover:bg-brand-light disabled:opacity-60"
+                  >
+                    <span className="material-symbols-outlined text-[19px]" aria-hidden="true">send</span>
+                    {testSmtpEnCours ? "Envoi…" : "Envoyer un test"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {peutGererSmtp && (
+        <section className={`${carte} overflow-hidden`}>
+          <div className="border-b border-border-light p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-heading text-lg font-bold text-text-primary">WhatsApp Business</h2>
+                <p className="mt-0.5 text-xs text-text-muted">
+                  Recevez une notification WhatsApp lorsqu'un nouveau message arrive sur le site.
+                </p>
+              </div>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${whatsapp.active ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
+                {whatsapp.active ? "Notifications actives" : "Désactivé"}
+              </span>
+            </div>
+          </div>
+
+          {chargementWhatsApp ? (
+            <p className="p-5 text-sm text-text-muted">Chargement de la configuration…</p>
+          ) : (
+            <div className="space-y-5 p-5">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                Les paramètres préremplis sont fictifs et l'envoi est désactivé. Pour l'utiliser, configurez WhatsApp Cloud API (Meta), un numéro professionnel et un modèle approuvé.
+              </div>
+
+              <form onSubmit={(evenement) => { evenement.preventDefault(); void enregistrerWhatsApp() }} className="space-y-4">
+                <label className="flex items-start gap-3 rounded-lg border border-border-light p-3 text-sm font-semibold text-text-primary">
+                  <input
+                    type="checkbox"
+                    checked={whatsapp.active}
+                    onChange={(e) => modifierWhatsApp("active", e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-brand-red"
+                  />
+                  Activer les notifications WhatsApp pour les nouveaux messages du formulaire
+                </label>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <label className="block text-sm font-medium text-text-primary">
+                    ID du numéro WhatsApp Meta
+                    <input required inputMode="numeric" maxLength={64} value={whatsapp.identifiantNumero} onChange={(e) => modifierWhatsApp("identifiantNumero", e.target.value)} className={champ} autoComplete="off" />
+                  </label>
+                  <label className="block text-sm font-medium text-text-primary">
+                    Numéro destinataire (format international)
+                    <input required type="tel" maxLength={16} value={whatsapp.destinataire} onChange={(e) => modifierWhatsApp("destinataire", e.target.value)} className={champ} autoComplete="tel" placeholder="22370000000" />
+                  </label>
+                  <label className="block text-sm font-medium text-text-primary">
+                    Nom du modèle approuvé
+                    <input required maxLength={512} value={whatsapp.modele} onChange={(e) => modifierWhatsApp("modele", e.target.value)} className={champ} autoComplete="off" placeholder="autoprime_nouveau_contact" />
+                  </label>
+                  <label className="block text-sm font-medium text-text-primary">
+                    Langue du modèle
+                    <input required maxLength={16} value={whatsapp.langue} onChange={(e) => modifierWhatsApp("langue", e.target.value)} className={champ} autoComplete="off" placeholder="fr" />
+                  </label>
+                  <label className="block text-sm font-medium text-text-primary md:col-span-2">
+                    Jeton d'accès Meta
+                    <input
+                      type="password"
+                      value={jetonWhatsApp}
+                      onChange={(e) => setJetonWhatsApp(e.target.value)}
+                      className={champ}
+                      autoComplete="new-password"
+                      placeholder={whatsapp.jetonConfigure ? "Jeton enregistré — vide pour le conserver" : "Aucun jeton enregistré"}
+                    />
+                    <span className="mt-1 block text-xs text-text-muted">
+                      Le jeton n'est jamais relu dans le navigateur; l'API le chiffre avant stockage.
+                    </span>
+                  </label>
+                </div>
+
+                <div className="rounded-lg bg-brand-surface px-4 py-3 text-xs text-text-secondary">
+                  Le modèle doit être approuvé dans Meta et contenir trois variables de corps dans cet ordre : nom du client, téléphone/e-mail, sujet. La clé `SMTP_CONFIG_ENCRYPTION_KEY` (32 caractères minimum) protège les jetons et mots de passe; ne mettez jamais de secret dans `VITE_*`.
+                </div>
+
+                {erreurWhatsApp && <p role="alert" className="rounded-lg border border-brand-red/20 bg-brand-red/5 px-3 py-2 text-sm font-semibold text-brand-red">{erreurWhatsApp}</p>}
+                {succesWhatsApp && <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800">{succesWhatsApp}</p>}
+
+                <button
+                  type="submit"
+                  disabled={enregistrementWhatsApp}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-red px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 md:w-auto"
+                >
+                  <span className="material-symbols-outlined text-[19px]" aria-hidden="true">save</span>
+                  {enregistrementWhatsApp ? "Enregistrement…" : "Enregistrer la configuration WhatsApp"}
+                </button>
+              </form>
+
+              <div className="border-t border-border-light pt-5">
+                <h3 className="font-heading text-base font-bold text-text-primary">Tester l'envoi</h3>
+                <p className="mt-1 text-xs text-text-muted">
+                  Le test envoie un vrai message au numéro destinataire configuré. Enregistrez d'abord la configuration.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void envoyerTestWhatsApp()}
+                  disabled={testWhatsAppEnCours || !whatsapp.jetonConfigure}
+                  className="mt-3 inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-border-standard px-4 py-2.5 text-sm font-bold text-text-primary transition-colors hover:bg-brand-light disabled:opacity-60"
+                >
+                  <span className="material-symbols-outlined text-[19px]" aria-hidden="true">send</span>
+                  {testWhatsAppEnCours ? "Envoi…" : "Envoyer un message de test"}
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   )
 }

@@ -16,12 +16,17 @@ import java.util.List;
 public class ContactService {
 
     private final ContactRepository repository;
+    private final SmtpNotificationService smtpNotificationService;
+    private final WhatsAppNotificationService whatsAppNotificationService;
     private final Counter contactCreated;
     private final Gauge contactTotal;
     private final Counter contactNew;
 
-    public ContactService(ContactRepository repository, MeterRegistry registry) {
+    public ContactService(ContactRepository repository, SmtpNotificationService smtpNotificationService,
+                          WhatsAppNotificationService whatsAppNotificationService, MeterRegistry registry) {
         this.repository = repository;
+        this.smtpNotificationService = smtpNotificationService;
+        this.whatsAppNotificationService = whatsAppNotificationService;
         this.contactCreated = Counter.builder("autoprime.contact.creations")
                 .description("Nombre de messages de contact créés").register(registry);
         this.contactTotal = Gauge.builder("autoprime.contact.total", repository, ContactRepository::count)
@@ -65,6 +70,8 @@ public class ContactService {
         Contact saved = repository.save(entity);
         if (isNew) {
             contactCreated.increment();
+            smtpNotificationService.notifierNouveauMessage(ContactMapper.toDTO(saved));
+            whatsAppNotificationService.notifierNouveauMessage(ContactMapper.toDTO(saved));
         }
         return ContactMapper.toDTO(saved);
     }
