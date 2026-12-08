@@ -132,7 +132,7 @@ function CarteAtelier({ vehicule, onVoirDetails }: VehicleCardProps) {
         ]
 
   return (
-    <article className={`flex h-full flex-col overflow-hidden border ${regle} border-t-2 border-t-[color:var(--at-ink,#171a1c)] bg-[color:var(--at-paper,#ece7dd)] ${encre}`}>
+    <article className={`flex h-full flex-col overflow-hidden rounded-template border ${regle} border-t-2 border-t-[color:var(--at-ink,#171a1c)] bg-[color:var(--at-paper,#ece7dd)] ${encre}`}>
       <figure className={`relative aspect-[16/10] min-w-0 bg-white ${regle}`}>
           <Link
             to={`/vehicule/${vehicule.id}`}
@@ -147,7 +147,7 @@ function CarteAtelier({ vehicule, onVoirDetails }: VehicleCardProps) {
               onError={repliImage}
             />
           </Link>
-          <span className="absolute left-4 top-4 bg-[color:var(--at-ink,#171a1c)] px-3 py-1.5 text-xs font-semibold text-white">
+          <span className="absolute left-4 top-4 rounded-template bg-[color:var(--at-ink,#171a1c)] px-3 py-1.5 text-xs font-semibold text-white">
             {vehicule.statut}
           </span>
       </figure>
@@ -183,13 +183,13 @@ function CarteAtelier({ vehicule, onVoirDetails }: VehicleCardProps) {
               <button
                 type="button"
                 onClick={() => onVoirDetails(vehicule)}
-                className={`min-h-11 border ${regle} px-4 py-2 text-sm font-semibold transition-colors hover:border-brand-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--at-ink,#171a1c)]`}
+                className={`min-h-11 rounded-template border ${regle} px-4 py-2 text-sm font-semibold transition-colors hover:border-brand-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--at-ink,#171a1c)]`}
               >
                 Aperçu rapide
               </button>
               <Link
                 to={`/vehicule/${vehicule.id}`}
-                className="inline-flex min-h-11 items-center bg-[color:var(--at-ink,#171a1c)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--at-ink,#171a1c)]"
+                className="inline-flex min-h-11 items-center rounded-template bg-[color:var(--at-ink,#171a1c)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--at-ink,#171a1c)]"
               >
                 Fiche complète
               </Link>

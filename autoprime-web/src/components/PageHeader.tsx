@@ -112,7 +112,7 @@ export default function PageHeader({ page, meta, action, image }: PageHeaderProp
 
             <div className="border-t-2 border-[color:var(--at-ink)] pt-4">
               {image && (
-                <img src={image} alt="" className="mb-4 h-28 w-full border border-[color:var(--at-line)] object-cover" />
+                <img src={image} alt="" className="mb-4 h-28 w-full rounded-template border border-[color:var(--at-line)] object-cover" />
               )}
               {meta && (
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">{meta}</p>

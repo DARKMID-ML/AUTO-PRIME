@@ -115,11 +115,32 @@ async function messageDeRefus(reponse: Response): Promise<string> {
     : [];
   const messages = [
     ...validation,
+    texte(objet.erreur),
     texte(objet.message),
     texte(objet.error),
   ].filter((m): m is string => m !== null);
 
   return messages[0] ?? `Le serveur a refusé la demande (HTTP ${reponse.status}).`;
+}
+
+/** Envoie un fichier en multipart sans forcer le Content-Type (boundary navigateur). */
+export async function apiUpload<T>(chemin: string, fichier: File): Promise<T> {
+  const corps = new FormData();
+  corps.append("file", fichier);
+
+  let reponse: Response;
+  try {
+    reponse = await fetch(endPoint(chemin), {
+      method: "POST",
+      headers: entetes(false),
+      body: corps,
+    });
+  } catch {
+    throw new Error("Impossible de joindre l'API pour envoyer le fichier.");
+  }
+
+  if (!reponse.ok) throw new Error(await messageDeRefus(reponse));
+  return (await reponse.json()) as T;
 }
 
 /**

@@ -20,6 +20,7 @@ import { apiGet, apiSend } from "@/config/api";
 
 export type CleSite =
   | "theme"
+  | "accueil"
   | "logo"
   | "entreprise"
   | "services"
@@ -32,6 +33,7 @@ export type CleSite =
 /** Clé localStorage que chaque réglage alimente. */
 const STOCKAGE: Record<CleSite, string> = {
   theme: "autoprime:theme-settings",
+  accueil: "autoprime:accueil-media",
   logo: "admin:logo",
   entreprise: "autoprime:entreprise",
   services: "admin:services",
@@ -45,6 +47,7 @@ const STOCKAGE: Record<CleSite, string> = {
 /** Événement écouté par les modules concernés pour se recomposer. */
 const EVENEMENTS: Record<CleSite, string> = {
   theme: "autoprime:theme-updated",
+  accueil: "autoprime:accueil-updated",
   logo: "autoprime:logo-updated",
   entreprise: "autoprime:entreprise-updated",
   services: "autoprime:services-updated",

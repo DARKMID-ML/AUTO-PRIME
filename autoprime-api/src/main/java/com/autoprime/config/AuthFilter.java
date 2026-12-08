@@ -112,6 +112,7 @@ public class AuthFilter extends OncePerRequestFilter {
             if (chemin.equals("/api/services") || chemin.startsWith("/api/services/")) return true;
             if (chemin.equals("/api/avis") || chemin.startsWith("/api/avis/")) return true;
             if (chemin.equals("/api/site/parametres")) return true;
+            if (chemin.startsWith("/api/site/medias/")) return true;
             return false;
         }
 

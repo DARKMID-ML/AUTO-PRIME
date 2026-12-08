@@ -492,8 +492,6 @@ h1, h2, h3, h4, h5, h6 {
 :root[data-site-layout="atelier"] {
   /* Barre du haut : 4 px de filet rouge + 80 px de barre + 2 px de filet. */
   --nav-offset: 6rem;
-  /* Des blocs d'atelier : presque carrés, jamais mous. */
-  --template-radius: 4px;
 }
 @media (max-width: 767px) {
   :root[data-site-layout="atelier"] { --nav-offset: 5.5rem; }
@@ -520,6 +518,9 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 800;
   letter-spacing: -0.015em;
 }
+:root[data-site-layout="atelier"] .text-text-primary { color: var(--at-ink); }
+:root[data-site-layout="atelier"] .text-text-secondary { color: var(--at-steel); }
+:root[data-site-layout="atelier"] .text-text-muted { color: rgba(23, 26, 28, 0.58); }
 /* Aucune ombre : la hiérarchie passe par les filets et les surfaces. */
 :root[data-site-layout="atelier"] .shadow-card,
 :root[data-site-layout="atelier"] .shadow-card-hover,
@@ -537,7 +538,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 :root[data-site-layout="atelier"] .btn-premium {
   background: var(--at-ink);
-  border-radius: 2px;
+  border-radius: var(--template-radius);
   box-shadow: none;
 }
 :root[data-site-layout="atelier"] .btn-premium::after,
@@ -562,13 +563,13 @@ h1, h2, h3, h4, h5, h6 {
 :root[data-site-layout="atelier"] input,
 :root[data-site-layout="atelier"] select,
 :root[data-site-layout="atelier"] textarea {
-  border-radius: 2px;
+  border-radius: var(--template-radius);
   border-color: var(--at-line);
   background-color: #fff;
 }
 :root[data-site-layout="atelier"] button.rounded-full,
 :root[data-site-layout="atelier"] a.rounded-full {
-  border-radius: 2px;
+  border-radius: var(--template-radius);
 }
 
 /* ───────────── Pages intérieures : en-têtes et surfaces ─────────────────────
@@ -593,18 +594,28 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Shared radius token also overrides Tailwind's common component radii. */
 .rounded-template,
+.rounded-sm,
+.rounded,
+.rounded-md,
 .rounded-lg,
 .rounded-xl,
 .rounded-2xl,
 .rounded-3xl { border-radius: var(--template-radius); }
+
+/* In Atelier, every Tailwind rounded-* variant follows the admin radius,
+   including rounded-full and the per-corner utilities. */
+:root[data-site-layout="atelier"] [class*="rounded"] {
+  border-radius: var(--template-radius);
+}
 
 /* Global radius switch: rounded (default), soft, or sharp. */
 :root[data-radius="soft"] { --template-radius: 8px; }
 :root[data-radius="sharp"] { --template-radius: 2px; }
 :root:not([data-radius]), :root[data-radius="rounded"] { --template-radius: 18px; }
 
-/* La composition a le dernier mot sur le rayon : le réglage « Arrondi » de
-   l'administration ne concerne que la composition Signature. Un atelier et un
-   inventaire ne s'arrondissent pas, même si l'admin a choisi « rounded ». */
+/* Les compositions conservent leur caractère, tout en respectant le choix de
+   forme de l'administration sur les composants qui utilisent ces tokens. */
 :root[data-site-layout="catalogue"] { --template-radius: 0px; }
-:root[data-site-layout="atelier"] { --template-radius: 4px; }
+:root[data-site-layout="atelier"] { --template-radius: 8px; }
+:root[data-site-layout="atelier"][data-radius="soft"] { --template-radius: 5px; }
+:root[data-site-layout="atelier"][data-radius="sharp"] { --template-radius: 2px; }

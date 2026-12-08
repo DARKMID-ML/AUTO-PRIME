@@ -61,6 +61,7 @@ export const THEME_STORAGE_KEY = "autoprime:theme-settings";
 const isKey = <T extends Record<string, unknown>>(value: string, map: T): value is Extract<keyof T, string> => value in map;
 
 export const themeConfig = {
+  siteLayout: (isKey(read("VITE_SITE_LAYOUT", "signature"), siteLayouts) ? read("VITE_SITE_LAYOUT", "signature") : "signature") as SiteLayout,
   color: (isKey(read("VITE_THEME_COLOR", "showroom"), colorThemes) ? read("VITE_THEME_COLOR", "showroom") : "showroom") as ColorTheme,
   typography: (isKey(read("VITE_THEME_TYPOGRAPHY", "modern"), typographyPresets) ? read("VITE_THEME_TYPOGRAPHY", "modern") : "modern") as TypographyPreset,
   layout: (isKey(read("VITE_THEME_LAYOUT", "balanced"), layoutPresets) ? read("VITE_THEME_LAYOUT", "balanced") : "balanced") as LayoutPreset,
@@ -76,7 +77,7 @@ export function getThemeSettings(): ThemeSettings {
         color: value.color && isKey(value.color, colorThemes) ? value.color : themeConfig.color,
         typography: value.typography && isKey(value.typography, typographyPresets) ? value.typography : themeConfig.typography,
         layout: value.layout && isKey(value.layout, layoutPresets) ? value.layout : themeConfig.layout,
-        siteLayout: value.siteLayout && isKey(value.siteLayout, siteLayouts) ? value.siteLayout : "signature",
+        siteLayout: value.siteLayout && isKey(value.siteLayout, siteLayouts) ? value.siteLayout : themeConfig.siteLayout,
         navbarStyle: value.navbarStyle && isKey(value.navbarStyle, siteLayouts) ? value.navbarStyle : undefined,
         footerStyle: value.footerStyle && isKey(value.footerStyle, siteLayouts) ? value.footerStyle : undefined,
         modalStyle: value.modalStyle && isKey(value.modalStyle, siteLayouts) ? value.modalStyle : undefined,
@@ -85,7 +86,7 @@ export function getThemeSettings(): ThemeSettings {
       };
     }
   } catch { /* stockage inaccessible ou invalide : utiliser les valeurs de configuration */ }
-  return { ...themeConfig, siteLayout: "signature", radius: themeConfig.radius as ThemeSettings["radius"] };
+  return { ...themeConfig, radius: themeConfig.radius as ThemeSettings["radius"] };
 }
 
 export function applyTheme(settings: ThemeSettings = getThemeSettings()) {

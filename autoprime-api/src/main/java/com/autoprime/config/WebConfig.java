@@ -4,10 +4,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.http.CacheControl;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 
@@ -22,10 +26,13 @@ import java.util.List;
  * et restent lisibles par le navigateur.
  */
 @Configuration
-public class WebConfig {
+public class WebConfig implements WebMvcConfigurer {
 
     @Value("${cors.allowed-origins}")
     private String allowedOrigins;
+
+    @Value("${app.media.storage-path:uploads}")
+    private String mediaStoragePath;
 
     @Bean
     @Primary
@@ -39,5 +46,14 @@ public class WebConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
         return source;
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String mediaLocation = Path.of(mediaStoragePath).toAbsolutePath().normalize().toUri().toString();
+        if (!mediaLocation.endsWith("/")) mediaLocation += "/";
+        registry.addResourceHandler("/api/site/medias/**")
+                .addResourceLocations(mediaLocation)
+                .setCacheControl(CacheControl.noCache());
     }
 }

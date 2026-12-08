@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { applyTheme, colorThemes, getThemeSettings, layoutPresets, siteLayouts, THEME_STORAGE_KEY, typographyPresets, type SiteLayout, type ThemeSettings } from "@/config/theme";
 import { pagesEntetes, resetPageHeader, setPageHeader, usePageHeader, type PageHeaderKey } from "@/config/headers";
 import { enregistrerParametreSite } from "@/config/parametresSite";
+import { apiUpload } from "@/config/api";
+import { definirMediaAccueil, reinitialiserMediaAccueil, sourceMediaValide, urlMediaAccueil, useMediaAccueil, type MediaAccueil, type MediaAccueilElement } from "@/config/accueil";
 import type { Vehicule } from "@/types/vehicule";
 import React from "react";
 import VehicleModal from "@/components/VehicleModal";
@@ -119,6 +121,226 @@ function EntetesEditor() {
   );
 }
 
+function AccueilMediaEditor() {
+  const media = useMediaAccueil();
+  const [brouillonLocal, setBrouillonLocal] = useState<MediaAccueil | null>(null);
+  const [statut, setStatut] = useState<"idle" | "dirty" | "saved" | "local">("idle");
+  const [televersement, setTeleversement] = useState(false);
+  const [erreurTeleversement, setErreurTeleversement] = useState<string | null>(null);
+  const brouillon = brouillonLocal ?? media;
+  const galerie = brouillon.galerieAtelier ?? [];
+
+  const sourceValide = sourceMediaValide(brouillon.source);
+
+  async function enregistrer() {
+    if (!sourceValide) return;
+    definirMediaAccueil(brouillon);
+    try {
+      setStatut(await enregistrerParametreSite("accueil", brouillon) ? "saved" : "local");
+    } catch {
+      setStatut("local");
+    }
+  }
+
+  async function reinitialiser() {
+    reinitialiserMediaAccueil();
+    setBrouillonLocal(null);
+    try {
+      setStatut(await enregistrerParametreSite("accueil", null) ? "saved" : "local");
+    } catch {
+      setStatut("local");
+    }
+  }
+
+  async function ajouterFichiers(selection: File[]) {
+    setErreurTeleversement(null);
+    if (galerie.length + selection.length > 12) {
+      setErreurTeleversement("La galerie Atelier peut contenir jusqu'à 12 médias.");
+      return;
+    }
+    const formatAccepte = new Set(["image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/webm"]);
+    const fichierInvalide = selection.find((fichier) =>
+      !formatAccepte.has(fichier.type)
+      || fichier.size > (fichier.type.startsWith("video/") ? 50 : 15) * 1024 * 1024,
+    );
+    if (fichierInvalide) {
+      setErreurTeleversement("Formats acceptés : JPEG, PNG, GIF, WebP, MP4 et WebM. Limites : 15 Mo par image, 50 Mo par vidéo.");
+      return;
+    }
+
+    setTeleversement(true);
+    try {
+      for (const fichier of selection) {
+        const resultat = await apiUpload<{ source: string; type: "image" | "video" }>("/api/site/medias", fichier);
+        const element = { id: resultat.source, source: resultat.source, type: resultat.type } satisfies MediaAccueilElement;
+        setBrouillonLocal((actuel) => {
+          const base = actuel ?? media;
+          return { ...base, galerieAtelier: [...(base.galerieAtelier ?? []), element] };
+        });
+        setStatut("dirty");
+      }
+    } catch (erreur) {
+      setErreurTeleversement(erreur instanceof Error ? erreur.message : "Le téléversement a échoué.");
+    } finally {
+      setTeleversement(false);
+    }
+  }
+
+  function retirerMedia(id: string) {
+    setBrouillonLocal({
+      ...brouillon,
+      galerieAtelier: galerie.filter((element) => element.id !== id),
+    });
+    setStatut("dirty");
+  }
+
+  return (
+    <section className={card} aria-labelledby="accueil-media-heading">
+      <h2 id="accueil-media-heading" className="text-lg font-bold text-text-primary">Accueil — image ou vidéo du hero</h2>
+      <p className="mt-1 text-sm text-text-secondary">
+        Le média remplace le visuel principal des trois compositions. Laissez le champ vide pour garder le visuel livré avec le template.
+      </p>
+
+      <fieldset className="mt-5">
+        <legend className="text-sm font-medium text-text-primary">Affichage du média dans Atelier</legend>
+        <p className="mt-1 text-xs text-text-muted">Choisissez si le média reste dans sa colonne ou devient le fond complet du hero.</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Affichage du média dans Atelier">
+          {[
+            { fond: false, titre: "Visuel latéral", description: "Le texte et le média restent côte à côte." },
+            { fond: true, titre: "Fond intégral", description: "Le média couvre le hero, derrière le texte." },
+          ].map((option) => (
+            <label
+              key={option.titre}
+              className={`flex cursor-pointer items-start gap-3 border p-3 text-sm transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-brand-red ${brouillon.fondIntegralAtelier === option.fond ? "border-brand-red bg-brand-light" : "border-border-light hover:border-brand-red/50"}`}
+            >
+              <input
+                type="radio"
+                name="affichage-media-atelier"
+                checked={brouillon.fondIntegralAtelier === option.fond}
+                onChange={() => {
+                  setBrouillonLocal({ ...brouillon, fondIntegralAtelier: option.fond });
+                  setStatut("dirty");
+                }}
+                className="mt-1 accent-brand-red"
+              />
+              <span>
+                <strong className="block text-text-primary">{option.titre}</strong>
+                <span className="mt-1 block text-xs text-text-secondary">{option.description}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="mt-4 block text-sm font-medium text-text-primary">
+        Type de média
+        <select
+          value={brouillon.type}
+          onChange={(event) => {
+            setBrouillonLocal({ ...brouillon, type: event.target.value as MediaAccueil["type"] });
+            setStatut("dirty");
+          }}
+          className={field}
+        >
+          <option value="image">Image</option>
+          <option value="video">Vidéo</option>
+        </select>
+      </label>
+
+      <label className="mt-4 block text-sm font-medium text-text-primary">
+        Chemin ou URL du média
+        <input
+          type="text"
+          value={brouillon.source}
+          onChange={(event) => {
+            setBrouillonLocal({ ...brouillon, source: event.target.value });
+            setStatut("dirty");
+          }}
+          placeholder={brouillon.type === "video" ? "/videos/accueil.mp4" : "/images/accueil.jpg"}
+          className={field}
+          aria-invalid={!sourceValide}
+        />
+      </label>
+      <p className="mt-2 text-xs text-text-muted">
+        Utilisez un chemin public comme <code>/images/accueil.jpg</code> ou une URL HTTP(S). Pour une vidéo, indiquez un lien direct vers un fichier MP4 ou WebM; elle sera muette et en boucle.
+      </p>
+
+      {brouillon.source && sourceValide && (
+        <div className="mt-4 overflow-hidden rounded-xl border border-border-light bg-black">
+          {brouillon.type === "video" ? (
+            <video key={brouillon.source} src={urlMediaAccueil(brouillon.source)} controls className="max-h-64 w-full" />
+          ) : (
+            <img src={urlMediaAccueil(brouillon.source)} alt="Aperçu du média d'accueil" className="max-h-64 w-full object-contain" />
+          )}
+        </div>
+      )}
+
+      {!sourceValide && <p className="mt-2 text-sm text-red-700" role="alert">Entrez un chemin commençant par / ou une URL HTTP(S) valide.</p>}
+
+      <div className="mt-6 border-t border-border-light pt-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h3 className="font-semibold text-text-primary">Galerie défilante — Atelier</h3>
+            <p className="mt-1 text-xs text-text-muted">Ajoutez jusqu'à 12 photos ou vidéos. Elles défilent automatiquement sur l'accueil Atelier.</p>
+          </div>
+          <label className={`inline-flex min-h-11 cursor-pointer items-center justify-center border border-border-standard px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:border-brand-red hover:text-brand-red focus-within:outline focus-within:outline-2 focus-within:outline-brand-red ${televersement ? "pointer-events-none opacity-50" : ""}`}>
+            {televersement ? "Envoi en cours…" : "Choisir des fichiers"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm"
+              multiple
+              disabled={televersement}
+              className="sr-only"
+              onChange={(event) => {
+                const selection = Array.from(event.currentTarget.files ?? []);
+                event.currentTarget.value = "";
+                if (selection.length) void ajouterFichiers(selection);
+              }}
+            />
+          </label>
+        </div>
+
+        {galerie.length > 0 ? (
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {galerie.map((element, index) => (
+              <li key={element.id} className="relative overflow-hidden border border-border-light bg-black">
+                {element.type === "video" ? (
+                  <video src={urlMediaAccueil(element.source)} muted controls playsInline className="aspect-video w-full object-contain" />
+                ) : (
+                  <img src={urlMediaAccueil(element.source)} alt={`Média ${index + 1} de la galerie Atelier`} className="aspect-video w-full object-contain" />
+                )}
+                <button
+                  type="button"
+                  onClick={() => retirerMedia(element.id)}
+                  className="absolute right-2 top-2 grid size-9 place-items-center bg-black/75 text-white hover:bg-brand-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  aria-label={`Retirer le média ${index + 1}`}
+                >
+                  <span className="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 border border-dashed border-border-standard px-4 py-5 text-sm text-text-muted">Aucun média ajouté. Le visuel principal ci-dessus reste utilisé.</p>
+        )}
+        {erreurTeleversement && <p className="mt-3 text-sm text-red-700" role="alert">{erreurTeleversement}</p>}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => void enregistrer()} disabled={!sourceValide} className="btn-premium rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+          Enregistrer le média
+        </button>
+        <button type="button" onClick={() => void reinitialiser()} className="rounded-xl border border-border-standard px-4 py-2 text-sm font-semibold text-text-secondary hover:bg-brand-light">
+          Rétablir le visuel d’origine
+        </button>
+        {statut === "dirty" && <span className="text-xs text-text-muted" role="status">Aperçu local — enregistrez pour publier.</span>}
+        {statut === "saved" && <span className="text-xs font-medium text-green-700" role="status">Média enregistré pour le site.</span>}
+        {statut === "local" && <span className="text-xs font-medium text-brand-red" role="status">Média conservé dans ce navigateur; l’API n’a pas répondu.</span>}
+      </div>
+    </section>
+  );
+}
+
 export default function AdminAppearance() {
   const [settings, setSettings] = useState<ThemeSettings>(getThemeSettings);
   const [statut, setStatut] = useState<"idle" | "dirty" | "saved" | "local">("idle");
@@ -144,7 +366,16 @@ export default function AdminAppearance() {
   function update<K extends keyof ThemeSettings>(key: K, value: ThemeSettings[K]) {
     // On repart du stockage (et non du state) : les champs color/select
     // peuvent déclencher plusieurs changements avant le prochain rendu.
-    const next = { ...getThemeSettings(), [key]: value };
+    const actuels = getThemeSettings();
+    const next = key === "siteLayout"
+      ? {
+          ...actuels,
+          siteLayout: value as SiteLayout,
+          navbarStyle: undefined,
+          footerStyle: undefined,
+          modalStyle: undefined,
+        }
+      : { ...actuels, [key]: value };
     setSettings(next);
     applyTheme(next);
     try {
@@ -281,10 +512,11 @@ export default function AdminAppearance() {
           </section>
 
           <EntetesEditor />
+          <AccueilMediaEditor />
 
           <section className={card} aria-labelledby="navbar-heading">
             <h2 id="navbar-heading" className="text-lg font-bold text-text-primary">Barre de navigation</h2>
-            <p className="mt-1 text-sm text-text-secondary">Choisissez le style de la barre de navigation (dépasse le choix de la composition du site).</p>
+            <p className="mt-1 text-sm text-text-secondary">La composition choisie s’applique par défaut à toute la navigation. Vous pouvez imposer ici un autre style si vous le souhaitez.</p>
             <div className="mt-3 grid gap-2" role="radiogroup" aria-label="Style de la navbar">
               {navbarOptions.map((option) => (
                 <label key={option.key} className={`flex items-center gap-3 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${(settings.navbarStyle ?? "suivre") === option.key ? "border-brand-red bg-brand-light" : "border-border-light text-text-secondary hover:border-brand-red/50"}`}>
@@ -304,7 +536,7 @@ export default function AdminAppearance() {
               ))}
               <div className="border-t pt-3 mt-3"></div>
             </div>
-            <p className="mt-4 text-xs text-text-muted">L'option « Suivre la composition » laisse la navbar changer avec la composition du site ; les trois autres imposent un style fixe, interchangeable avec n'importe quelle composition.</p>
+            <p className="mt-4 text-xs text-text-muted">Changer la composition du site rétablit « Suivre la composition » pour la navbar, le pied de page et la modale. Vous pouvez ensuite choisir un style distinct ici.</p>
           </section>
 
           <section className={card} aria-labelledby="footer-heading">

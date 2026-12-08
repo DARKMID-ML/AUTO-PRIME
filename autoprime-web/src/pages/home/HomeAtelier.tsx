@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ImageHero from "@/assets/voiture.jpg";
+import AtelierHeroCarousel from "@/components/AtelierHeroCarousel";
 import { useVehicules } from "@/hooks/useVehicules";
 import { type Vehicule } from "@/types/vehicule";
 import { useDomaines, useEngagements, useTemoignages } from "@/config/contenu";
 import { useEntreprise } from "@/config/entreprise";
+import { useMediaAccueil } from "@/config/accueil";
 import { usePages } from "@/config/pages";
 import VehicleModal from "@/components/VehicleModal";
 import SectionChiffres from "@/components/SectionChiffres";
@@ -28,6 +30,8 @@ const filet = "border-[color:var(--at-line)]";
  */
 export default function HomeAtelier() {
   const entreprise = useEntreprise();
+  const mediaAccueil = useMediaAccueil();
+  const fondIntegral = mediaAccueil.fondIntegralAtelier === true;
   const pages = usePages();
   const domaines = useDomaines();
   const engagements = useEngagements();
@@ -57,18 +61,28 @@ export default function HomeAtelier() {
     <>
       <main>
         {/* ── Hero coupé ─────────────────────────────────────────────── */}
-        <section className="site-nav-offset border-b-2 border-[color:var(--at-ink)]">
-          <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="flex flex-col justify-center border-b-2 border-[color:var(--at-ink)] px-5 py-14 md:px-10 lg:border-b-0 lg:border-r-2 lg:py-20">
+        <section className={`site-nav-offset relative overflow-hidden border-b border-[color:var(--at-line)] ${fondIntegral ? "min-h-svh bg-[color:var(--at-ink)]" : "bg-[color:var(--at-paper)] px-5 md:px-10"}`}>
+          {fondIntegral && (
+            <>
+              <AtelierHeroCarousel fallback={ImageHero} className="h-full w-full object-cover" />
+              <div
+                className="absolute inset-0"
+                style={{ background: "linear-gradient(90deg, rgba(23,26,28,.94) 0%, rgba(23,26,28,.78) 48%, rgba(23,26,28,.38) 100%)" }}
+                aria-hidden="true"
+              />
+            </>
+          )}
+          <div className={`relative z-10 mx-auto grid max-w-[86rem] ${fondIntegral ? "min-h-svh grid-cols-1 items-center px-5 py-16 md:px-10" : "lg:grid-cols-[1.05fr_0.95fr]"}`}>
+            <div className={`flex flex-col justify-center ${fondIntegral ? "max-w-3xl py-14 text-white md:py-20" : "border-b border-[color:var(--at-line)] py-14 lg:border-b-0 lg:border-r lg:py-20 lg:pr-10"}`}>
               <Reveal speed="snappy">
                 <div className="flex items-center gap-3">
                   <span className="line-grow h-px w-10 bg-brand-red" aria-hidden="true" />
-                  <p className={kicker}>Concession & atelier — {entreprise.adresseVille}</p>
+                  <p className={fondIntegral ? "text-[11px] font-bold uppercase tracking-[0.2em] text-white/75" : kicker}>Concession & atelier — {entreprise.adresseVille}</p>
                 </div>
               </Reveal>
 
               <Reveal delay={80} speed="snappy">
-                <h1 className="mt-5 max-w-2xl font-heading text-5xl font-extrabold leading-[0.92] tracking-[-0.035em] text-text-primary md:text-6xl xl:text-7xl">
+                <h1 className={`mt-5 max-w-2xl font-heading text-5xl font-extrabold leading-[0.92] tracking-[-0.035em] md:text-6xl xl:text-7xl ${fondIntegral ? "text-white" : "text-text-primary"}`}>
                   La mécanique
                   <br />
                   du choix.
@@ -76,7 +90,7 @@ export default function HomeAtelier() {
               </Reveal>
 
               <Reveal delay={160} speed="snappy">
-                <p className="mt-6 max-w-md text-base leading-7 text-text-secondary">
+                <p className={`mt-6 max-w-md text-base leading-7 ${fondIntegral ? "text-white/80" : "text-text-secondary"}`}>
                   Des véhicules sélectionnés, un atelier qui les connaît, et un
                   interlocuteur unique du premier essai à la livraison.
                 </p>
@@ -87,7 +101,7 @@ export default function HomeAtelier() {
                   {catalogueActif && (
                     <Link
                       to={pages.vente ? "/vente" : "/location"}
-                      className="group inline-flex items-center justify-center gap-2 bg-brand-red px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-all duration-200 hover:bg-brand-red-dark"
+                      className="group inline-flex items-center justify-center gap-2 rounded-template bg-brand-red px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-all duration-200 hover:bg-brand-red-dark"
                     >
                       Voir le catalogue
                       <span className="material-symbols-outlined text-[17px] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
@@ -95,7 +109,7 @@ export default function HomeAtelier() {
                   )}
                   <Link
                     to="/contact"
-                    className="inline-flex items-center justify-center gap-2 border-2 border-[color:var(--at-ink)] px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-text-primary transition-colors duration-200 hover:bg-[color:var(--at-ink)] hover:text-[color:var(--at-paper)]"
+                    className={`inline-flex items-center justify-center gap-2 rounded-template border-2 px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] transition-colors duration-200 ${fondIntegral ? "border-white/70 text-white hover:bg-white hover:text-[color:var(--at-ink)]" : "border-[color:var(--at-ink)] text-text-primary hover:bg-[color:var(--at-ink)] hover:text-[color:var(--at-paper)]"}`}
                   >
                     Prendre rendez-vous
                   </Link>
@@ -103,46 +117,45 @@ export default function HomeAtelier() {
               </Reveal>
 
               <Reveal delay={320} speed="snappy">
-                <dl className="mt-10 grid grid-cols-3 gap-4 border-t-2 border-[color:var(--at-line)] pt-5 text-[11px] uppercase tracking-[0.1em] text-text-secondary">
+                <dl className={`mt-10 grid grid-cols-3 gap-4 border-t-2 pt-5 text-[11px] uppercase tracking-[0.1em] ${fondIntegral ? "border-white/35 text-white/75" : "border-[color:var(--at-line)] text-text-secondary"}`}>
                   <div className="min-w-0">
-                    <dt className="text-text-muted">Expérience</dt>
-                    <dd className="mt-1 break-words font-heading text-lg font-extrabold leading-tight text-text-primary md:text-xl">{entreprise.anciennete}</dd>
+                    <dt className={fondIntegral ? "text-white/55" : "text-text-muted"}>Expérience</dt>
+                    <dd className={`mt-1 break-words font-heading text-lg font-extrabold leading-tight md:text-xl ${fondIntegral ? "text-white" : "text-text-primary"}`}>{entreprise.anciennete}</dd>
                   </div>
                   <div className="min-w-0">
-                    <dt className="text-text-muted">Véhicules</dt>
-                    <dd className="mt-1 font-heading text-2xl font-extrabold tabular-nums text-text-primary">{vehicules.length}</dd>
+                    <dt className={fondIntegral ? "text-white/55" : "text-text-muted"}>Véhicules</dt>
+                    <dd className={`mt-1 font-heading text-2xl font-extrabold tabular-nums ${fondIntegral ? "text-white" : "text-text-primary"}`}>{vehicules.length}</dd>
                   </div>
                   <div className="min-w-0">
-                    <dt className="text-text-muted">Ville</dt>
-                    <dd className="mt-1 font-heading text-2xl font-extrabold text-text-primary">{entreprise.adresseVille}</dd>
+                    <dt className={fondIntegral ? "text-white/55" : "text-text-muted"}>Ville</dt>
+                    <dd className={`mt-1 font-heading text-2xl font-extrabold ${fondIntegral ? "text-white" : "text-text-primary"}`}>{entreprise.adresseVille}</dd>
                   </div>
                 </dl>
               </Reveal>
             </div>
 
-            <div className="relative min-h-[420px] overflow-hidden lg:min-h-full">
-              <img
-                src={ImageHero}
-                alt=""
-                className="h-full w-full animate-ken-burns object-cover will-change-transform"
+            {!fondIntegral && <div className="relative min-h-[420px] overflow-hidden rounded-template lg:min-h-full">
+              <AtelierHeroCarousel
+                fallback={ImageHero}
+                className="h-full w-full object-cover"
               />
               <div
                 className="absolute inset-0"
-                style={{ background: "linear-gradient(to top, rgba(23,26,28,.9) 0%, rgba(23,26,28,.1) 55%, transparent 100%)" }}
+                style={{ background: "linear-gradient(to top, rgba(23,26,28,.78) 0%, rgba(23,26,28,.08) 48%, transparent 72%)" }}
                 aria-hidden="true"
               />
-              <Reveal delay={420} variant="left" speed="snappy" className="absolute inset-x-5 bottom-5">
-                <div className="group border border-white/25 bg-[color:var(--at-ink)]/35 p-4 text-white backdrop-blur-[2px] transition-colors duration-300 hover:border-white/60">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">Fiche atelier</p>
-                  <p className="mt-1 font-heading text-xl font-extrabold md:text-2xl">
+              <Reveal delay={420} variant="left" speed="snappy" className="absolute inset-x-5 bottom-5 sm:inset-x-6 sm:bottom-6 lg:inset-x-8 lg:bottom-8">
+                <div className="border-l-2 border-white/70 pl-4 text-white sm:pl-5">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/75">Concession AutoPrime</p>
+                  <p className="mt-2 font-heading text-2xl font-extrabold leading-tight md:text-3xl">
                     Vente · Location · Transit
                   </p>
-                  <p className="mt-1 text-sm text-white/65">
+                  <p className="mt-2 max-w-lg text-sm leading-6 text-white/80">
                     Un seul interlocuteur, du choix à la livraison.
                   </p>
                 </div>
               </Reveal>
-            </div>
+            </div>}
           </div>
         </section>
 
@@ -173,9 +186,9 @@ export default function HomeAtelier() {
                   <Reveal key={domaine.id} delay={index * 90} speed="snappy" className="h-full">
                     <Link
                       to={domaine.lien}
-                      className={`group flex h-full flex-col border ${filet} bg-white p-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand-red hover:shadow-[0_18px_40px_-28px_rgba(23,26,28,0.55)]`}
+                      className={`group flex h-full flex-col rounded-template border ${filet} bg-white p-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand-red hover:shadow-[0_18px_40px_-28px_rgba(23,26,28,0.55)]`}
                     >
-                      <span className="flex h-12 w-12 items-center justify-center border border-[color:var(--at-line)] bg-[color:var(--at-paper)] text-brand-red transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105" aria-hidden="true">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-template border border-[color:var(--at-line)] bg-[color:var(--at-paper)] text-brand-red transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105" aria-hidden="true">
                         <span className="material-symbols-outlined text-[23px]">{domaine.icone}</span>
                       </span>
                       <h3 className="mt-4 font-heading text-xl font-bold text-text-primary transition-colors duration-200 group-hover:text-brand-red">
@@ -210,7 +223,7 @@ export default function HomeAtelier() {
                     </h2>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Type de véhicule">
+                  <div className="flex flex-wrap gap-2" role="tablist" aria-label="Type de véhicule">
                     {onglets.map((valeur) => (
                       <button
                         key={valeur}
@@ -218,7 +231,7 @@ export default function HomeAtelier() {
                         role="tab"
                         aria-selected={ongletEffectif === valeur}
                         onClick={() => setOnglet(valeur)}
-                        className={`border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em] transition-all duration-200 ${
+                       className={`min-h-11 rounded-template border px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--at-ink)] ${
                           ongletEffectif === valeur
                             ? "border-[color:var(--at-ink)] bg-[color:var(--at-ink)] text-[color:var(--at-paper)]"
                             : "border-[color:var(--at-line)] bg-white text-text-secondary hover:border-brand-red hover:text-brand-red"
@@ -233,42 +246,48 @@ export default function HomeAtelier() {
 
               {vedettes.length === 0 ? (
                 <Reveal>
-                  <p className={`mt-8 border border-dashed ${filet} bg-white p-8 text-center text-sm text-text-secondary`}>
+                  <p className={`mt-8 rounded-template border border-dashed ${filet} bg-white p-8 text-center text-sm text-text-secondary`}>
                     Aucun véhicule dans cette catégorie pour le moment.
                   </p>
                 </Reveal>
               ) : (
-                <div key={ongletEffectif} className="mt-8 grid gap-4 md:grid-cols-2">
+                <div key={ongletEffectif} className="mt-8 grid gap-5 xl:grid-cols-2">
                   {vedettes.map((vehicule, index) => (
                     <Reveal key={vehicule.id} delay={index * 70} speed="snappy" className="h-full">
                       <article
-                        className={`group grid h-full grid-cols-[120px_1fr] border border-l-2 border-transparent ${filet} bg-white transition-[border-color,box-shadow] duration-300 hover:border-l-brand-red hover:shadow-[0_18px_40px_-30px_rgba(23,26,28,0.6)] sm:grid-cols-[180px_1fr]`}
+                        className={`group grid h-full overflow-hidden rounded-template border border-l-2 border-transparent ${filet} bg-white transition-colors duration-300 hover:border-l-brand-red hover:border-r-brand-red/50 hover:border-t-brand-red/50 hover:border-b-brand-red/50 md:grid-cols-[minmax(220px,0.38fr)_minmax(0,0.62fr)]`}
                       >
-                        <div className="relative min-h-[160px] overflow-hidden">
+                        <div className="relative aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[220px]">
                           <img
                             src={vehicule.image}
                             alt={`${vehicule.marque} ${vehicule.model}`}
-                            className="h-full w-full object-cover transition-transform duration-700 will-change-transform group-hover:scale-[1.05]"
+                            className="h-full w-full object-cover"
                             loading="lazy"
+                            decoding="async"
                           />
                         </div>
-                        <div className="flex flex-col p-4">
-                          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-text-muted">
+                        <div className="flex min-w-0 flex-col p-5 sm:p-6">
+                          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-text-muted">
                             {vehicule.service} · {vehicule.annee}
                           </p>
-                          <h3 className="mt-1 font-heading text-xl font-bold leading-tight text-text-primary transition-colors duration-200 group-hover:text-brand-red">
+                          <h3 className="mt-2 font-heading text-2xl font-bold leading-tight text-text-primary transition-colors duration-200 group-hover:text-brand-red md:text-3xl">
                             {vehicule.marque} {vehicule.model}
                           </h3>
-                          <p className="mt-1 text-xs text-text-secondary">
+                          <p className="mt-2 text-sm leading-6 text-text-secondary">
                             {vehicule.carburant} · {vehicule.transmission} · {vehicule.places}
                           </p>
 
-                          <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-                            <p className="font-heading text-lg font-extrabold tabular-nums text-text-primary">{vehicule.prix}</p>
+                          <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-6">
+                            <div>
+                              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
+                                {vehicule.service === "Location" ? "Tarif journalier" : "Prix affiché"}
+                              </p>
+                              <p className="mt-1 font-heading text-xl font-extrabold tabular-nums text-text-primary md:text-2xl">{vehicule.prix}</p>
+                            </div>
                             <button
                               type="button"
                               onClick={() => setVehiculeActif(vehicule)}
-                              className="group/btn inline-flex items-center gap-1 bg-[color:var(--at-ink)] px-3 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[color:var(--at-paper)] transition-colors duration-200 hover:bg-brand-red"
+                              className="group/btn inline-flex min-h-11 items-center gap-2 bg-[color:var(--at-ink)] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[color:var(--at-paper)] transition-colors duration-200 hover:bg-brand-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--at-ink)]"
                             >
                               Voir la fiche
                               <span className="material-symbols-outlined text-[14px] transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">arrow_outward</span>
@@ -358,7 +377,7 @@ export default function HomeAtelier() {
               <div className="mt-8 grid gap-4 md:grid-cols-3">
                 {temoignages.map((avis, index) => (
                   <Reveal key={avis.id} delay={index * 100} speed="snappy" className="h-full">
-                    <figure className={`group flex h-full flex-col border-l-4 border-brand-red border-y border-r ${filet} bg-white p-6 transition-colors duration-300 hover:border-l-brand-red-dark`}>
+                    <figure className={`group flex h-full flex-col rounded-template border-l-4 border-brand-red border-y border-r ${filet} bg-white p-6 transition-colors duration-300 hover:border-l-brand-red-dark`}>
                       <blockquote className="flex-1 text-sm leading-6 text-text-secondary">
                         « {avis.message} »
                       </blockquote>
@@ -402,12 +421,12 @@ export default function HomeAtelier() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Link to="/contact" className="group inline-flex items-center gap-2 bg-brand-red px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors duration-200 hover:bg-brand-red-dark">
+                <Link to="/contact" className="group inline-flex items-center gap-2 rounded-template bg-brand-red px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors duration-200 hover:bg-brand-red-dark">
                   Nous contacter
                   <span className="material-symbols-outlined text-[15px] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
                 </Link>
                 {pages.services && (
-                  <Link to="/services" className="border border-white/25 px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/80 transition-colors duration-200 hover:border-white hover:text-white">
+                  <Link to="/services" className="rounded-template border border-white/25 px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/80 transition-colors duration-200 hover:border-white hover:text-white">
                     Nos services
                   </Link>
                 )}

@@ -41,19 +41,22 @@ class ParametresApiTest extends ApiTestSupport {
     @DisplayName("un réglage enregistré est relu tel quel")
     void enregistrementPuisRelecture() throws Exception {
         String pages = "{\"mes-demandes\":true,\"vente\":false}";
+        String accueil = "{\"type\":\"video\",\"source\":\"/videos/accueil.mp4\"}";
 
         mockMvc.perform(put("/api/site/parametres")
                         .header("Authorization", bearer(tokenDev()))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(corps(Map.of("theme", "atelier", "pages", pages))))
+                        .content(corps(Map.of("theme", "atelier", "pages", pages, "accueil", accueil))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.theme").value("atelier"))
-                .andExpect(jsonPath("$.pages").value(pages));
+                .andExpect(jsonPath("$.pages").value(pages))
+                .andExpect(jsonPath("$.accueil").value(accueil));
 
         mockMvc.perform(get("/api/site/parametres"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.theme").value("atelier"))
-                .andExpect(jsonPath("$.pages").value(pages));
+                .andExpect(jsonPath("$.pages").value(pages))
+                .andExpect(jsonPath("$.accueil").value(accueil));
     }
 
     @Test

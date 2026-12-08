@@ -6,6 +6,7 @@ import { useEngagements, useTemoignages } from "@/config/contenu"
 import { telHref } from "@/config/site"
 import { useEntreprise } from "@/config/entreprise"
 import { useAdminServices } from "@/config/contenu"
+import AccueilHeroMedia from "@/components/AccueilHeroMedia"
 import VehicleCard from "@/components/VehicleCard"
 import VehicleModal from "@/components/VehicleModal"
 import SectionChiffres from "@/components/SectionChiffres"
@@ -77,6 +78,7 @@ export default function HomeCatalogue() {
       <main className="bg-white">
         {/* ────────── HERO : MOTEUR DE RECHERCHE ────────── */}
         <section className="site-nav-offset relative overflow-hidden bg-brand-blue-dark text-white">
+          <AccueilHeroMedia className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25" />
           <div
             className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand-red/25 blur-3xl animate-soft-glow"
             aria-hidden="true"

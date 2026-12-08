@@ -63,7 +63,7 @@ export default function NavbarAtelier() {
 
           <Link
             to={NAV_CTA.to}
-            className="ml-auto hidden items-center gap-2 bg-brand-red px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-90 md:inline-flex"
+            className="ml-auto hidden items-center gap-2 rounded-template bg-brand-red px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-90 md:inline-flex"
             onClick={fermer}
           >
             {NAV_CTA.name}
@@ -75,7 +75,7 @@ export default function NavbarAtelier() {
             onClick={() => setOuvert(!ouvert)}
             aria-expanded={ouvert}
             aria-label="Ouvrir le menu"
-            className="ml-auto flex h-10 w-10 items-center justify-center border border-[color:var(--at-line)] text-text-primary md:hidden"
+            className="ml-auto flex h-10 w-10 items-center justify-center rounded-template border border-[color:var(--at-line)] text-text-primary md:hidden"
           >
             <span className="material-symbols-outlined">{ouvert ? "close" : "menu"}</span>
           </button>
@@ -126,7 +126,7 @@ export default function NavbarAtelier() {
           <Link
             to={NAV_CTA.to}
             onClick={fermer}
-            className="mt-4 flex w-full items-center justify-center gap-2 bg-brand-red px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-white"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-template bg-brand-red px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-white"
           >
             {NAV_CTA.name}
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
