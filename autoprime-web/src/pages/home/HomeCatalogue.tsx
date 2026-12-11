@@ -6,6 +6,7 @@ import { useEngagements, useTemoignages } from "@/config/contenu"
 import { telHref } from "@/config/site"
 import { useEntreprise } from "@/config/entreprise"
 import { useAdminServices } from "@/config/contenu"
+import { cheminPageService } from "@/config/servicePages"
 import AccueilHeroCarousel from "@/components/AccueilHeroCarousel"
 import VehicleCard from "@/components/VehicleCard"
 import VehicleModal from "@/components/VehicleModal"
@@ -180,7 +181,7 @@ export default function HomeCatalogue() {
               {servicesListe.map((rayon, index) => (
                 <Reveal key={rayon.id} delay={index * 40} speed="quick" className="bg-white">
                   <Link
-                    to={rayon.hasLink && rayon.lien ? rayon.lien : "/services"}
+                    to={rayon.hasLink && rayon.lien ? rayon.lien : rayon.creerPage !== false ? cheminPageService(rayon.id) : "/services"}
                     className="group relative flex h-full flex-col overflow-hidden bg-white p-5 transition-colors duration-200 hover:bg-brand-surface"
                   >
                     <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-brand-red transition-transform duration-300 group-hover:scale-x-100" aria-hidden="true" />
