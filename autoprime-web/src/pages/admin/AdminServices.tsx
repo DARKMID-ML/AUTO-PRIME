@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { enregistrerParametreSite } from "@/config/parametresSite";
+import { cheminPageService } from "@/config/servicePages";
 import type { ServiceItem } from "@/types/admin";
 
 const CLE_SERVICES = "admin:services";
@@ -28,10 +30,12 @@ const ICONES = [
 const serviceVide: Omit<ServiceItem, "id"> = {
   titre: "",
   description: "",
+  descriptionDetaillee: "",
   icone: "directions_car",
   couleur: "bg-brand-red",
   lien: "",
   hasLink: false,
+  creerPage: true,
   ordre: 1,
 };
 
@@ -57,7 +61,12 @@ export default function AdminServices() {
     setEnEdition(s);
     const { id, ...sansId } = s;
     void id;
-    setBrouillon(sansId);
+    setBrouillon({
+      ...serviceVide,
+      ...sansId,
+      descriptionDetaillee: sansId.descriptionDetaillee ?? "",
+      creerPage: sansId.creerPage ?? true,
+    });
     setFormulaireOuvert(true);
   }
 
@@ -99,7 +108,7 @@ export default function AdminServices() {
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-text-primary">Services</h1>
           <p className="text-text-secondary mt-1">
-            Les 6 services affichés sur la page Services du site.
+            Ajoute des services au site et crée une page de présentation pour ceux que tu choisis.
           </p>
         </div>
         <button
@@ -131,12 +140,24 @@ export default function AdminServices() {
 
             <p className="text-sm text-text-secondary line-clamp-3 flex-1">{s.description}</p>
 
-            <p className="text-xs text-text-muted inline-flex items-center gap-1">
-              <span className="material-symbols-outlined text-sm" aria-hidden="true">
-                {s.hasLink ? "link" : "link_off"}
-              </span>
-              {s.hasLink && s.lien ? s.lien : "Sans lien"}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <p className="text-text-muted inline-flex items-center gap-1">
+                <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                  {s.hasLink ? "link" : "link_off"}
+                </span>
+                {s.hasLink && s.lien ? s.lien : "Sans lien personnalisé"}
+              </p>
+              {s.creerPage !== false ? (
+                <Link
+                  to={cheminPageService(s.id)}
+                  className="font-semibold text-brand-blue hover:text-brand-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                >
+                  Voir la page
+                </Link>
+              ) : (
+                <span className="text-text-muted">Page désactivée</span>
+              )}
+            </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-border-light">
               {/* Réorganisation */}
@@ -237,6 +258,19 @@ export default function AdminServices() {
                 />
               </label>
 
+              <label className="block">
+                <span className="block text-sm font-medium text-text-primary mb-1">
+                  Présentation détaillée de la page
+                </span>
+                <textarea
+                  rows={5}
+                  className={inputCls}
+                  value={brouillon.descriptionDetaillee ?? ""}
+                  onChange={(e) => setBrouillon({ ...brouillon, descriptionDetaillee: e.target.value })}
+                  placeholder="Décris les prestations et les informations utiles aux visiteurs."
+                />
+              </label>
+
               <div className="grid grid-cols-2 gap-4">
                 <label className="block">
                   <span className="block text-sm font-medium text-text-primary mb-1">Icône</span>
@@ -280,6 +314,21 @@ export default function AdminServices() {
                 />
                 <span className="text-sm font-medium text-text-primary">
                   Afficher un lien « En savoir plus »
+                </span>
+              </label>
+
+              <label className="flex items-start gap-3 rounded-lg border border-border-light p-3">
+                <input
+                  type="checkbox"
+                  checked={brouillon.creerPage !== false}
+                  onChange={(e) => setBrouillon({ ...brouillon, creerPage: e.target.checked })}
+                  className="mt-0.5 h-4 w-4 accent-[#C41E3A]"
+                />
+                <span>
+                  <span className="block text-sm font-medium text-text-primary">Créer une page dédiée</span>
+                  <span className="mt-1 block text-xs text-text-muted">
+                    La page sera accessible depuis la liste des services et l’accueil.
+                  </span>
                 </span>
               </label>
 

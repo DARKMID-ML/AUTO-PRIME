@@ -88,14 +88,16 @@ export interface Location {
   createdAt: string;
 }
 
-/** Un des 6 services du site (mirroir de src/data/services.ts). */
+/** Un service administrable du site, avec sa page publique facultative. */
 export interface ServiceItem {
   id: number;
   titre: string;
   description: string;
+  descriptionDetaillee?: string;
   icone: string;
   couleur: string;
   lien: string;
   hasLink: boolean;
+  creerPage?: boolean;
   ordre: number;
 }

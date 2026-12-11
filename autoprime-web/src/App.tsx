@@ -7,6 +7,7 @@ import { suivrePage } from './config/analytics'
 import Accueil from "./pages/Accueil"
 import Contact from './pages/Contact'
 import Services from './pages/Services.tsx'
+import ServiceDetail from './pages/ServiceDetail'
 import Vente from './pages/Vente'
 import Location from './pages/Location'
 import Transit from './pages/Transit'
@@ -114,6 +115,7 @@ export default function App() {
           <Route path="/transit" element={<PageActive page="transit"><Transit /></PageActive>} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/services" element={<PageActive page="services"><Services /></PageActive>} />
+          <Route path="/services/:id" element={<PageActive page="services"><ServiceDetail /></PageActive>} />
           <Route path="/mes-demandes" element={<PageActive page="mes-demandes"><MesDemandes /></PageActive>} />
           <Route path="/vehicule/:id" element={<VehiculeDetails />} />
         </Route>

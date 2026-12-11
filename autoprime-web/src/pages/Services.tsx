@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import PageHeader from "@/components/PageHeader"
 import { useEntreprise } from "@/config/entreprise"
 import { useAdminServices } from "@/config/contenu"
+import { cheminPageService } from "@/config/servicePages"
 
 /**
  * Page publique : présentation des services.
@@ -20,7 +21,7 @@ export default function Services() {
             {/* ----------En-tête (commun aux compositions)----------- */}
             <PageHeader page="services" />
 
-            {/* ----------Grille des 6 Services----------- */}
+            {/* ----------Services publiés----------- */}
             <section className="py-16 px-4 md:px-8 lg:px-16">
                 <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {services.map((service) => (
@@ -45,13 +46,24 @@ export default function Services() {
                                 <p className="text-text-secondary leading-relaxed flex-grow">
                                     {service.description}
                                 </p>
-                                {service.hasLink && (
+                                {service.creerPage !== false && (
                                     <Link
-                                        to={service.lien}
+                                        to={cheminPageService(service.id)}
                                         className="text-brand-red hover:text-brand-red-dark font-semibold inline-flex items-center gap-2 mt-6 transition-colors"
                                     >
-                                        En savoir plus
-                                        <span className="material-symbols-outlined text-lg">
+                                        Découvrir ce service
+                                        <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                                            arrow_forward
+                                        </span>
+                                    </Link>
+                                )}
+                                {service.hasLink && service.lien && (
+                                    <Link
+                                        to={service.lien}
+                                        className="text-text-secondary hover:text-brand-red font-semibold inline-flex items-center gap-2 mt-3 transition-colors"
+                                    >
+                                        Accéder au lien associé
+                                        <span className="material-symbols-outlined text-lg" aria-hidden="true">
                                             arrow_forward
                                         </span>
                                     </Link>
@@ -59,6 +71,11 @@ export default function Services() {
                             </div>
                         </div>
                     ))}
+                    {services.length === 0 && (
+                        <p className="col-span-full py-12 text-center text-text-secondary">
+                            Aucun service n’est publié pour le moment.
+                        </p>
+                    )}
                 </div>
             </section>
 
