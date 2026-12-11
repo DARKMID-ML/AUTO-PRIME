@@ -22,4 +22,9 @@ export interface Vehicule {
   localisation: string;// La localisation est du TEXTE (ex: "Bamako", "Kayes")
   /** Galerie de photos supplémentaires (optionnel — l'image principale reste `image`). */
   photos?: string[];
+  /** Publication Facebook : identifiant du post et date de dernière réussite (lecture seule). */
+  idPublicationFacebook?: string | null;
+  publieFacebookLe?: string | null;
+  /** Date de publication déclarée sur Facebook Marketplace (lecture seule). */
+  publieMarketplaceLe?: string | null;
 }

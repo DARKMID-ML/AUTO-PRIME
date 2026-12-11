@@ -45,6 +45,9 @@ public final class VehiculeMapper {
         dto.setCarburant(entity.getCarburant());
         dto.setLocalisation(entity.getLocalisation());
         dto.setPhotos(versListe(entity.getPhotos()));
+        dto.setIdPublicationFacebook(entity.getIdPublicationFacebook());
+        dto.setPublieFacebookLe(entity.getPublieFacebookLe());
+        dto.setPublieMarketplaceLe(entity.getPublieMarketplaceLe());
         return dto;
     }
 
@@ -81,6 +84,9 @@ public final class VehiculeMapper {
         entity.setCarburant(dto.getCarburant());
         entity.setLocalisation(dto.getLocalisation());
         entity.setPhotos(versChaine(dto.getPhotos()));
+        entity.setIdPublicationFacebook(dto.getIdPublicationFacebook());
+        entity.setPublieFacebookLe(dto.getPublieFacebookLe());
+        entity.setPublieMarketplaceLe(dto.getPublieMarketplaceLe());
         return entity;
     }
 
