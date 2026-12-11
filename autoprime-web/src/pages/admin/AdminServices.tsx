@@ -4,6 +4,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { enregistrerParametreSite } from "@/config/parametresSite";
 import { cheminPageService } from "@/config/servicePages";
 import type { ServiceItem } from "@/types/admin";
+import ServicePageEditor from "@/pages/admin/ServicePageEditor";
 
 const CLE_SERVICES = "admin:services";
 
@@ -36,6 +37,9 @@ const serviceVide: Omit<ServiceItem, "id"> = {
   lien: "",
   hasLink: false,
   creerPage: true,
+  pageLayout: "standard",
+  pageSections: [],
+  detailPosition: "before",
   ordre: 1,
 };
 
@@ -66,6 +70,9 @@ export default function AdminServices() {
       ...sansId,
       descriptionDetaillee: sansId.descriptionDetaillee ?? "",
       creerPage: sansId.creerPage ?? true,
+      pageLayout: sansId.pageLayout ?? "standard",
+      pageSections: sansId.pageSections ?? [],
+      detailPosition: sansId.detailPosition ?? "before",
     });
     setFormulaireOuvert(true);
   }
@@ -217,7 +224,7 @@ export default function AdminServices() {
           <form
             onSubmit={enregistrer}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl shadow-modal w-full max-w-lg max-h-[90vh] overflow-y-auto animate-scale-in"
+            className="bg-white rounded-2xl shadow-modal w-full max-w-3xl max-h-[90vh] overflow-y-auto animate-scale-in"
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-border-light">
               <h2 className="font-bold text-text-primary">
@@ -270,6 +277,16 @@ export default function AdminServices() {
                   placeholder="Décris les prestations et les informations utiles aux visiteurs."
                 />
               </label>
+
+              <ServicePageEditor
+                sections={brouillon.pageSections ?? []}
+                layout={brouillon.pageLayout ?? "standard"}
+                detailPosition={brouillon.detailPosition ?? "before"}
+                pageActive={brouillon.creerPage !== false}
+                onSectionsChange={(pageSections) => setBrouillon({ ...brouillon, pageSections })}
+                onLayoutChange={(pageLayout) => setBrouillon({ ...brouillon, pageLayout })}
+                onDetailPositionChange={(detailPosition) => setBrouillon({ ...brouillon, detailPosition })}
+              />
 
               <div className="grid grid-cols-2 gap-4">
                 <label className="block">

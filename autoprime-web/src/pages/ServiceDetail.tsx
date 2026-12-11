@@ -1,6 +1,8 @@
 import { useEffect } from "react"
 import { Link, useParams } from "react-router-dom"
 import { useAdminServices } from "@/config/contenu"
+import ServicePageSections from "@/components/ServicePageSections"
+import { largeurPageService } from "@/config/servicePageLayout"
 
 export default function ServiceDetail() {
   const { id } = useParams()
@@ -39,6 +41,33 @@ export default function ServiceDetail() {
   const descriptionDetaillee = service.descriptionDetaillee?.trim()
   const couleur = service.couleur || "bg-brand-red"
   const icone = service.icone || "directions_car"
+  const largeur = largeurPageService(service.pageLayout)
+  const presentation = descriptionDetaillee && (
+    <section className="px-4 py-14 md:px-8 lg:py-20">
+      <div className={`mx-auto grid ${largeur} gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16`}>
+        <article className="max-w-3xl">
+          <h2 className="text-2xl font-bold text-text-primary md:text-3xl">À propos de ce service</h2>
+          <p className="mt-5 whitespace-pre-line text-base leading-8 text-text-secondary md:text-lg">
+            {descriptionDetaillee}
+          </p>
+        </article>
+
+        <aside className="h-fit border-l-4 border-brand-red bg-brand-light p-6">
+          <h2 className="text-lg font-bold text-text-primary">Un besoin concernant ce service ?</h2>
+          <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+            Contacte notre équipe pour discuter de ta demande.
+          </p>
+          <Link
+            to="/contact"
+            className="mt-5 inline-flex items-center gap-2 font-semibold text-brand-red transition-colors hover:text-brand-red-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+          >
+            Nous contacter
+            <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+          </Link>
+        </aside>
+      </div>
+    </section>
+  )
 
   return (
     <main>
@@ -79,32 +108,9 @@ export default function ServiceDetail() {
         </div>
       </section>
 
-      {descriptionDetaillee && (
-        <section className="px-4 py-14 md:px-8 lg:px-16 lg:py-20">
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
-            <article className="max-w-3xl">
-              <h2 className="text-2xl font-bold text-text-primary md:text-3xl">À propos de ce service</h2>
-              <p className="mt-5 whitespace-pre-line text-base leading-8 text-text-secondary md:text-lg">
-                {descriptionDetaillee}
-              </p>
-            </article>
-
-            <aside className="h-fit border-l-4 border-brand-red bg-brand-light p-6">
-              <h2 className="text-lg font-bold text-text-primary">Un besoin concernant ce service ?</h2>
-              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                Contacte notre équipe pour discuter de ta demande.
-              </p>
-              <Link
-                to="/contact"
-                className="mt-5 inline-flex items-center gap-2 font-semibold text-brand-red transition-colors hover:text-brand-red-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
-              >
-                Nous contacter
-                <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
-              </Link>
-            </aside>
-          </div>
-        </section>
-      )}
+      {service.detailPosition !== "after" && presentation}
+      <ServicePageSections sections={service.pageSections} layout={service.pageLayout} />
+      {service.detailPosition === "after" && presentation}
     </main>
   )
 }

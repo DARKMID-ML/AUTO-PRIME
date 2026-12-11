@@ -88,6 +88,45 @@ export interface Location {
   createdAt: string;
 }
 
+export type ServicePageLayout = "narrow" | "standard" | "wide";
+
+export type ServicePageSection =
+  | {
+      id: string;
+      type: "text";
+      title: string;
+      text: string;
+      alignment: "left" | "center";
+      visible?: boolean;
+    }
+  | {
+      id: string;
+      type: "image";
+      title: string;
+      text: string;
+      imageUrl: string;
+      imageAlt: string;
+      imagePosition: "left" | "right";
+      visible?: boolean;
+    }
+  | {
+      id: string;
+      type: "list";
+      title: string;
+      items: string[];
+      columns: 1 | 2 | 3;
+      visible?: boolean;
+    }
+  | {
+      id: string;
+      type: "cta";
+      title: string;
+      text: string;
+      buttonLabel: string;
+      href: string;
+      visible?: boolean;
+    };
+
 /** Un service administrable du site, avec sa page publique facultative. */
 export interface ServiceItem {
   id: number;
@@ -99,5 +138,10 @@ export interface ServiceItem {
   lien: string;
   hasLink: boolean;
   creerPage?: boolean;
+  /** Présentation des blocs de la page publique du service. */
+  pageLayout?: ServicePageLayout;
+  pageSections?: ServicePageSection[];
+  /** Position de la présentation détaillée par rapport aux blocs personnalisés. */
+  detailPosition?: "before" | "after";
   ordre: number;
 }
