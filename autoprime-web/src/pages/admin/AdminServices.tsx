@@ -36,18 +36,19 @@ const serviceVide: Omit<ServiceItem, "id"> = {
   couleur: "bg-brand-red",
   lien: "",
   hasLink: false,
-  creerPage: true,
+  creerPage: false,
   pageLayout: "standard",
   pageSections: [],
   detailPosition: "before",
   ordre: 1,
 };
 
-export default function AdminServices() {
+export default function AdminServices({ compact = false }: { compact?: boolean }) {
   const [liste, setListe] = useLocalStorage<ServiceItem[]>(CLE_SERVICES, []);
   /** Met à jour la liste et la persiste côté serveur. */
   function majListe(suivante: ServiceItem[]) {
     setListe(suivante);
+    window.dispatchEvent(new CustomEvent("autoprime:services-updated", { detail: suivante }));
     void enregistrerParametreSite("services", suivante.length > 0 ? suivante : null);
   }
 
@@ -111,13 +112,15 @@ export default function AdminServices() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-text-primary">Services</h1>
-          <p className="text-text-secondary mt-1">
-            Ajoute des services au site et crée une page de présentation pour ceux que tu choisis.
-          </p>
-        </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {!compact && (
+          <div>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-text-primary">Services</h1>
+            <p className="text-text-secondary mt-1">
+              Ajoute des services au site et crée une page de présentation pour ceux que tu choisis.
+            </p>
+          </div>
+        )}
         <button
           type="button"
           onClick={ouvrirCreation}
@@ -129,9 +132,21 @@ export default function AdminServices() {
       </div>
 
       {/* Liste */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {triees.map((s, index) => (
-          <article key={s.id} className="bg-white rounded-2xl shadow-card p-5 flex flex-col gap-3">
+      {triees.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border-standard bg-white px-6 py-10 text-center">
+          <span className="material-symbols-outlined text-4xl text-brand-blue" aria-hidden="true">handyman</span>
+          <h2 className="mt-3 font-heading text-lg font-bold text-text-primary">Aucun service pour le moment</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-text-secondary">
+            Ajoute un service, puis choisis si tu veux lui associer une page de présentation.
+          </p>
+          <button type="button" onClick={ouvrirCreation} className="mt-5 rounded-template bg-brand-red px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-red-dark">
+            Créer un service
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {triees.map((s, index) => (
+            <article key={s.id} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-card">
             <div className="flex items-center gap-3">
               <span
                 className={`w-11 h-11 rounded-xl ${s.couleur} text-white flex items-center justify-center shrink-0`}
@@ -208,9 +223,10 @@ export default function AdminServices() {
                 </button>
               </div>
             </div>
-          </article>
-        ))}
-      </div>
+            </article>
+          ))}
+        </div>
+      )}
 
       {/* Modal formulaire */}
       {formulaireOuvert && (
@@ -240,154 +256,144 @@ export default function AdminServices() {
               </button>
             </div>
 
-            <div className="p-6 space-y-4">
-              <label className="block">
-                <span className="block text-sm font-medium text-text-primary mb-1">Titre *</span>
-                <input
-                  required
-                  className={inputCls}
-                  value={brouillon.titre}
-                  onChange={(e) => setBrouillon({ ...brouillon, titre: e.target.value })}
-                  placeholder="Vente de Véhicules"
-                />
-              </label>
-
-              <label className="block">
-                <span className="block text-sm font-medium text-text-primary mb-1">
-                  Description *
-                </span>
-                <textarea
-                  required
-                  rows={3}
-                  className={inputCls}
-                  value={brouillon.description}
-                  onChange={(e) => setBrouillon({ ...brouillon, description: e.target.value })}
-                />
-              </label>
-
-              <label className="block">
-                <span className="block text-sm font-medium text-text-primary mb-1">
-                  Présentation détaillée de la page
-                </span>
-                <textarea
-                  rows={5}
-                  className={inputCls}
-                  value={brouillon.descriptionDetaillee ?? ""}
-                  onChange={(e) => setBrouillon({ ...brouillon, descriptionDetaillee: e.target.value })}
-                  placeholder="Décris les prestations et les informations utiles aux visiteurs."
-                />
-              </label>
-
-              <ServicePageEditor
-                sections={brouillon.pageSections ?? []}
-                layout={brouillon.pageLayout ?? "standard"}
-                detailPosition={brouillon.detailPosition ?? "before"}
-                pageActive={brouillon.creerPage !== false}
-                onSectionsChange={(pageSections) => setBrouillon({ ...brouillon, pageSections })}
-                onLayoutChange={(pageLayout) => setBrouillon({ ...brouillon, pageLayout })}
-                onDetailPositionChange={(detailPosition) => setBrouillon({ ...brouillon, detailPosition })}
-              />
-
-              <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-7 p-6">
+              <section className="space-y-4">
+                <div>
+                  <h3 className="font-semibold text-text-primary">Informations du service</h3>
+                  <p className="mt-1 text-sm text-text-secondary">Ces informations apparaissent dans la liste des services.</p>
+                </div>
                 <label className="block">
-                  <span className="block text-sm font-medium text-text-primary mb-1">Icône</span>
-                  <select
-                    className={inputCls}
-                    value={brouillon.icone}
-                    onChange={(e) => setBrouillon({ ...brouillon, icone: e.target.value })}
-                  >
-                    {ICONES.map((i) => (
-                      <option key={i} value={i}>
-                        {i}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="block">
-                  <span className="block text-sm font-medium text-text-primary mb-1">Couleur</span>
-                  <select
-                    className={inputCls}
-                    value={brouillon.couleur}
-                    onChange={(e) => setBrouillon({ ...brouillon, couleur: e.target.value })}
-                  >
-                    {COULEURS.map((c) => (
-                      <option key={c.valeur} value={c.valeur}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={brouillon.hasLink}
-                  onChange={(e) =>
-                    setBrouillon({ ...brouillon, hasLink: e.target.checked })
-                  }
-                  className="w-4 h-4 accent-[#C41E3A]"
-                />
-                <span className="text-sm font-medium text-text-primary">
-                  Afficher un lien « En savoir plus »
-                </span>
-              </label>
-
-              <label className="flex items-start gap-3 rounded-lg border border-border-light p-3">
-                <input
-                  type="checkbox"
-                  checked={brouillon.creerPage !== false}
-                  onChange={(e) => setBrouillon({ ...brouillon, creerPage: e.target.checked })}
-                  className="mt-0.5 h-4 w-4 accent-[#C41E3A]"
-                />
-                <span>
-                  <span className="block text-sm font-medium text-text-primary">Créer une page dédiée</span>
-                  <span className="mt-1 block text-xs text-text-muted">
-                    La page sera accessible depuis la liste des services et l’accueil.
-                  </span>
-                </span>
-              </label>
-
-              {brouillon.hasLink && (
-                <label className="block">
-                  <span className="block text-sm font-medium text-text-primary mb-1">
-                    Lien (URL ou chemin interne)
-                  </span>
+                  <span className="mb-1 block text-sm font-medium text-text-primary">Nom du service *</span>
                   <input
+                    required
                     className={inputCls}
-                    value={brouillon.lien}
-                    onChange={(e) => setBrouillon({ ...brouillon, lien: e.target.value })}
-                    placeholder="/vente"
+                    value={brouillon.titre}
+                    onChange={(e) => setBrouillon({ ...brouillon, titre: e.target.value })}
+                    placeholder="Vente de véhicules"
                   />
                 </label>
+
+                <label className="block">
+                  <span className="mb-1 block text-sm font-medium text-text-primary">Description courte *</span>
+                  <textarea
+                    required
+                    rows={3}
+                    className={inputCls}
+                    value={brouillon.description}
+                    onChange={(e) => setBrouillon({ ...brouillon, description: e.target.value })}
+                    placeholder="Présente ce service en quelques phrases."
+                  />
+                </label>
+
+                <label className="flex items-start gap-3 rounded-lg border border-border-light p-3">
+                  <input
+                    type="checkbox"
+                    checked={brouillon.creerPage === true}
+                    onChange={(e) => setBrouillon({ ...brouillon, creerPage: e.target.checked })}
+                    className="mt-0.5 h-4 w-4 accent-[#C41E3A]"
+                  />
+                  <span>
+                    <span className="block text-sm font-medium text-text-primary">Créer une page de présentation</span>
+                    <span className="mt-1 block text-xs text-text-muted">
+                      Une page publique sera liée à ce service. Tu pourras la modifier ici plus tard.
+                    </span>
+                  </span>
+                </label>
+              </section>
+
+              {brouillon.creerPage && (
+                <section className="space-y-4 border-t border-border-light pt-6">
+                  <div>
+                    <h3 className="font-semibold text-text-primary">Contenu de la page</h3>
+                    <p className="mt-1 text-sm text-text-secondary">Ajoute une introduction, puis les blocs de contenu utiles à tes visiteurs.</p>
+                  </div>
+                  <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-text-primary">Introduction détaillée</span>
+                    <textarea
+                      rows={4}
+                      className={inputCls}
+                      value={brouillon.descriptionDetaillee ?? ""}
+                      onChange={(e) => setBrouillon({ ...brouillon, descriptionDetaillee: e.target.value })}
+                      placeholder="Décris les prestations et les informations utiles aux visiteurs."
+                    />
+                  </label>
+
+                  <ServicePageEditor
+                    sections={brouillon.pageSections ?? []}
+                    layout={brouillon.pageLayout ?? "standard"}
+                    detailPosition={brouillon.detailPosition ?? "before"}
+                    pageActive
+                    onSectionsChange={(pageSections) => setBrouillon((courant) => ({ ...courant, pageSections }))}
+                    onLayoutChange={(pageLayout) => setBrouillon((courant) => ({ ...courant, pageLayout }))}
+                    onDetailPositionChange={(detailPosition) => setBrouillon((courant) => ({ ...courant, detailPosition }))}
+                  />
+                </section>
               )}
 
-              <label className="block">
-                <span className="block text-sm font-medium text-text-primary mb-1">
-                  Position d'affichage
-                </span>
-                <input
-                  type="number"
-                  min={1}
-                  className={inputCls}
-                  value={brouillon.ordre}
-                  onChange={(e) => setBrouillon({ ...brouillon, ordre: Number(e.target.value) })}
-                />
-              </label>
+              <details className="group rounded-xl border border-border-light">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red">
+                  Options d’affichage du service
+                  <span className="material-symbols-outlined text-xl text-text-muted transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <div className="space-y-4 border-t border-border-light p-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="mb-1 block text-sm font-medium text-text-primary">Icône</span>
+                      <select
+                        className={inputCls}
+                        value={brouillon.icone}
+                        onChange={(e) => setBrouillon({ ...brouillon, icone: e.target.value })}
+                      >
+                        {ICONES.map((icone) => (
+                          <option key={icone} value={icone}>{icone}</option>
+                        ))}
+                      </select>
+                    </label>
 
-              {/* Aperçu de l'icône */}
-              <div className="flex items-center gap-3 bg-brand-light rounded-xl p-3">
-                <span
-                  className={`w-10 h-10 rounded-xl ${brouillon.couleur} text-white flex items-center justify-center`}
-                  aria-hidden="true"
-                >
-                  <span className="material-symbols-outlined">{brouillon.icone}</span>
-                </span>
-                <span className="text-sm font-semibold text-text-primary">
-                  {brouillon.titre || "Aperçu du service"}
-                </span>
-              </div>
+                    <label className="block">
+                      <span className="mb-1 block text-sm font-medium text-text-primary">Couleur</span>
+                      <select
+                        className={inputCls}
+                        value={brouillon.couleur}
+                        onChange={(e) => setBrouillon({ ...brouillon, couleur: e.target.value })}
+                      >
+                        {COULEURS.map((couleur) => (
+                          <option key={couleur.valeur} value={couleur.valeur}>{couleur.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <label className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={brouillon.hasLink}
+                      onChange={(e) => setBrouillon({ ...brouillon, hasLink: e.target.checked })}
+                      className="h-4 w-4 accent-[#C41E3A]"
+                    />
+                    <span className="text-sm font-medium text-text-primary">Afficher un lien « En savoir plus »</span>
+                  </label>
+
+                  {brouillon.hasLink && (
+                    <label className="block">
+                      <span className="mb-1 block text-sm font-medium text-text-primary">Lien (URL ou chemin interne)</span>
+                      <input
+                        className={inputCls}
+                        value={brouillon.lien}
+                        onChange={(e) => setBrouillon({ ...brouillon, lien: e.target.value })}
+                        placeholder="/vente"
+                      />
+                    </label>
+                  )}
+
+                  <div className="flex items-center gap-3 rounded-xl bg-brand-light p-3">
+                    <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${brouillon.couleur} text-white`} aria-hidden="true">
+                      <span className="material-symbols-outlined">{brouillon.icone}</span>
+                    </span>
+                    <span className="text-sm font-semibold text-text-primary">{brouillon.titre || "Aperçu du service"}</span>
+                  </div>
+                </div>
+              </details>
             </div>
 
             <div className="px-6 py-4 border-t border-border-light flex justify-end gap-3">

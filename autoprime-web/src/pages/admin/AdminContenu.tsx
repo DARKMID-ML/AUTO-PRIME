@@ -1,5 +1,6 @@
 import { resetDomaines, resetEngagements, resetTemoignages, setDomaines, setEngagements, setTemoignages, useDomaines, useEngagements, useTemoignages } from "@/config/contenu";
 import type { DomaineEdit, EngagementEdit, TemoignageEdit } from "@/config/contenu";
+import PageContenuEditor from "@/pages/admin/PageContenuEditor";
 
 const champ =
   "w-full rounded-lg border border-border-standard bg-white px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-red/40 focus:border-brand-red transition-colors";
@@ -125,11 +126,11 @@ export default function AdminContenu() {
         <p className="text-sm font-semibold text-brand-red">Personnalisation</p>
         <h1 className="mt-1 text-3xl font-bold text-text-primary">Contenu du site</h1>
         <p className="mt-2 max-w-2xl text-text-secondary">
-          Les textes de présentation affichés au public : témoignages, engagements et domaines d'expertise de
-          l'accueil. Chaque modification est appliquée immédiatement et conservée sur cet appareil.
+          Modifie les sections des pages du site ainsi que les textes de présentation de l'accueil.
         </p>
       </header>
 
+      <PageContenuEditor />
       <TemoignagesSection />
       <EngagementsSection />
       <DomainesSection />

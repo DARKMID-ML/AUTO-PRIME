@@ -41,21 +41,27 @@ class ParametresApiTest extends ApiTestSupport {
     @DisplayName("un réglage enregistré est relu tel quel")
     void enregistrementPuisRelecture() throws Exception {
         String pages = "{\"mes-demandes\":true,\"vente\":false}";
+        String pagesLibres = "[{\"slug\":\"atelier\",\"titre\":\"Notre atelier\"}]";
+        String pagesContenu = "{\"vente\":{\"position\":\"after\",\"sections\":[]}}";
         String accueil = "[{\"url\":\"/api/site/media/test.jpg\",\"type\":\"image\",\"nom\":\"test.jpg\"}]";
 
         mockMvc.perform(put("/api/site/parametres")
                         .header("Authorization", bearer(tokenDev()))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(corps(Map.of("theme", "atelier", "pages", pages, "accueil", accueil))))
+                        .content(corps(Map.of("theme", "atelier", "pages", pages, "pages-libres", pagesLibres, "pages-contenu", pagesContenu, "accueil", accueil))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.theme").value("atelier"))
                 .andExpect(jsonPath("$.pages").value(pages))
+                .andExpect(jsonPath("$.pages-libres").value(pagesLibres))
+                .andExpect(jsonPath("$.pages-contenu").value(pagesContenu))
                 .andExpect(jsonPath("$.accueil").value(accueil));
 
         mockMvc.perform(get("/api/site/parametres"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.theme").value("atelier"))
                 .andExpect(jsonPath("$.pages").value(pages))
+                .andExpect(jsonPath("$.pages-libres").value(pagesLibres))
+                .andExpect(jsonPath("$.pages-contenu").value(pagesContenu))
                 .andExpect(jsonPath("$.accueil").value(accueil));
     }
 

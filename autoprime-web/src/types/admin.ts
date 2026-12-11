@@ -90,6 +90,8 @@ export interface Location {
 
 export type ServicePageLayout = "narrow" | "standard" | "wide";
 
+export type PageFixeKey = "accueil" | "vente" | "location" | "transit" | "services" | "contact" | "mes-demandes" | "vehicule";
+
 export type ServicePageSection =
   | {
       id: string;
@@ -111,6 +113,14 @@ export type ServicePageSection =
     }
   | {
       id: string;
+      type: "video";
+      title: string;
+      text: string;
+      videoUrl: string;
+      visible?: boolean;
+    }
+  | {
+      id: string;
       type: "list";
       title: string;
       items: string[];
@@ -125,7 +135,28 @@ export type ServicePageSection =
       buttonLabel: string;
       href: string;
       visible?: boolean;
-    };
+  };
+
+export interface PageContenuFixe {
+  position: "before" | "after";
+  layout: ServicePageLayout;
+  sections: ServicePageSection[];
+  afficherContenuNatif?: boolean;
+}
+
+/** Page publique indépendante, administrable depuis Pages du site. */
+export interface PagePersonnalisee {
+  id: string;
+  slug: string;
+  titre: string;
+  surtitre: string;
+  chapeau: string;
+  imageUrl: string;
+  publiee: boolean;
+  afficherDansMenu: boolean;
+  pageLayout: ServicePageLayout;
+  sections: ServicePageSection[];
+}
 
 /** Un service administrable du site, avec sa page publique facultative. */
 export interface ServiceItem {

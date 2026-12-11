@@ -28,7 +28,9 @@ export type CleSite =
   | "temoignages"
   | "engagements"
   | "domaines"
-  | "pages";
+  | "pages"
+  | "pages-libres"
+  | "pages-contenu";
 
 /** Clé localStorage que chaque réglage alimente. */
 const STOCKAGE: Record<CleSite, string> = {
@@ -42,6 +44,8 @@ const STOCKAGE: Record<CleSite, string> = {
   engagements: "autoprime:engagements",
   domaines: "autoprime:domaines",
   pages: "autoprime:pages",
+  "pages-libres": "autoprime:pages-libres",
+  "pages-contenu": "autoprime:pages-contenu",
 };
 
 /** Événement écouté par les modules concernés pour se recomposer. */
@@ -56,6 +60,8 @@ const EVENEMENTS: Record<CleSite, string> = {
   engagements: "autoprime:contenu-updated",
   domaines: "autoprime:contenu-updated",
   pages: "autoprime:pages-updated",
+  "pages-libres": "autoprime:pages-libres-updated",
+  "pages-contenu": "autoprime:pages-contenu-updated",
 };
 
 let chargement: Promise<void> | null = null;

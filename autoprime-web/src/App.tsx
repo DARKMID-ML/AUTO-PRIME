@@ -13,6 +13,8 @@ import Location from './pages/Location'
 import Transit from './pages/Transit'
 import MesDemandes from './pages/MesDemandes'
 import VehiculeDetails from './pages/VehiculeDetails'
+import PagePersonnalisee from './pages/PagePersonnalisee'
+import PageContenuSupplementaire from './components/PageContenuSupplementaire'
 import { estDev, useSession, verifierSession } from './config/auth'
 import { usePages, type ClePage } from './config/pages'
 
@@ -27,13 +29,12 @@ const AdminLocation = lazy(() => import('./pages/admin/AdminLocation'))
 const AdminDemandes = lazy(() => import('./pages/admin/AdminDemandes'))
 const AdminMessages = lazy(() => import('./pages/admin/AdminMessages'))
 const AdminDevis = lazy(() => import('./pages/admin/AdminDevis'))
-const AdminServices = lazy(() => import('./pages/admin/AdminServices'))
 const AdminAppearance = lazy(() => import('./pages/admin/AdminAppearance'))
 const AdminEntreprise = lazy(() => import('./pages/admin/AdminEntreprise'))
 const AdminContenu = lazy(() => import('./pages/admin/AdminContenu'))
 const AdminParametres = lazy(() => import('./pages/admin/AdminParametres'))
 const AdminComptes = lazy(() => import('./pages/admin/AdminComptes'))
-const AdminPages = lazy(() => import('./pages/admin/AdminPages'))
+const AdminSiteContent = lazy(() => import('./pages/admin/AdminSiteContent'))
 
 // Indicateur discret pendant le chargement d'un écran admin.
 function ChargementAdmin() {
@@ -109,15 +110,16 @@ export default function App() {
       <Routes>
         {/* ===== Site public ===== */}
         <Route element={<PublicLayout />}>
-          <Route path="/" element={<Accueil />} />
-          <Route path="/vente" element={<PageActive page="vente"><Vente /></PageActive>} />
-          <Route path="/location" element={<PageActive page="location"><Location /></PageActive>} />
-          <Route path="/transit" element={<PageActive page="transit"><Transit /></PageActive>} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/services" element={<PageActive page="services"><Services /></PageActive>} />
+          <Route path="/" element={<PageContenuSupplementaire page="accueil"><Accueil /></PageContenuSupplementaire>} />
+          <Route path="/vente" element={<PageActive page="vente"><PageContenuSupplementaire page="vente"><Vente /></PageContenuSupplementaire></PageActive>} />
+          <Route path="/location" element={<PageActive page="location"><PageContenuSupplementaire page="location"><Location /></PageContenuSupplementaire></PageActive>} />
+          <Route path="/transit" element={<PageActive page="transit"><PageContenuSupplementaire page="transit"><Transit /></PageContenuSupplementaire></PageActive>} />
+          <Route path="/contact" element={<PageContenuSupplementaire page="contact"><Contact /></PageContenuSupplementaire>} />
+          <Route path="/services" element={<PageActive page="services"><PageContenuSupplementaire page="services"><Services /></PageContenuSupplementaire></PageActive>} />
           <Route path="/services/:id" element={<PageActive page="services"><ServiceDetail /></PageActive>} />
-          <Route path="/mes-demandes" element={<PageActive page="mes-demandes"><MesDemandes /></PageActive>} />
-          <Route path="/vehicule/:id" element={<VehiculeDetails />} />
+          <Route path="/page/:slug" element={<PagePersonnalisee />} />
+          <Route path="/mes-demandes" element={<PageActive page="mes-demandes"><PageContenuSupplementaire page="mes-demandes"><MesDemandes /></PageContenuSupplementaire></PageActive>} />
+          <Route path="/vehicule/:id" element={<PageContenuSupplementaire page="vehicule"><VehiculeDetails /></PageContenuSupplementaire>} />
         </Route>
 
         {/* ===== Connexion admin (hors layout protégé) ===== */}
@@ -140,8 +142,9 @@ export default function App() {
           <Route path="apparence" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminAppearance /></Suspense></RouteDev>} />
           <Route path="entreprise" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminEntreprise /></Suspense></RouteDev>} />
           <Route path="contenu" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminContenu /></Suspense></RouteDev>} />
-          <Route path="pages" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminPages /></Suspense></RouteDev>} />
-          <Route path="services" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminServices /></Suspense></RouteDev>} />
+          <Route path="site" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminSiteContent /></Suspense></RouteDev>} />
+          <Route path="pages" element={<Navigate to="/admin/site?vue=pages" replace />} />
+          <Route path="services" element={<Navigate to="/admin/site?vue=services" replace />} />
         </Route>
       </Routes>
     </>

@@ -6,6 +6,8 @@
  * Les liens des pages désactivées pour le client sont retirés du menu.
  */
 import { usePages, type ClePage } from "@/config/pages";
+import { usePagesPersonnalisees } from "@/config/pagesPersonnalisees";
+import { useAdminServices } from "@/config/contenu";
 
 export interface LienNavigation {
   name: string;
@@ -26,7 +28,18 @@ export const LIENS_NAVIGATION: LienNavigation[] = [
 /** Liens visibles pour le client courant (réactif). */
 export function useNavLinks(): LienNavigation[] {
   const pages = usePages();
-  return LIENS_NAVIGATION.filter((lien) => !lien.page || pages[lien.page]);
+  const services = useAdminServices();
+  const pagesServices = services
+    .filter((service) => service.creerPage !== false && service.titre.trim().length > 0)
+    .map((service) => ({ name: service.titre, to: `/services/${service.id}` }));
+  const pagesLibres = usePagesPersonnalisees()
+    .filter((page) => page.publiee && page.afficherDansMenu)
+    .map((page) => ({ name: page.titre, to: `/page/${page.slug}` }));
+  const liens = LIENS_NAVIGATION.filter((lien) => !lien.page || pages[lien.page]);
+  const indexContact = liens.findIndex((lien) => lien.to === "/contact");
+  return indexContact < 0
+    ? [...liens, ...pagesServices, ...pagesLibres]
+    : [...liens.slice(0, indexContact), ...pagesServices, ...pagesLibres, ...liens.slice(indexContact)];
 }
 
 /** Bouton d'action affiché à droite de la barre de navigation. */

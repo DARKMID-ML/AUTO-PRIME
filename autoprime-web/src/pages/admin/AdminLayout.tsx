@@ -56,11 +56,10 @@ const GROUPES: Groupe[] = [
     devSeulement: true,
     entrees: [
       { to: "/admin/comptes", label: "Comptes", icon: "manage_accounts", end: false, roles: DEV },
-      { to: "/admin/pages", label: "Pages du site", icon: "visibility", end: false, roles: DEV },
+      { to: "/admin/site", label: "Pages et services", icon: "web", end: false, roles: DEV },
       { to: "/admin/apparence", label: "Apparence", icon: "palette", end: false, roles: DEV },
       { to: "/admin/entreprise", label: "Identité & logo", icon: "business", end: false, roles: DEV },
       { to: "/admin/contenu", label: "Contenu", icon: "article", end: false, roles: DEV },
-      { to: "/admin/services", label: "Services", icon: "handyman", end: false, roles: DEV },
     ],
   },
 ];

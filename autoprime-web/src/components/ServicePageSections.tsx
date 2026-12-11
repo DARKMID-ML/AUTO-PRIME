@@ -21,6 +21,7 @@ function estSection(value: unknown): value is ServicePageSection {
       typeof section.imageAlt === "string" &&
       (section.imagePosition === "left" || section.imagePosition === "right");
   }
+  if (section.type === "video") return typeof section.text === "string" && typeof section.videoUrl === "string";
   if (section.type === "list") {
     return Array.isArray(section.items) &&
       section.items.every((item) => typeof item === "string") &&
@@ -80,6 +81,27 @@ function SectionService({
             />
           )}
           <div className={!imageValide ? "md:col-span-2" : ""}>
+            {section.title && <h2 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">{section.title}</h2>}
+            <p className="mt-4 whitespace-pre-line text-base leading-8 text-text-secondary">{section.text}</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (section.type === "video") {
+    const source = section.videoUrl.trim();
+    const videoValide = (source.startsWith("/") && !source.startsWith("//")) || /^https:\/\//i.test(source);
+    return (
+      <section className="border-y border-border-light bg-brand-light px-4 py-10 md:px-8 md:py-14">
+        <div className={`mx-auto grid ${largeur} items-center gap-8 md:grid-cols-2 md:gap-12`}>
+          {videoValide && (
+            <video controls preload="metadata" playsInline className="aspect-video w-full rounded-template bg-black">
+              <source src={source} />
+              Votre navigateur ne peut pas lire cette vidéo.
+            </video>
+          )}
+          <div className={!videoValide ? "md:col-span-2" : ""}>
             {section.title && <h2 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">{section.title}</h2>}
             <p className="mt-4 whitespace-pre-line text-base leading-8 text-text-secondary">{section.text}</p>
           </div>

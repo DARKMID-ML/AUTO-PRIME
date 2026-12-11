@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import type { ServicePageLayout, ServicePageSection } from "@/types/admin";
+import MediaFilePicker from "@/pages/admin/MediaFilePicker";
 
 const inputCls = "w-full rounded-lg border border-border-standard bg-white px-3 py-2 text-sm text-text-primary focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/30";
 
@@ -10,6 +12,7 @@ function nouveauBloc(type: ServicePageSection["type"]): ServicePageSection {
   const id = nouvelId();
   if (type === "text") return { id, type, title: "", text: "", alignment: "left" };
   if (type === "image") return { id, type, title: "", text: "", imageUrl: "", imageAlt: "", imagePosition: "left" };
+  if (type === "video") return { id, type, title: "", text: "", videoUrl: "" };
   if (type === "list") return { id, type, title: "", items: [], columns: 2 };
   return { id, type, title: "", text: "", buttonLabel: "Nous contacter", href: "/contact" };
 }
@@ -17,6 +20,7 @@ function nouveauBloc(type: ServicePageSection["type"]): ServicePageSection {
 const nomsBlocs: Record<ServicePageSection["type"], string> = {
   text: "Texte",
   image: "Image et texte",
+  video: "Vidéo et texte",
   list: "Liste d’avantages",
   cta: "Appel à l’action",
 };
@@ -26,6 +30,9 @@ export default function ServicePageEditor({
   layout,
   detailPosition,
   pageActive,
+  description = "Compose la page de ce service avec du texte, des images, des vidéos, des listes et des appels à l’action. Les sections peuvent être réordonnées.",
+  messagePageInactive = "La page est désactivée. Active « Créer une page dédiée » pour la rendre visible aux visiteurs.",
+  afficherPositionDetail = true,
   onSectionsChange,
   onLayoutChange,
   onDetailPositionChange,
@@ -34,10 +41,18 @@ export default function ServicePageEditor({
   layout: ServicePageLayout;
   detailPosition: "before" | "after";
   pageActive: boolean;
+  description?: string;
+  messagePageInactive?: string;
+  afficherPositionDetail?: boolean;
   onSectionsChange: (sections: ServicePageSection[]) => void;
   onLayoutChange: (layout: ServicePageLayout) => void;
   onDetailPositionChange: (position: "before" | "after") => void;
 }) {
+  const sectionsCourantes = useRef(sections);
+  useEffect(() => {
+    sectionsCourantes.current = sections;
+  }, [sections]);
+
   function modifier(index: number, patch: Partial<ServicePageSection>) {
     onSectionsChange(sections.map((section, i) => i === index ? { ...section, ...patch } as ServicePageSection : section));
   }
@@ -62,18 +77,16 @@ export default function ServicePageEditor({
     <section className="space-y-4 border-t border-border-light pt-5">
       <div>
         <h3 className="font-heading text-lg font-bold text-text-primary">Contenu et agencement de la page</h3>
-        <p className="mt-1 text-sm leading-6 text-text-secondary">
-          Compose la page de ce service. Les sections restent enregistrées avec le service et peuvent être réordonnées.
-        </p>
+        <p className="mt-1 text-sm leading-6 text-text-secondary">{description}</p>
       </div>
 
       {!pageActive && (
         <p className="border-l-4 border-brand-red bg-brand-light px-4 py-3 text-sm text-text-secondary">
-          La page est désactivée. Active « Créer une page dédiée » pour la rendre visible aux visiteurs.
+          {messagePageInactive}
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={`grid gap-4 ${afficherPositionDetail ? "sm:grid-cols-2" : "sm:grid-cols-1"}`}>
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-text-primary">Largeur du contenu</span>
           <select className={inputCls} value={layout} onChange={(event) => onLayoutChange(event.target.value as ServicePageLayout)}>
@@ -82,13 +95,15 @@ export default function ServicePageEditor({
             <option value="wide">Grand format</option>
           </select>
         </label>
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium text-text-primary">Présentation détaillée</span>
-          <select className={inputCls} value={detailPosition} onChange={(event) => onDetailPositionChange(event.target.value as "before" | "after")}>
-            <option value="before">Avant les sections</option>
-            <option value="after">Après les sections</option>
-          </select>
-        </label>
+        {afficherPositionDetail && (
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium text-text-primary">Présentation détaillée</span>
+            <select className={inputCls} value={detailPosition} onChange={(event) => onDetailPositionChange(event.target.value as "before" | "after")}>
+              <option value="before">Avant les sections</option>
+              <option value="after">Après les sections</option>
+            </select>
+          </label>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2" aria-label="Ajouter une section">
@@ -117,7 +132,7 @@ export default function ServicePageEditor({
               <div className="flex items-center justify-between gap-3 border-b border-border-light px-3 py-2.5">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="material-symbols-outlined text-brand-red" aria-hidden="true">
-                    {section.type === "image" ? "image" : section.type === "list" ? "format_list_bulleted" : section.type === "cta" ? "ads_click" : "notes"}
+                    {section.type === "image" ? "image" : section.type === "video" ? "movie" : section.type === "list" ? "format_list_bulleted" : section.type === "cta" ? "ads_click" : "notes"}
                   </span>
                   <p className="truncate text-sm font-semibold text-text-primary">
                     {index + 1}. {section.title || nomsBlocs[section.type]}
@@ -140,7 +155,7 @@ export default function ServicePageEditor({
                 </div>
               </div>
 
-              <div className="grid gap-3 p-3 sm:grid-cols-2">
+                <div className="grid gap-3 p-3 sm:grid-cols-2">
                 <label className="block sm:col-span-2">
                   <span className="mb-1 block text-sm font-medium text-text-primary">Titre de la section</span>
                   <input className={inputCls} value={section.title} onChange={(event) => modifier(index, { title: event.target.value })} />
@@ -168,6 +183,11 @@ export default function ServicePageEditor({
                       <span className="mb-1 block text-sm font-medium text-text-primary">Adresse de l’image</span>
                       <input className={inputCls} value={section.imageUrl} onChange={(event) => modifier(index, { imageUrl: event.target.value })} placeholder="/api/site/media/mon-image.jpg" />
                     </label>
+                    <div className="sm:col-span-2">
+                      <MediaFilePicker type="image" onUploaded={(imageUrl) => {
+                        onSectionsChange(sectionsCourantes.current.map((courante) => courante.id === section.id ? { ...courante, imageUrl } as ServicePageSection : courante));
+                      }} />
+                    </div>
                     <label className="block">
                       <span className="mb-1 block text-sm font-medium text-text-primary">Description de l’image</span>
                       <input className={inputCls} value={section.imageAlt} onChange={(event) => modifier(index, { imageAlt: event.target.value })} />
@@ -183,6 +203,30 @@ export default function ServicePageEditor({
                       <span className="mb-1 block text-sm font-medium text-text-primary">Texte</span>
                       <textarea rows={3} className={inputCls} value={section.text} onChange={(event) => modifier(index, { text: event.target.value })} />
                     </label>
+                  </>
+                )}
+
+                {section.type === "video" && (
+                  <>
+                    <label className="block sm:col-span-2">
+                      <span className="mb-1 block text-sm font-medium text-text-primary">Adresse de la vidéo</span>
+                      <input className={inputCls} value={section.videoUrl} onChange={(event) => modifier(index, { videoUrl: event.target.value })} placeholder="/api/site/media/ma-video.mp4" />
+                    </label>
+                    <div className="sm:col-span-2">
+                      <MediaFilePicker type="video" onUploaded={(videoUrl) => {
+                        onSectionsChange(sectionsCourantes.current.map((courante) => courante.id === section.id ? { ...courante, videoUrl } as ServicePageSection : courante));
+                      }} />
+                    </div>
+                    <label className="block sm:col-span-2">
+                      <span className="mb-1 block text-sm font-medium text-text-primary">Texte de présentation</span>
+                      <textarea rows={4} className={inputCls} value={section.text} onChange={(event) => modifier(index, { text: event.target.value })} placeholder="Présente cette vidéo et ce que le visiteur va découvrir." />
+                    </label>
+                    {section.videoUrl && (
+                      <video controls preload="metadata" playsInline className="aspect-video w-full rounded-template bg-black sm:col-span-2">
+                        <source src={section.videoUrl} />
+                        Votre navigateur ne peut pas lire cette vidéo.
+                      </video>
+                    )}
                   </>
                 )}
 

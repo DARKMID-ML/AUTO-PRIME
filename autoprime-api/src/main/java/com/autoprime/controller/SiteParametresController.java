@@ -30,7 +30,7 @@ public class SiteParametresController {
     /** Clés connues : on n'accepte rien d'autre en base. */
     private static final Set<String> CLES = Set.of(
             "theme", "accueil", "logo", "entreprise", "services",
-            "entetes", "temoignages", "engagements", "domaines", "pages");
+            "entetes", "temoignages", "engagements", "domaines", "pages", "pages-libres", "pages-contenu");
 
     /** Taille maximale d'une valeur (le logo en data URL peut être volumineux). */
     private static final int TAILLE_MAX = 1_000_000;

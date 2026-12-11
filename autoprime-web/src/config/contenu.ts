@@ -52,7 +52,10 @@ export function useAdminServices(): ServiceItem[] {
   const [liste, setListe] = useState<ServiceItem[]>(() => lireServicesAdmin());
 
   useEffect(() => {
-    const maj = () => setListe(lireServicesAdmin());
+    const maj = (event?: Event) => {
+      const detail = (event as CustomEvent<unknown> | undefined)?.detail;
+      setListe(Array.isArray(detail) ? detail.filter(estService) : lireServicesAdmin());
+    };
     maj();
     window.addEventListener("storage", maj);
     window.addEventListener(EVENEMENT_SERVICES, maj);
