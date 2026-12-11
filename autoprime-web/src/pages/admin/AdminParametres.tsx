@@ -65,6 +65,38 @@ const configurationWhatsAppDemo: ConfigurationWhatsApp = {
   jetonConfigure: false,
 }
 
+type CompteMeta = {
+  idPage: string
+  nomPage: string
+  idInstagram: string | null
+  nomInstagram: string | null
+  selectionne: boolean
+}
+
+type ConfigurationMeta = {
+  appConfiguree: boolean
+  uriRetour: string
+  comptes: CompteMeta[]
+}
+
+type CanalPublicationMeta = {
+  demande: boolean
+  succes: boolean
+  id: string | null
+  erreur: string | null
+}
+
+type ResultatPublicationMeta = {
+  facebook: CanalPublicationMeta
+  instagram: CanalPublicationMeta
+}
+
+const configurationMetaDemo: ConfigurationMeta = {
+  appConfiguree: false,
+  uriRetour: "http://localhost:8081/api/admin/meta/callback",
+  comptes: [],
+}
+
 /**
  * Paramètres du compte connecté : identité, identifiant et mot de passe.
  * Le changement ferme toutes les sessions : reconnexion obligatoire.
@@ -96,6 +128,26 @@ export default function AdminParametres() {
   const [testWhatsAppEnCours, setTestWhatsAppEnCours] = useState(false)
   const [erreurWhatsApp, setErreurWhatsApp] = useState<string | null>(null)
   const [succesWhatsApp, setSuccesWhatsApp] = useState<string | null>(null)
+  const [meta, setMeta] = useState<ConfigurationMeta>(configurationMetaDemo)
+  const [chargementMeta, setChargementMeta] = useState(true)
+  const [connexionMetaEnCours, setConnexionMetaEnCours] = useState(false)
+  const [publicationMetaEnCours, setPublicationMetaEnCours] = useState(false)
+  const resultatRetourMeta = new URLSearchParams(window.location.search).get("meta")
+  const [erreurMeta, setErreurMeta] = useState<string | null>(
+    resultatRetourMeta === "error" ? "La connexion Meta a échoué ou a été annulée. Vérifiez la configuration et réessayez." : null,
+  )
+  const [succesMeta, setSuccesMeta] = useState<string | null>(
+    resultatRetourMeta === "connected" ? "La Page Meta et ses comptes associés sont connectés." : null,
+  )
+  const [resultatPublicationMeta, setResultatPublicationMeta] = useState<ResultatPublicationMeta | null>(null)
+  const [publicationMeta, setPublicationMeta] = useState({
+    message: "",
+    urlImage: "",
+    urlLien: "",
+    facebook: true,
+    instagram: false,
+  })
+  const compteMetaSelectionne = meta.comptes.find((compte) => compte.selectionne)
 
   useEffect(() => {
     if (!peutGererSmtp) return
@@ -106,6 +158,22 @@ export default function AdminParametres() {
       if (configuration) setSmtp(configuration)
       else setErreurSmtp("Impossible de charger la configuration SMTP depuis l'API.")
       setChargementSmtp(false)
+    })
+
+    return () => {
+      actif = false
+    }
+  }, [peutGererSmtp])
+
+  useEffect(() => {
+    if (!peutGererSmtp) return
+
+    let actif = true
+    void apiGet<ConfigurationMeta>("/api/admin/meta").then((configuration) => {
+      if (!actif) return
+      if (configuration) setMeta(configuration)
+      else setErreurMeta((message) => message ?? "Impossible de charger la configuration Facebook/Instagram.")
+      setChargementMeta(false)
     })
 
     return () => {
@@ -214,6 +282,72 @@ export default function AdminParametres() {
     if (resultat.etat === "ok") setSuccesWhatsApp(resultat.donnees?.message ?? "Message WhatsApp de test envoyé.")
     else if (resultat.etat === "refus") setErreurWhatsApp(resultat.message)
     else setErreurWhatsApp("Impossible de joindre l'API pour envoyer le message de test WhatsApp.")
+  }
+
+  async function connecterMeta() {
+    setErreurMeta(null)
+    setSuccesMeta(null)
+    setConnexionMetaEnCours(true)
+    const resultat = await apiEnvoyer<{ authorizationUrl: string }>("/api/admin/meta/connect", "POST")
+    setConnexionMetaEnCours(false)
+
+    if (resultat.etat === "ok" && resultat.donnees?.authorizationUrl) {
+      window.location.assign(resultat.donnees.authorizationUrl)
+    } else if (resultat.etat === "refus") {
+      setErreurMeta(resultat.message)
+    } else {
+      setErreurMeta("Impossible de joindre l'API pour démarrer la connexion Meta.")
+    }
+  }
+
+  async function selectionnerCompteMeta(idPage: string) {
+    setErreurMeta(null)
+    setSuccesMeta(null)
+    const resultat = await apiEnvoyer<ConfigurationMeta>("/api/admin/meta/compte", "PUT", { idPage })
+    if (resultat.etat === "ok" && resultat.donnees) {
+      setMeta(resultat.donnees)
+      setSuccesMeta("La Page sélectionnée est prête pour les publications.")
+    } else if (resultat.etat === "refus") {
+      setErreurMeta(resultat.message)
+    } else {
+      setErreurMeta("Impossible de joindre l'API pour sélectionner cette Page.")
+    }
+  }
+
+  async function deconnecterMeta() {
+    setErreurMeta(null)
+    setSuccesMeta(null)
+    const resultat = await apiEnvoyer<null>("/api/admin/meta", "DELETE")
+    if (resultat.etat === "ok") {
+      setMeta((configuration) => ({ ...configuration, comptes: [] }))
+      setSuccesMeta("Les jetons Meta ont été supprimés de cette application.")
+    } else if (resultat.etat === "refus") {
+      setErreurMeta(resultat.message)
+    } else {
+      setErreurMeta("Impossible de joindre l'API pour déconnecter Meta.")
+    }
+  }
+
+  async function publierMeta(evenement: React.FormEvent) {
+    evenement.preventDefault()
+    setErreurMeta(null)
+    setSuccesMeta(null)
+    setResultatPublicationMeta(null)
+    setPublicationMetaEnCours(true)
+    const resultat = await apiEnvoyer<ResultatPublicationMeta>("/api/admin/meta/publier", "POST", publicationMeta)
+    setPublicationMetaEnCours(false)
+
+    if (resultat.etat === "ok" && resultat.donnees) {
+      setResultatPublicationMeta(resultat.donnees)
+      const auMoinsUnePublication = [resultat.donnees.facebook, resultat.donnees.instagram]
+        .some((canal) => canal.demande && canal.succes)
+      if (auMoinsUnePublication) setSuccesMeta("Résultat de publication reçu de Meta. Vérifiez chaque réseau ci-dessous.")
+      else setErreurMeta("Aucune publication n'a abouti. Consultez le détail ci-dessous.")
+    } else if (resultat.etat === "refus") {
+      setErreurMeta(resultat.message)
+    } else {
+      setErreurMeta("Impossible de joindre l'API pour publier sur Meta.")
+    }
   }
 
   async function soumettre(evenement: React.FormEvent) {
@@ -615,6 +749,187 @@ export default function AdminParametres() {
                   {testWhatsAppEnCours ? "Envoi…" : "Envoyer un message de test"}
                 </button>
               </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {peutGererSmtp && (
+        <section className={`${carte} overflow-hidden`}>
+          <div className="border-b border-border-light p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-heading text-lg font-bold text-text-primary">Facebook et Instagram</h2>
+                <p className="mt-0.5 text-xs text-text-muted">
+                  Connectez une Page Meta et publiez depuis AutoPrime.
+                </p>
+              </div>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${meta.comptes.length ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
+                {meta.comptes.length ? `${meta.comptes.length} Page${meta.comptes.length > 1 ? "s" : ""} connectée${meta.comptes.length > 1 ? "s" : ""}` : "Non connecté"}
+              </span>
+            </div>
+          </div>
+
+          {chargementMeta ? (
+            <p className="p-5 text-sm text-text-muted">Chargement de la configuration Meta…</p>
+          ) : (
+            <div className="space-y-5 p-5">
+              <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+                La connexion utilise l'API Graph officielle directement depuis l'API AutoPrime : aucun SDK à ajouter. L'App ID et l'App Secret restent côté serveur; les jetons de Page sont chiffrés et ne sont jamais renvoyés au navigateur.
+              </div>
+
+              {!meta.appConfiguree && (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                  Pour activer la connexion, définissez <span className="font-mono font-bold">META_APP_ID</span>, <span className="font-mono font-bold">META_APP_SECRET</span>, <span className="font-mono font-bold">META_REDIRECT_URI</span> et <span className="font-mono font-bold">META_FRONTEND_URL</span> dans l'environnement de l'API, puis redémarrez-la.
+                </div>
+              )}
+
+              <div className="rounded-lg bg-brand-surface px-4 py-3 text-xs text-text-secondary">
+                Dans Meta for Developers, créez une application, activez Facebook Login, ajoutez exactement cette URL de retour OAuth, puis demandez les permissions <span className="font-mono">pages_show_list</span>, <span className="font-mono">pages_read_engagement</span>, <span className="font-mono">pages_manage_posts</span>, <span className="font-mono">instagram_basic</span> et <span className="font-mono">instagram_content_publish</span>. En mode développement, les comptes autorisés comme rôles de test peuvent se connecter; pour les autres comptes, Meta exige l'examen des permissions.
+                <p className="mt-2 break-all font-mono">{meta.uriRetour}</p>
+              </div>
+
+              {meta.comptes.length > 0 && (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                  <label className="block flex-1 text-sm font-medium text-text-primary">
+                    Page à utiliser
+                    <select
+                      value={compteMetaSelectionne?.idPage ?? ""}
+                      onChange={(e) => void selectionnerCompteMeta(e.target.value)}
+                      className={champ}
+                    >
+                      <option value="" disabled>Choisir une Page</option>
+                      {meta.comptes.map((compte) => (
+                        <option key={compte.idPage} value={compte.idPage}>
+                          {compte.nomPage}{compte.nomInstagram ? ` — Instagram @${compte.nomInstagram}` : " — sans Instagram professionnel lié"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void deconnecterMeta()}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-border-standard px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-brand-light"
+                  >
+                    Déconnecter
+                  </button>
+                </div>
+              )}
+
+              {meta.comptes.length === 0 && (
+                <button
+                  type="button"
+                  onClick={() => void connecterMeta()}
+                  disabled={!meta.appConfiguree || connexionMetaEnCours}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-red px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 sm:w-auto"
+                >
+                  <span className="material-symbols-outlined text-[19px]" aria-hidden="true">{connexionMetaEnCours ? "hourglass_top" : "link"}</span>
+                  {connexionMetaEnCours ? "Ouverture de Meta…" : "Connecter Facebook et Instagram"}
+                </button>
+              )}
+
+              {compteMetaSelectionne && (
+                <form onSubmit={publierMeta} className="space-y-4 border-t border-border-light pt-5">
+                  <div>
+                    <h3 className="font-heading text-base font-bold text-text-primary">Nouvelle publication</h3>
+                    <p className="mt-1 text-xs text-text-muted">La publication est immédiate et visible publiquement; vérifiez le texte avant de l'envoyer.</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="flex items-start gap-3 rounded-lg border border-border-light p-3 text-sm font-semibold text-text-primary">
+                      <input type="checkbox" checked={publicationMeta.facebook} onChange={(e) => setPublicationMeta((valeur) => ({ ...valeur, facebook: e.target.checked }))} className="mt-0.5 h-4 w-4 accent-brand-red" />
+                      Page Facebook — {compteMetaSelectionne.nomPage}
+                    </label>
+                    <label className={`flex items-start gap-3 rounded-lg border border-border-light p-3 text-sm font-semibold ${compteMetaSelectionne.idInstagram ? "text-text-primary" : "text-text-muted"}`}>
+                      <input
+                        type="checkbox"
+                        checked={publicationMeta.instagram}
+                        disabled={!compteMetaSelectionne.idInstagram}
+                        onChange={(e) => setPublicationMeta((valeur) => ({ ...valeur, instagram: e.target.checked }))}
+                        className="mt-0.5 h-4 w-4 accent-brand-red"
+                      />
+                      Instagram{compteMetaSelectionne.nomInstagram ? ` @${compteMetaSelectionne.nomInstagram}` : " — compte professionnel non lié"}
+                    </label>
+                  </div>
+
+                  <label className="block text-sm font-medium text-text-primary">
+                    Texte de la publication
+                    <textarea
+                      required
+                      maxLength={2200}
+                      rows={5}
+                      value={publicationMeta.message}
+                      onChange={(e) => setPublicationMeta((valeur) => ({ ...valeur, message: e.target.value }))}
+                      className={champ}
+                      placeholder="Nouveau véhicule disponible chez AutoPrime…"
+                    />
+                    <span className="mt-1 block text-right text-xs text-text-muted">{publicationMeta.message.length}/2 200 caractères</span>
+                  </label>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <label className="block text-sm font-medium text-text-primary">
+                      URL publique de l'image JPEG{publicationMeta.instagram ? " (obligatoire pour Instagram)" : " (facultative)"}
+                      <input
+                        type="url"
+                        required={publicationMeta.instagram}
+                        maxLength={2048}
+                        value={publicationMeta.urlImage}
+                        onChange={(e) => setPublicationMeta((valeur) => ({ ...valeur, urlImage: e.target.value }))}
+                        className={champ}
+                        placeholder="https://votre-site.com/images/vehicule.jpg"
+                      />
+                    </label>
+                    <label className="block text-sm font-medium text-text-primary">
+                      Lien à joindre sur Facebook (facultatif)
+                      <input
+                        type="url"
+                        maxLength={2048}
+                        value={publicationMeta.urlLien}
+                        onChange={(e) => setPublicationMeta((valeur) => ({ ...valeur, urlLien: e.target.value }))}
+                        className={champ}
+                        placeholder="https://votre-site.com/vehicule/123"
+                      />
+                    </label>
+                  </div>
+
+                  <p className="rounded-lg bg-brand-surface px-4 py-3 text-xs text-text-secondary">
+                    Instagram exige un compte professionnel et une image JPEG publique accessible en HTTPS; Meta doit pouvoir la télécharger. Les permissions de publication doivent être autorisées par Meta pour votre application.
+                  </p>
+
+                  {erreurMeta && <p role="alert" className="rounded-lg border border-brand-red/20 bg-brand-red/5 px-3 py-2 text-sm font-semibold text-brand-red">{erreurMeta}</p>}
+                  {succesMeta && <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800">{succesMeta}</p>}
+                  {resultatPublicationMeta && (
+                    <div className="space-y-1 rounded-lg border border-border-light p-3 text-sm">
+                      {resultatPublicationMeta.facebook.demande && (
+                        <p className={resultatPublicationMeta.facebook.succes ? "text-green-800" : "text-brand-red"}>
+                          Facebook : {resultatPublicationMeta.facebook.succes ? `publication créée${resultatPublicationMeta.facebook.id ? ` (${resultatPublicationMeta.facebook.id})` : ""}` : resultatPublicationMeta.facebook.erreur}
+                        </p>
+                      )}
+                      {resultatPublicationMeta.instagram.demande && (
+                        <p className={resultatPublicationMeta.instagram.succes ? "text-green-800" : "text-brand-red"}>
+                          Instagram : {resultatPublicationMeta.instagram.succes ? `publication créée${resultatPublicationMeta.instagram.id ? ` (${resultatPublicationMeta.instagram.id})` : ""}` : resultatPublicationMeta.instagram.erreur}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={publicationMetaEnCours || (!publicationMeta.facebook && !publicationMeta.instagram)}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-red px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 md:w-auto"
+                  >
+                    <span className="material-symbols-outlined text-[19px]" aria-hidden="true">send</span>
+                    {publicationMetaEnCours ? "Publication en cours…" : "Publier maintenant"}
+                  </button>
+                </form>
+              )}
+
+              {(erreurMeta || succesMeta) && !compteMetaSelectionne && (
+                <div>
+                  {erreurMeta && <p role="alert" className="rounded-lg border border-brand-red/20 bg-brand-red/5 px-3 py-2 text-sm font-semibold text-brand-red">{erreurMeta}</p>}
+                  {succesMeta && <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800">{succesMeta}</p>}
+                </div>
+              )}
             </div>
           )}
         </section>

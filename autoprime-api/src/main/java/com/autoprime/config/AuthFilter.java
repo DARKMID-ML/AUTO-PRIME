@@ -109,6 +109,8 @@ public class AuthFilter extends OncePerRequestFilter {
         // Routes GET en lecture
         boolean lecture = "GET".equalsIgnoreCase(methode);
         if (lecture) {
+            // Seul callback OAuth public; le contrôleur vérifie son état à usage unique.
+            if (chemin.equals("/api/admin/meta/callback")) return true;
             if (chemin.equals("/api/vehicules") || chemin.startsWith("/api/vehicules/")) return true;
             if (chemin.equals("/api/services") || chemin.startsWith("/api/services/")) return true;
             if (chemin.equals("/api/avis") || chemin.startsWith("/api/avis/")) return true;
