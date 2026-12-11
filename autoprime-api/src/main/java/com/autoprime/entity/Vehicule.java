@@ -7,6 +7,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.time.LocalDateTime;
+
 /** Table "vehicules" — miroir exact du type TypeScript {@code Vehicule}
  * (autoprime-web/src/types/vehicule.ts). Les noms de champs sont en français
  * pour rester 1:1 avec le front.
@@ -70,6 +72,18 @@ public class Vehicule {
     /** Galerie : chemins séparés par des virgules (la 1re photo = image principale). */
     @Column(length = 2000)
     private String photos;
+
+    /** Identifiant du post Facebook créé pour ce véhicule (null = jamais publié). */
+    @Column(name = "id_publication_facebook", length = 64)
+    private String idPublicationFacebook;
+
+    /** Date de la dernière publication réussie sur la Page Facebook. */
+    @Column(name = "publie_facebook_le")
+    private LocalDateTime publieFacebookLe;
+
+    /** Date à laquelle l'annonce a été publiée sur Marketplace (déclaration manuelle). */
+    @Column(name = "publie_marketplace_le")
+    private LocalDateTime publieMarketplaceLe;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -136,4 +150,13 @@ public class Vehicule {
 
     public String getPhotos() { return photos; }
     public void setPhotos(String photos) { this.photos = photos; }
+
+    public String getIdPublicationFacebook() { return idPublicationFacebook; }
+    public void setIdPublicationFacebook(String idPublicationFacebook) { this.idPublicationFacebook = idPublicationFacebook; }
+
+    public LocalDateTime getPublieFacebookLe() { return publieFacebookLe; }
+    public void setPublieFacebookLe(LocalDateTime publieFacebookLe) { this.publieFacebookLe = publieFacebookLe; }
+
+    public LocalDateTime getPublieMarketplaceLe() { return publieMarketplaceLe; }
+    public void setPublieMarketplaceLe(LocalDateTime publieMarketplaceLe) { this.publieMarketplaceLe = publieMarketplaceLe; }
 }

@@ -2,6 +2,7 @@ package com.autoprime.controller;
 
 import com.autoprime.config.AccesRole;
 import com.autoprime.dto.VehiculeDTO;
+import com.autoprime.service.PublicationVehiculeService;
 import com.autoprime.service.VehiculeService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -22,20 +23,24 @@ import java.util.Map;
 
 /** API vehicules. Toutes les réponses sont des DTOs (JSON en français).
  *
- * GET    /api/vehicules          → catalogue (filtre optionnel ?service=Vente)
- * GET    /api/vehicules/{id}     → un véhicule
- * POST   /api/vehicules          → créer (compte connecté)
- * PUT    /api/vehicules/{id}     → mettre à jour (compte connecté)
- * DELETE /api/vehicules/{id}     → supprimer (compte connecté)
+ * GET    /api/vehicules                  → catalogue (filtre optionnel ?service=Vente)
+ * GET    /api/vehicules/{id}                → un véhicule
+ * POST   /api/vehicules                  → créer (compte connecté)
+ * PUT    /api/vehicules/{id}             → mettre à jour (compte connecté)
+ * DELETE /api/vehicules/{id}             → supprimer (compte connecté)
+ * GET    /api/vehicules/{id}/annonce     → annonce Marketplace prête à coller
+ * POST   /api/vehicules/{id}/publier     → publier sur Facebook / préparer Marketplace
  */
 @RestController
 @RequestMapping("/api/vehicules")
 public class VehiculeController {
 
     private final VehiculeService service;
+    private final PublicationVehiculeService publication;
 
-    public VehiculeController(VehiculeService service) {
+    public VehiculeController(VehiculeService service, PublicationVehiculeService publication) {
         this.service = service;
+        this.publication = publication;
     }
 
     @GetMapping
@@ -78,8 +83,47 @@ public class VehiculeController {
         return ResponseEntity.ok(service.save(dto));
     }
 
+    /** Annonce Marketplace prête à coller (aucune publication, aucun effet de bord). */
+    @GetMapping("/{id}/annonce")
+    public ResponseEntity<?> annonce(@PathVariable Long id, HttpServletRequest requete) {
+        if (!AccesRole.peutGererCatalogue(requete)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("erreur", "Accès refusé."));
+        }
+        VehiculeDTO vehicule = service.getById(id);
+        if (vehicule == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(publication.annonce(vehicule));
+    }
+
+    /** Publie sur la Page Facebook et/ou prépare l'annonce Marketplace. */
+    @PostMapping("/{id}/publier")
+    public ResponseEntity<?> publier(@PathVariable Long id,
+                                     @RequestBody(required = false) PublicationVehiculeService.Demande demande,
+                                     HttpServletRequest requete) {
+        if (!AccesRole.peutGererCatalogue(requete)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("erreur", "Accès refusé."));
+        }
+        if (service.getById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
+        try {
+            return ResponseEntity.ok(publication.publier(id, demande));
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("erreur", exception.getMessage() == null
+                            ? "Publication impossible." : exception.getMessage()));
+        } catch (IllegalStateException exception) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(Map.of("erreur", "Meta n'a pas accepté la publication. Vérifiez la connexion Facebook dans les paramètres."));
+        }
+    }
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable Long id, HttpServletRequest requete) {
+    public ResponseEntity<?> delete(@PathVariable Long id,
+                                    HttpServletRequest requete) {
         if (!AccesRole.peutGererCatalogue(requete)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("erreur", "Accès refusé."));

@@ -1,5 +1,9 @@
 import { useMemo, useState } from "react";
-import { useAdminVehicules } from "@/hooks/useAdminVehicules";
+import {
+  useAdminVehicules,
+  type ChoixReseaux,
+  type ResultatPublicationVehicule,
+} from "@/hooks/useAdminVehicules";
 import type { Vehicule } from "@/types/vehicule";
 
 // Valeurs possibles (alignées sur les données du front)
@@ -47,8 +51,36 @@ function BadgeStatut({ statut }: { statut: string }) {
   );
 }
 
-/** Champ de formulaire générique. */
-function Champ({
+/** Pastilles Facebook / Marketplace affichées quand la fiche est publiée. */
+function BadgesReseaux({ v }: { v: Vehicule }) {
+  const facebook = Boolean(v.publieFacebookLe);
+  const marketplace = Boolean(v.publieMarketplaceLe);
+  if (!facebook && !marketplace) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-1 mt-1">
+      {facebook && (
+        <span
+          title={`Publié sur Facebook le ${dateLisible(v.publieFacebookLe)}`}
+          className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#1877F2]/10 text-[#1877F2]"
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: "12px" }}>thumb_up</span>
+          Facebook
+        </span>
+      )}
+      {marketplace && (
+        <span
+          title={`Annonce Marketplace préparée le ${dateLisible(v.publieMarketplaceLe)}`}
+          className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-brand-blue/10 text-brand-blue"
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: "12px" }}>storefront</span>
+          Marketplace
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Champ de formulaire générique. */function Champ({
   label,
   children,
   large = false,
@@ -68,13 +100,162 @@ function Champ({
 const inputCls =
   "w-full rounded-lg border border-border-standard bg-white px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-red/40 focus:border-brand-red transition-colors";
 
+/** Choix par défaut : rien n'est publié sans une action explicite. */
+const choixReseauxVide: ChoixReseaux = { facebook: false, marketplace: false };
+
+/** Date lisible « 12/03/2026 à 14:05 » depuis un ISO renvoyé par l'API. */
+function dateLisible(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+}
+
+/**
+ * Panneau affiché après un enregistrement : état de la publication Facebook
+ * et annonce Marketplace prête à coller (Meta n'a pas d'API de dépôt).
+ */
+function PanneauPublication({
+  nom,
+  resultat,
+  onFermer,
+}: {
+  nom: string;
+  resultat: ResultatPublicationVehicule;
+  onFermer: () => void;
+}) {
+  const [copie, setCopie] = useState(false);
+  const { facebook, marketplace } = resultat;
+
+  async function copier() {
+    try {
+      await navigator.clipboard.writeText(marketplace.texte);
+      setCopie(true);
+      window.setTimeout(() => setCopie(false), 2500);
+    } catch {
+      setCopie(false);
+      window.alert("Copie impossible : sélectionnez le texte puis Ctrl+C.");
+    }
+  }
+
+  return (
+    <div className="bg-white rounded-2xl shadow-card p-4 sm:p-5 border-l-4 border-brand-red space-y-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="font-bold text-text-primary">« {nom} » enregistré</p>
+          <p className="text-sm text-text-secondary">Résultat de la publication sur les réseaux.</p>
+        </div>
+        <button
+          type="button"
+          onClick={onFermer}
+          className="w-8 h-8 rounded-full hover:bg-brand-light flex items-center justify-center text-text-muted"
+          aria-label="Fermer le panneau"
+        >
+          <span className="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      {facebook.demande && (
+        <div
+          className={`rounded-xl px-4 py-3 text-sm font-medium flex items-start gap-2 ${
+            facebook.succes
+              ? "bg-green-50 text-green-800 border border-green-200"
+              : "bg-red-50 text-brand-red border border-brand-red/30"
+          }`}
+        >
+          <span className="material-symbols-outlined text-lg">
+            {facebook.succes ? "check_circle" : "error"}
+          </span>
+          <span>
+            {facebook.succes
+              ? "Publié sur la Page Facebook."
+              : `Facebook : ${facebook.erreur ?? "publication refusée."}`}
+          </span>
+        </div>
+      )}
+
+      {marketplace.demande && (
+        <div className="rounded-xl border border-border-light bg-brand-surface/60 p-4 space-y-3">
+          <div className="flex items-start gap-2">
+            <span className="material-symbols-outlined text-brand-blue text-lg">storefront</span>
+            <div>
+              <p className="text-sm font-semibold text-text-primary">Annonce Marketplace prête</p>
+              <p className="text-xs text-text-secondary">
+                Meta n'autorise pas la publication automatique sur Marketplace : le texte et les
+                photos sont prêts, il reste à coller dans le formulaire.
+              </p>
+            </div>
+          </div>
+          <textarea
+            readOnly
+            rows={6}
+            value={marketplace.texte}
+            className="w-full rounded-lg border border-border-standard bg-white px-3 py-2 text-xs text-text-primary font-mono"
+            aria-label="Texte de l'annonce Marketplace"
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={copier}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-blue text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+            >
+              <span className="material-symbols-outlined text-lg">
+                {copie ? "check" : "content_copy"}
+              </span>
+              {copie ? "Texte copié" : "Copier le texte"}
+            </button>
+            <a
+              href={marketplace.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border-standard text-sm font-semibold text-text-primary hover:bg-brand-light transition-colors"
+            >
+              <span className="material-symbols-outlined text-lg">open_in_new</span>
+              Ouvrir Marketplace
+            </a>
+          </div>
+          {marketplace.images.length > 0 && (
+            <div>
+              <p className="text-xs text-text-muted mb-1">Photos à joindre :</p>
+              <div className="flex flex-wrap gap-2">
+                {marketplace.images.map((url) => (
+                  <a
+                    key={url}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Ouvrir la photo"
+                  >
+                    <img
+                      src={url}
+                      alt=""
+                      className="w-16 h-12 object-cover rounded-lg border border-border-light"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminVehicules() {
-  const { vehicules, enLigne, erreur, creer, modifier, supprimer } = useAdminVehicules();
+  const { vehicules, enLigne, erreur, creer, modifier, supprimer, publier } = useAdminVehicules();
   const [recherche, setRecherche] = useState("");
   const [filtreService, setFiltreService] = useState("");
   const [formulaireOuvert, setFormulaireOuvert] = useState(false);
   const [enEdition, setEnEdition] = useState<Vehicule | null>(null);
   const [brouillon, setBrouillon] = useState<Omit<Vehicule, "id">>(vehiculeVide);
+  const [reseaux, setReseaux] = useState<ChoixReseaux>(choixReseauxVide);
+  const [publication, setPublication] = useState<
+    | { nom: string; resultat: ResultatPublicationVehicule }
+    | { nom: string; erreur: string }
+    | null
+  >(null);
+  const [enPublication, setEnPublication] = useState(false);
 
   // Liste filtrée
   const affichees = useMemo(() => {
@@ -93,6 +274,7 @@ export default function AdminVehicules() {
   function ouvrirCreation() {
     setEnEdition(null);
     setBrouillon(vehiculeVide);
+    setReseaux(choixReseauxVide);
     setFormulaireOuvert(true);
   }
 
@@ -101,18 +283,52 @@ export default function AdminVehicules() {
     const { id, ...sansId } = v;
     void id;
     setBrouillon(sansId);
+    setReseaux(choixReseauxVide);
     setFormulaireOuvert(true);
   }
 
-  // Enregistrement (création ou remplacement de l'existant)
+  /** Enregistre puis publie sur les réseaux choisis (Facebook / Marketplace). */
   async function enregistrer(e: React.FormEvent) {
     e.preventDefault();
+    const choix = reseaux;
     setFormulaireOuvert(false);
-    if (enEdition) {
-      await modifier(enEdition.id, brouillon);
-    } else {
-      await creer(brouillon);
+    const enregistre = enEdition
+      ? await modifier(enEdition.id, brouillon)
+      : await creer(brouillon);
+    if (!enregistre) return;
+    const nom = `${enregistre.marque} ${enregistre.model}`.trim();
+    if (!choix.facebook && !choix.marketplace) {
+      setPublication(null);
+      return;
     }
+    setEnPublication(true);
+    const resultat = await publier(enregistre.id, choix);
+    setEnPublication(false);
+    setPublication(
+      resultat.ok
+        ? { nom, resultat: resultat.resultat }
+        : { nom, erreur: resultat.message },
+    );
+  }
+
+  /** Republie une fiche existante (bouton « Partager » du tableau). */
+  async function publierDepuisListe(v: Vehicule) {
+    const nom = `${v.marque} ${v.model}`.trim();
+    if (
+      !window.confirm(
+        `Publier « ${nom} » sur la Page Facebook et préparer l'annonce Marketplace ?`,
+      )
+    ) {
+      return;
+    }
+    setEnPublication(true);
+    const resultat = await publier(v.id, { facebook: true, marketplace: true });
+    setEnPublication(false);
+    setPublication(
+      resultat.ok
+        ? { nom, resultat: resultat.resultat }
+        : { nom, erreur: resultat.message },
+    );
   }
 
   async function supprimerVehicule(v: Vehicule) {
@@ -161,6 +377,35 @@ export default function AdminVehicules() {
         >
           {erreur}
         </p>
+      )}
+
+      {enPublication && (
+        <p className="text-sm text-text-secondary flex items-center gap-2">
+          <span className="material-symbols-outlined text-lg animate-spin">progress_activity</span>
+          Publication en cours…
+        </p>
+      )}
+
+      {publication && "erreur" in publication && (
+        <div className="bg-red-50 border border-brand-red/30 rounded-xl px-4 py-3 text-sm text-brand-red font-medium flex items-start justify-between gap-3">
+          <span>« {publication.nom} » : {publication.erreur}</span>
+          <button
+            type="button"
+            onClick={() => setPublication(null)}
+            className="text-brand-red/70 hover:text-brand-red"
+            aria-label="Fermer"
+          >
+            <span className="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+      )}
+
+      {publication && "resultat" in publication && (
+        <PanneauPublication
+          nom={publication.nom}
+          resultat={publication.resultat}
+          onFermer={() => setPublication(null)}
+        />
       )}
 
       {/* Barre de filtres */}
@@ -223,6 +468,7 @@ export default function AdminVehicules() {
                         {v.marque} {v.model}
                       </p>
                       <p className="text-xs text-text-muted">{v.localisation}</p>
+                      <BadgesReseaux v={v} />
                     </div>
                   </div>
                 </td>
@@ -241,6 +487,15 @@ export default function AdminVehicules() {
                       aria-label={`Modifier ${v.marque} ${v.model}`}
                     >
                       <span className="material-symbols-outlined text-lg">edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => publierDepuisListe(v)}
+                      className="w-9 h-9 rounded-lg text-text-secondary hover:bg-brand-blue/10 hover:text-brand-blue flex items-center justify-center"
+                      aria-label={`Publier ${v.marque} ${v.model} sur Facebook et Marketplace`}
+                      title="Publier sur Facebook / Marketplace"
+                    >
+                      <span className="material-symbols-outlined text-lg">share</span>
                     </button>
                     <button
                       type="button"
@@ -277,8 +532,17 @@ export default function AdminVehicules() {
                 <div className="mt-1">
                   <BadgeStatut statut={v.statut} />
                 </div>
+                <BadgesReseaux v={v} />
               </div>
               <div className="flex flex-col gap-1">
+                <button
+                  type="button"
+                  onClick={() => publierDepuisListe(v)}
+                  className="w-9 h-9 rounded-lg text-brand-blue hover:bg-brand-blue/10 flex items-center justify-center"
+                  aria-label={`Publier ${v.marque} ${v.model} sur Facebook et Marketplace`}
+                >
+                  <span className="material-symbols-outlined text-lg">share</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => ouvrirEdition(v)}
@@ -548,6 +812,44 @@ export default function AdminVehicules() {
                   placeholder="4x4 permanent, Caméra 360°, Toit ouvrant"
                 />
               </Champ>
+
+              {/* Publication réseaux sociaux */}
+              <div className="sm:col-span-2 rounded-xl border border-border-light bg-brand-surface/60 p-4">
+                <p className="text-sm font-semibold text-text-primary flex items-center gap-2">
+                  <span className="material-symbols-outlined text-lg text-brand-blue">share</span>
+                  Publier aussi sur
+                </p>
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label className="flex items-start gap-2.5 rounded-lg bg-white border border-border-light px-3 py-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 accent-[#1877F2]"
+                      checked={reseaux.facebook}
+                      onChange={(e) => setReseaux({ ...reseaux, facebook: e.target.checked })}
+                    />
+                    <span>
+                      <span className="block text-sm font-medium text-text-primary">Page Facebook</span>
+                      <span className="block text-xs text-text-muted">Publication automatique</span>
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-2.5 rounded-lg bg-white border border-border-light px-3 py-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 accent-[#1877F2]"
+                      checked={reseaux.marketplace}
+                      onChange={(e) => setReseaux({ ...reseaux, marketplace: e.target.checked })}
+                    />
+                    <span>
+                      <span className="block text-sm font-medium text-text-primary">Marketplace</span>
+                      <span className="block text-xs text-text-muted">Annonce prête à coller</span>
+                    </span>
+                  </label>
+                </div>
+                <p className="mt-2 text-xs text-text-muted">
+                  Marketplace : Meta n'ouvre pas la publication automatique. Le texte et les photos
+                  sont préparés, il reste un clic à faire dans le formulaire officiel.
+                </p>
+              </div>
             </div>
 
             <div className="px-6 py-4 border-t border-border-light flex justify-end gap-3 sticky bottom-0 bg-white">
@@ -562,7 +864,13 @@ export default function AdminVehicules() {
                 type="submit"
                 className="px-5 py-2.5 rounded-xl bg-brand-red text-white font-semibold hover:bg-brand-red-dark transition-colors"
               >
-                {enEdition ? "Enregistrer" : "Créer"}
+                {reseaux.facebook || reseaux.marketplace
+                  ? enEdition
+                    ? "Enregistrer et publier"
+                    : "Créer et publier"
+                  : enEdition
+                    ? "Enregistrer"
+                    : "Créer"}
               </button>
             </div>
           </form>

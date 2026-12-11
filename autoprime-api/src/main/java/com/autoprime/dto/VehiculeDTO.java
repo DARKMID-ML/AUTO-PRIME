@@ -3,6 +3,7 @@ package com.autoprime.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,6 +45,13 @@ public class VehiculeDTO {
 
     /** Galerie du véhicule (renvoyée comme tableau JSON). */
     private List<String> photos;
+
+    /** Publication Facebook : identifiant du post et date de dernière réussite. */
+    private String idPublicationFacebook;
+    private LocalDateTime publieFacebookLe;
+
+    /** Publication Marketplace : date déclarée par l'administrateur. */
+    private LocalDateTime publieMarketplaceLe;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -115,4 +123,13 @@ public class VehiculeDTO {
     public void setPhotos(List<String> photos) {
         this.photos = photos == null ? new ArrayList<>() : photos;
     }
+
+    public String getIdPublicationFacebook() { return idPublicationFacebook; }
+    public void setIdPublicationFacebook(String idPublicationFacebook) { this.idPublicationFacebook = idPublicationFacebook; }
+
+    public LocalDateTime getPublieFacebookLe() { return publieFacebookLe; }
+    public void setPublieFacebookLe(LocalDateTime publieFacebookLe) { this.publieFacebookLe = publieFacebookLe; }
+
+    public LocalDateTime getPublieMarketplaceLe() { return publieMarketplaceLe; }
+    public void setPublieMarketplaceLe(LocalDateTime publieMarketplaceLe) { this.publieMarketplaceLe = publieMarketplaceLe; }
 }
