@@ -59,7 +59,6 @@ const GROUPES: Groupe[] = [
       { to: "/admin/site", label: "Pages et services", icon: "web", end: false, roles: DEV },
       { to: "/admin/apparence", label: "Apparence", icon: "palette", end: false, roles: DEV },
       { to: "/admin/entreprise", label: "Identité & logo", icon: "business", end: false, roles: DEV },
-      { to: "/admin/contenu", label: "Contenu", icon: "article", end: false, roles: DEV },
     ],
   },
 ];

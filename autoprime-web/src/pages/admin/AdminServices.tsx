@@ -4,7 +4,6 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { enregistrerParametreSite } from "@/config/parametresSite";
 import { cheminPageService } from "@/config/servicePages";
 import type { ServiceItem } from "@/types/admin";
-import ServicePageEditor from "@/pages/admin/ServicePageEditor";
 
 const CLE_SERVICES = "admin:services";
 
@@ -288,47 +287,18 @@ export default function AdminServices({ compact = false }: { compact?: boolean }
                 <label className="flex items-start gap-3 rounded-lg border border-border-light p-3">
                   <input
                     type="checkbox"
-                    checked={brouillon.creerPage === true}
+                    checked={brouillon.creerPage !== false}
                     onChange={(e) => setBrouillon({ ...brouillon, creerPage: e.target.checked })}
                     className="mt-0.5 h-4 w-4 accent-[#C41E3A]"
                   />
                   <span>
                     <span className="block text-sm font-medium text-text-primary">Créer une page de présentation</span>
                     <span className="mt-1 block text-xs text-text-muted">
-                      Une page publique sera liée à ce service. Tu pourras la modifier ici plus tard.
+                      Tu pourras modifier son contenu depuis l’onglet « Pages du site ».
                     </span>
                   </span>
                 </label>
               </section>
-
-              {brouillon.creerPage && (
-                <section className="space-y-4 border-t border-border-light pt-6">
-                  <div>
-                    <h3 className="font-semibold text-text-primary">Contenu de la page</h3>
-                    <p className="mt-1 text-sm text-text-secondary">Ajoute une introduction, puis les blocs de contenu utiles à tes visiteurs.</p>
-                  </div>
-                  <label className="block">
-                    <span className="mb-1 block text-sm font-medium text-text-primary">Introduction détaillée</span>
-                    <textarea
-                      rows={4}
-                      className={inputCls}
-                      value={brouillon.descriptionDetaillee ?? ""}
-                      onChange={(e) => setBrouillon({ ...brouillon, descriptionDetaillee: e.target.value })}
-                      placeholder="Décris les prestations et les informations utiles aux visiteurs."
-                    />
-                  </label>
-
-                  <ServicePageEditor
-                    sections={brouillon.pageSections ?? []}
-                    layout={brouillon.pageLayout ?? "standard"}
-                    detailPosition={brouillon.detailPosition ?? "before"}
-                    pageActive
-                    onSectionsChange={(pageSections) => setBrouillon((courant) => ({ ...courant, pageSections }))}
-                    onLayoutChange={(pageLayout) => setBrouillon((courant) => ({ ...courant, pageLayout }))}
-                    onDetailPositionChange={(detailPosition) => setBrouillon((courant) => ({ ...courant, detailPosition }))}
-                  />
-                </section>
-              )}
 
               <details className="group rounded-xl border border-border-light">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red">
