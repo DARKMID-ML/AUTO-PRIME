@@ -129,7 +129,6 @@ public class VehiculeDTO {
 
     public LocalDateTime getPublieFacebookLe() { return publieFacebookLe; }
     public void setPublieFacebookLe(LocalDateTime publieFacebookLe) { this.publieFacebookLe = publieFacebookLe; }
-
     public LocalDateTime getPublieMarketplaceLe() { return publieMarketplaceLe; }
     public void setPublieMarketplaceLe(LocalDateTime publieMarketplaceLe) { this.publieMarketplaceLe = publieMarketplaceLe; }
 }

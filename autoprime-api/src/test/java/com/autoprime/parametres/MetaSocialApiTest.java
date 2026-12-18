@@ -40,6 +40,7 @@ class MetaSocialApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.appSecret").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
         assertThat(configuration).doesNotContain("secret-de-test");
+        assertThat(configuration).doesNotContain("instagram");
 
         String reponse = mockMvc.perform(post("/api/admin/meta/connect")
                         .header("Authorization", bearer(tokenDev())))
@@ -48,7 +49,7 @@ class MetaSocialApiTest extends ApiTestSupport {
         assertThat(reponse)
                 .contains("https://www.facebook.com/v27.0/dialog/oauth")
                 .contains("pages_manage_posts")
-                .contains("instagram_content_publish")
+                .doesNotContain("instagram")
                 .contains("state=");
         assertThat(reponse).doesNotContain("secret-de-test");
     }
@@ -74,8 +75,7 @@ class MetaSocialApiTest extends ApiTestSupport {
                 "message", "Annonce de démonstration",
                 "urlImage", "",
                 "urlLien", "",
-                "facebook", true,
-                "instagram", false);
+                "facebook", true);
 
         mockMvc.perform(post("/api/admin/meta/publier")
                         .contentType(MediaType.APPLICATION_JSON)

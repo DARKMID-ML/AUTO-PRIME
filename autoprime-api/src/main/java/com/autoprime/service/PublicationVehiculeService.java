@@ -75,10 +75,9 @@ public class PublicationVehiculeService {
 
         Canal facebook = Canal.nonDemande();
         if (demande.facebook()) {
-            MetaSocialService.ResultatPublication resultat = meta.publier(
+            MetaSocialService.CanalPublication canal = meta.publier(
                     new MetaSocialService.DemandePublication(
-                            texteFacebook(vehicule, urlFiche), urlImage, urlFiche, true, false));
-            MetaSocialService.CanalPublication canal = resultat.facebook();
+                            texteFacebook(vehicule, urlFiche), urlImage, urlFiche, true));
             if (canal.succes()) {
                 vehicule.setIdPublicationFacebook(canal.id());
                 vehicule.setPublieFacebookLe(LocalDateTime.now());

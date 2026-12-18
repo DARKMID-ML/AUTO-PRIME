@@ -14,6 +14,8 @@ export interface LienNavigation {
   to: string;
   /** Page à activer pour afficher le lien (absent = toujours affiché). */
   page?: ClePage;
+  /** Pages de service regroupées sous le lien Services. */
+  sousLiens?: LienNavigation[];
 }
 
 export const LIENS_NAVIGATION: LienNavigation[] = [
@@ -28,18 +30,26 @@ export const LIENS_NAVIGATION: LienNavigation[] = [
 /** Liens visibles pour le client courant (réactif). */
 export function useNavLinks(): LienNavigation[] {
   const pages = usePages();
-  const services = useAdminServices();
-  const pagesServices = services
+  const servicesData = useAdminServices();
+  const pagesServices = servicesData
     .filter((service) => service.creerPage !== false && service.titre.trim().length > 0)
     .map((service) => ({ name: service.titre, to: `/services/${service.id}` }));
   const pagesLibres = usePagesPersonnalisees()
     .filter((page) => page.publiee && page.afficherDansMenu)
     .map((page) => ({ name: page.titre, to: `/page/${page.slug}` }));
   const liens = LIENS_NAVIGATION.filter((lien) => !lien.page || pages[lien.page]);
-  const indexContact = liens.findIndex((lien) => lien.to === "/contact");
-  return indexContact < 0
-    ? [...liens, ...pagesServices, ...pagesLibres]
-    : [...liens.slice(0, indexContact), ...pagesServices, ...pagesLibres, ...liens.slice(indexContact)];
+  const lienServices = liens.find((lien) => lien.to === "/services") ?? { name: "Services", to: "/services" };
+  const navigation = liens.filter((lien) => lien.to !== "/services");
+  const liensServices = pagesServices.length > 0 ? [{ ...lienServices, sousLiens: pagesServices }] :
+    liens.some((lien) => lien.to === "/services") ? [lienServices] : [];
+  const indexContact = navigation.findIndex((lien) => lien.to === "/contact");
+  const indexInsertion = indexContact < 0 ? navigation.length : indexContact;
+  return [
+    ...navigation.slice(0, indexInsertion),
+    ...liensServices,
+    ...pagesLibres,
+    ...navigation.slice(indexInsertion),
+  ];
 }
 
 /** Bouton d'action affiché à droite de la barre de navigation. */

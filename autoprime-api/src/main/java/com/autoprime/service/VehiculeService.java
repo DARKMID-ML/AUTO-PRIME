@@ -56,7 +56,14 @@ public class VehiculeService {
     /** Création (id null) ou mise à jour complète. */
     public VehiculeDTO save(VehiculeDTO dto) {
         boolean isNew = dto.getId() == null;
-        Vehicule saved = repository.save(VehiculeMapper.toEntity(dto));
+        Vehicule entity = VehiculeMapper.toEntity(dto);
+        if (!isNew) {
+            repository.findById(dto.getId()).ifPresent(existing -> {
+                entity.setIdPublicationFacebook(existing.getIdPublicationFacebook());
+                entity.setPublieFacebookLe(existing.getPublieFacebookLe());
+            });
+        }
+        Vehicule saved = repository.save(entity);
         if (isNew) {
             vehiculesCreated.increment();
         } else {

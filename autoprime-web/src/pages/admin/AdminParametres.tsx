@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { apiEnvoyer, apiGet, apiSend } from "@/config/api"
 import { estDev, seDeconnecter, useSession } from "@/config/auth"
 import { SITE } from "@/config/site"
+import { definirAffichagePrix, useAfficherPrixVehicules } from "@/config/affichagePrix"
 
 const carte = "rounded-xl border border-border-light bg-white"
 const champ =
@@ -68,8 +69,6 @@ const configurationWhatsAppDemo: ConfigurationWhatsApp = {
 type CompteMeta = {
   idPage: string
   nomPage: string
-  idInstagram: string | null
-  nomInstagram: string | null
   selectionne: boolean
 }
 
@@ -86,10 +85,7 @@ type CanalPublicationMeta = {
   erreur: string | null
 }
 
-type ResultatPublicationMeta = {
-  facebook: CanalPublicationMeta
-  instagram: CanalPublicationMeta
-}
+type ResultatPublicationMeta = CanalPublicationMeta
 
 const configurationMetaDemo: ConfigurationMeta = {
   appConfiguree: false,
@@ -107,6 +103,7 @@ export default function AdminParametres() {
   const dev = estDev(session)
   const roleLabel = dev ? "Développeur" : session?.role === "vendeur" ? "Vendeur" : "Administrateur"
   const peutGererSmtp = session?.role === "admin" || dev
+  const afficherPrix = useAfficherPrixVehicules()
 
   const [ancien, setAncien] = useState("")
   const [nouveau, setNouveau] = useState("")
@@ -137,15 +134,16 @@ export default function AdminParametres() {
     resultatRetourMeta === "error" ? "La connexion Meta a échoué ou a été annulée. Vérifiez la configuration et réessayez." : null,
   )
   const [succesMeta, setSuccesMeta] = useState<string | null>(
-    resultatRetourMeta === "connected" ? "La Page Meta et ses comptes associés sont connectés." : null,
+    resultatRetourMeta === "connected" ? "La Page Facebook est connectée." : null,
   )
   const [resultatPublicationMeta, setResultatPublicationMeta] = useState<ResultatPublicationMeta | null>(null)
+  const [enregistrementPrix, setEnregistrementPrix] = useState(false)
+  const [erreurPrix, setErreurPrix] = useState<string | null>(null)
   const [publicationMeta, setPublicationMeta] = useState({
     message: "",
     urlImage: "",
     urlLien: "",
     facebook: true,
-    instagram: false,
   })
   const compteMetaSelectionne = meta.comptes.find((compte) => compte.selectionne)
 
@@ -172,7 +170,7 @@ export default function AdminParametres() {
     void apiGet<ConfigurationMeta>("/api/admin/meta").then((configuration) => {
       if (!actif) return
       if (configuration) setMeta(configuration)
-      else setErreurMeta((message) => message ?? "Impossible de charger la configuration Facebook/Instagram.")
+      else setErreurMeta((message) => message ?? "Impossible de charger la configuration Facebook.")
       setChargementMeta(false)
     })
 
@@ -339,9 +337,7 @@ export default function AdminParametres() {
 
     if (resultat.etat === "ok" && resultat.donnees) {
       setResultatPublicationMeta(resultat.donnees)
-      const auMoinsUnePublication = [resultat.donnees.facebook, resultat.donnees.instagram]
-        .some((canal) => canal.demande && canal.succes)
-      if (auMoinsUnePublication) setSuccesMeta("Résultat de publication reçu de Meta. Vérifiez chaque réseau ci-dessous.")
+      if (resultat.donnees.demande && resultat.donnees.succes) setSuccesMeta("La publication Facebook a été créée.")
       else setErreurMeta("Aucune publication n'a abouti. Consultez le détail ci-dessous.")
     } else if (resultat.etat === "refus") {
       setErreurMeta(resultat.message)
@@ -378,6 +374,14 @@ export default function AdminParametres() {
 
     await seDeconnecter()
     navigate("/admin/connexion", { replace: true })
+  }
+
+  async function modifierAffichagePrix(visible: boolean) {
+    setErreurPrix(null)
+    setEnregistrementPrix(true)
+    const enregistre = await definirAffichagePrix(visible)
+    setEnregistrementPrix(false)
+    if (!enregistre) setErreurPrix("Le réglage est appliqué sur cet appareil, mais l'API n'a pas confirmé son enregistrement.")
   }
 
   return (
@@ -431,7 +435,8 @@ export default function AdminParametres() {
             <div className="space-y-4 p-5">
               <p className="text-sm text-text-secondary">
                 Le compte <span className="font-mono font-semibold text-text-primary">dev</span> n'est pas stocké en base :
-                son mot de passe se définit dans le fichier d'environnement de l'API.
+                son mot de passe se définit dans l'environnement de l'API. Avec le profil démo, utilisez
+                <span className="font-mono"> DEMO_ADMIN_MOT_DE_PASSE</span>.
               </p>
 
               <div className="rounded-lg bg-brand-surface px-4 py-3 font-mono text-xs text-text-secondary">
@@ -518,6 +523,30 @@ export default function AdminParametres() {
           </section>
         )}
       </div>
+
+      {peutGererSmtp && (
+        <section className={`${carte} p-5`}>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="font-heading text-lg font-bold text-text-primary">Affichage des prix</h2>
+              <p className="mt-1 max-w-2xl text-sm text-text-secondary">
+                Choisissez si les prix et tarifs des véhicules sont visibles par les visiteurs sur les fiches publiques.
+              </p>
+            </div>
+            <label className="flex items-center gap-3 text-sm font-semibold text-text-primary">
+              <input
+                type="checkbox"
+                checked={afficherPrix}
+                disabled={enregistrementPrix}
+                onChange={(evenement) => void modifierAffichagePrix(evenement.target.checked)}
+                className="h-4 w-4 accent-brand-red"
+              />
+              {afficherPrix ? "Prix visibles" : "Prix masqués"}
+            </label>
+          </div>
+          {erreurPrix && <p role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{erreurPrix}</p>}
+        </section>
+      )}
 
       {peutGererSmtp && (
         <section className={`${carte} overflow-hidden`}>
@@ -759,7 +788,7 @@ export default function AdminParametres() {
           <div className="border-b border-border-light p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="font-heading text-lg font-bold text-text-primary">Facebook et Instagram</h2>
+                <h2 className="font-heading text-lg font-bold text-text-primary">Facebook</h2>
                 <p className="mt-0.5 text-xs text-text-muted">
                   Connectez une Page Meta et publiez depuis AutoPrime.
                 </p>
@@ -785,7 +814,7 @@ export default function AdminParametres() {
               )}
 
               <div className="rounded-lg bg-brand-surface px-4 py-3 text-xs text-text-secondary">
-                Dans Meta for Developers, créez une application, activez Facebook Login, ajoutez exactement cette URL de retour OAuth, puis demandez les permissions <span className="font-mono">pages_show_list</span>, <span className="font-mono">pages_read_engagement</span>, <span className="font-mono">pages_manage_posts</span>, <span className="font-mono">instagram_basic</span> et <span className="font-mono">instagram_content_publish</span>. En mode développement, les comptes autorisés comme rôles de test peuvent se connecter; pour les autres comptes, Meta exige l'examen des permissions.
+                Dans Meta for Developers, créez une application, activez Facebook Login, ajoutez exactement cette URL de retour OAuth, puis demandez les permissions <span className="font-mono">pages_show_list</span>, <span className="font-mono">pages_read_engagement</span> et <span className="font-mono">pages_manage_posts</span>. En mode développement, les comptes autorisés comme rôles de test peuvent se connecter; pour les autres comptes, Meta exige l'examen des permissions.
                 <p className="mt-2 break-all font-mono">{meta.uriRetour}</p>
               </div>
 
@@ -801,7 +830,7 @@ export default function AdminParametres() {
                       <option value="" disabled>Choisir une Page</option>
                       {meta.comptes.map((compte) => (
                         <option key={compte.idPage} value={compte.idPage}>
-                          {compte.nomPage}{compte.nomInstagram ? ` — Instagram @${compte.nomInstagram}` : " — sans Instagram professionnel lié"}
+                          {compte.nomPage}
                         </option>
                       ))}
                     </select>
@@ -824,7 +853,7 @@ export default function AdminParametres() {
                   className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-red px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 sm:w-auto"
                 >
                   <span className="material-symbols-outlined text-[19px]" aria-hidden="true">{connexionMetaEnCours ? "hourglass_top" : "link"}</span>
-                  {connexionMetaEnCours ? "Ouverture de Meta…" : "Connecter Facebook et Instagram"}
+                  {connexionMetaEnCours ? "Ouverture de Facebook…" : "Connecter une Page Facebook"}
                 </button>
               )}
 
@@ -835,21 +864,8 @@ export default function AdminParametres() {
                     <p className="mt-1 text-xs text-text-muted">La publication est immédiate et visible publiquement; vérifiez le texte avant de l'envoyer.</p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <label className="flex items-start gap-3 rounded-lg border border-border-light p-3 text-sm font-semibold text-text-primary">
-                      <input type="checkbox" checked={publicationMeta.facebook} onChange={(e) => setPublicationMeta((valeur) => ({ ...valeur, facebook: e.target.checked }))} className="mt-0.5 h-4 w-4 accent-brand-red" />
-                      Page Facebook — {compteMetaSelectionne.nomPage}
-                    </label>
-                    <label className={`flex items-start gap-3 rounded-lg border border-border-light p-3 text-sm font-semibold ${compteMetaSelectionne.idInstagram ? "text-text-primary" : "text-text-muted"}`}>
-                      <input
-                        type="checkbox"
-                        checked={publicationMeta.instagram}
-                        disabled={!compteMetaSelectionne.idInstagram}
-                        onChange={(e) => setPublicationMeta((valeur) => ({ ...valeur, instagram: e.target.checked }))}
-                        className="mt-0.5 h-4 w-4 accent-brand-red"
-                      />
-                      Instagram{compteMetaSelectionne.nomInstagram ? ` @${compteMetaSelectionne.nomInstagram}` : " — compte professionnel non lié"}
-                    </label>
+                  <div className="rounded-lg border border-border-light p-3 text-sm font-semibold text-text-primary">
+                    Page Facebook — {compteMetaSelectionne.nomPage}
                   </div>
 
                   <label className="block text-sm font-medium text-text-primary">
@@ -868,10 +884,9 @@ export default function AdminParametres() {
 
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <label className="block text-sm font-medium text-text-primary">
-                      URL publique de l'image JPEG{publicationMeta.instagram ? " (obligatoire pour Instagram)" : " (facultative)"}
+                      URL publique de l'image (facultative)
                       <input
                         type="url"
-                        required={publicationMeta.instagram}
                         maxLength={2048}
                         value={publicationMeta.urlImage}
                         onChange={(e) => setPublicationMeta((valeur) => ({ ...valeur, urlImage: e.target.value }))}
@@ -892,22 +907,14 @@ export default function AdminParametres() {
                     </label>
                   </div>
 
-                  <p className="rounded-lg bg-brand-surface px-4 py-3 text-xs text-text-secondary">
-                    Instagram exige un compte professionnel et une image JPEG publique accessible en HTTPS; Meta doit pouvoir la télécharger. Les permissions de publication doivent être autorisées par Meta pour votre application.
-                  </p>
 
                   {erreurMeta && <p role="alert" className="rounded-lg border border-brand-red/20 bg-brand-red/5 px-3 py-2 text-sm font-semibold text-brand-red">{erreurMeta}</p>}
                   {succesMeta && <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800">{succesMeta}</p>}
                   {resultatPublicationMeta && (
                     <div className="space-y-1 rounded-lg border border-border-light p-3 text-sm">
-                      {resultatPublicationMeta.facebook.demande && (
-                        <p className={resultatPublicationMeta.facebook.succes ? "text-green-800" : "text-brand-red"}>
-                          Facebook : {resultatPublicationMeta.facebook.succes ? `publication créée${resultatPublicationMeta.facebook.id ? ` (${resultatPublicationMeta.facebook.id})` : ""}` : resultatPublicationMeta.facebook.erreur}
-                        </p>
-                      )}
-                      {resultatPublicationMeta.instagram.demande && (
-                        <p className={resultatPublicationMeta.instagram.succes ? "text-green-800" : "text-brand-red"}>
-                          Instagram : {resultatPublicationMeta.instagram.succes ? `publication créée${resultatPublicationMeta.instagram.id ? ` (${resultatPublicationMeta.instagram.id})` : ""}` : resultatPublicationMeta.instagram.erreur}
+                      {resultatPublicationMeta.demande && (
+                        <p className={resultatPublicationMeta.succes ? "text-green-800" : "text-brand-red"}>
+                          Facebook : {resultatPublicationMeta.succes ? `publication créée${resultatPublicationMeta.id ? ` (${resultatPublicationMeta.id})` : ""}` : resultatPublicationMeta.erreur}
                         </p>
                       )}
                     </div>
@@ -915,7 +922,7 @@ export default function AdminParametres() {
 
                   <button
                     type="submit"
-                    disabled={publicationMetaEnCours || (!publicationMeta.facebook && !publicationMeta.instagram)}
+                    disabled={publicationMetaEnCours}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-red px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 md:w-auto"
                   >
                     <span className="material-symbols-outlined text-[19px]" aria-hidden="true">send</span>

@@ -40,7 +40,8 @@ type ResultatPublier =
   | { ok: true; resultat: ResultatPublicationVehicule }
   | { ok: false; message: string }
 
-export function useAdminVehicules() {  const [vehicules, setVehicules] = useState<Vehicule[]>([])
+export function useAdminVehicules() {
+  const [vehicules, setVehicules] = useState<Vehicule[]>([])
   const [charge, setCharge] = useState(true)
   const [enLigne, setEnLigne] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)

@@ -5,6 +5,7 @@ import { SITE, telHref } from "@/config/site";
 import { adresseComplete, useEntreprise } from "@/config/entreprise";
 import { NAV_CTA, useNavLinks } from "@/config/nav";
 import LienMesDemandes from "@/components/LienMesDemandes";
+import MenuServices from "@/components/navbars/MenuServices";
 
 /**
  * Composition « Atelier » — barre de navigation classique, en haut.
@@ -34,7 +35,9 @@ export default function NavbarAtelier() {
           </Link>
 
           <div className="hidden flex-1 items-center justify-center gap-1 md:flex">
-            {navLinks.map((lien) => (
+            {navLinks.map((lien) => lien.sousLiens ? (
+              <MenuServices key={lien.to} parent={lien} pages={lien.sousLiens} variante="atelier" />
+            ) : (
               <NavLink
                 key={lien.to}
                 to={lien.to}
@@ -85,7 +88,9 @@ export default function NavbarAtelier() {
       {ouvert && (
         <div className="max-h-[calc(100svh-5rem)] animate-slide-down overflow-y-auto border-b-2 border-[color:var(--at-ink)] bg-[color:var(--at-paper)] px-5 py-4 md:hidden">
           <nav className="space-y-0.5" aria-label="Navigation principale">
-            {navLinks.map((lien) => (
+            {navLinks.map((lien) => lien.sousLiens ? (
+              <MenuServices key={lien.to} parent={lien} pages={lien.sousLiens} variante="atelier" mobile onNavigate={fermer} />
+            ) : (
               <NavLink
                 key={lien.to}
                 to={lien.to}

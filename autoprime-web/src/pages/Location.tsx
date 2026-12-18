@@ -4,6 +4,7 @@ import { type Vehicule } from "../types/vehicule"
 import PageHeader from "@/components/PageHeader"
 import VehicleCard from "../components/VehicleCard"
 import VehicleModal from "../components/VehicleModal"
+import { useAfficherPrixVehicules } from "@/config/affichagePrix"
 
 // Nombre de véhicules affichés par page
 const PAR_PAGE = 6
@@ -50,6 +51,7 @@ const correspondPlaces = (places: string, tranche: string) => {
 export default function Location() {
     // --- DONNÉES : uniquement les véhicules en location (API + repli local) ---
     const { vehicules } = useVehicules()
+    const afficherPrix = useAfficherPrixVehicules()
     useEffect(() => {
         document.title = "Location — AutoPrime";
     }, [])
@@ -63,8 +65,10 @@ export default function Location() {
     const [filtres, setFiltres] = useState<FiltresLocation>(FILTRES_VIDES)
     const [brouillon, setBrouillon] = useState<FiltresLocation>(FILTRES_VIDES)
     const [tri, setTri] = useState("pertinence")
+    const triEffectif = !afficherPrix && tri === "prix" ? "pertinence" : tri
     const [page, setPage] = useState(1)
     const [vehiculeActif, setVehiculeActif] = useState<Vehicule | null>(null)
+
 
     // Compteur par type de véhicule
     const compteType = (type: string) =>
@@ -103,16 +107,16 @@ export default function Location() {
         })
 
         const tries = [...filtresData]
-        if (tri === "marque") {
+        if (triEffectif === "marque") {
             tries.sort((a, b) => a.marque.localeCompare(b.marque, "fr"))
-        } else if (tri === "prix") {
+        } else if (triEffectif === "prix") {
             tries.sort(
                 (a, b) =>
                     parseFloat(a.prix.replace(",", ".")) - parseFloat(b.prix.replace(",", "."))
             )
         }
         return tries
-    }, [vehiculesLocation, filtres, tri])
+    }, [vehiculesLocation, filtres, triEffectif])
 
     // --- PAGINATION ---
     const totalPages = Math.max(Math.ceil(resultats.length / PAR_PAGE), 1)
@@ -137,7 +141,7 @@ export default function Location() {
                     <label htmlFor="tri-location" className="text-sm text-text-secondary">Trier par :</label>
                     <select
                         id="tri-location"
-                        value={tri}
+                        value={triEffectif}
                         onChange={(e) => {
                             setTri(e.target.value)
                             setPage(1)
@@ -146,7 +150,7 @@ export default function Location() {
                     >
                         <option value="pertinence">Pertinence</option>
                         <option value="marque">Marque A-Z</option>
-                        <option value="prix">Prix croissant</option>
+                        {afficherPrix && <option value="prix">Prix croissant</option>}
                     </select>
                 </div>
             </section>

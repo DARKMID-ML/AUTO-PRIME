@@ -28,6 +28,7 @@ export type CleSite =
   | "temoignages"
   | "engagements"
   | "domaines"
+  | "afficher-prix"
   | "pages"
   | "pages-libres"
   | "pages-contenu";
@@ -43,6 +44,7 @@ const STOCKAGE: Record<CleSite, string> = {
   temoignages: "autoprime:temoignages",
   engagements: "autoprime:engagements",
   domaines: "autoprime:domaines",
+  "afficher-prix": "autoprime:afficher-prix",
   pages: "autoprime:pages",
   "pages-libres": "autoprime:pages-libres",
   "pages-contenu": "autoprime:pages-contenu",
@@ -59,6 +61,7 @@ const EVENEMENTS: Record<CleSite, string> = {
   temoignages: "autoprime:contenu-updated",
   engagements: "autoprime:contenu-updated",
   domaines: "autoprime:contenu-updated",
+  "afficher-prix": "autoprime:afficher-prix-updated",
   pages: "autoprime:pages-updated",
   "pages-libres": "autoprime:pages-libres-updated",
   "pages-contenu": "autoprime:pages-contenu-updated",

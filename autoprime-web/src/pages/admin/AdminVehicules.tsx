@@ -337,6 +337,7 @@ export default function AdminVehicules() {
     }
   }
 
+
   return (
     <div className="space-y-6">
       {/* Titre + action */}
@@ -538,6 +539,7 @@ export default function AdminVehicules() {
                 <button
                   type="button"
                   onClick={() => publierDepuisListe(v)}
+                  disabled={enPublication}
                   className="w-9 h-9 rounded-lg text-brand-blue hover:bg-brand-blue/10 flex items-center justify-center"
                   aria-label={`Publier ${v.marque} ${v.model} sur Facebook et Marketplace`}
                 >

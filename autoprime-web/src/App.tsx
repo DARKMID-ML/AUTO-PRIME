@@ -31,10 +31,10 @@ const AdminMessages = lazy(() => import('./pages/admin/AdminMessages'))
 const AdminDevis = lazy(() => import('./pages/admin/AdminDevis'))
 const AdminAppearance = lazy(() => import('./pages/admin/AdminAppearance'))
 const AdminEntreprise = lazy(() => import('./pages/admin/AdminEntreprise'))
-const AdminContenu = lazy(() => import('./pages/admin/AdminContenu'))
 const AdminParametres = lazy(() => import('./pages/admin/AdminParametres'))
 const AdminComptes = lazy(() => import('./pages/admin/AdminComptes'))
 const AdminSiteContent = lazy(() => import('./pages/admin/AdminSiteContent'))
+const AdminServicePageEditor = lazy(() => import('./pages/admin/AdminServicePageEditor'))
 
 // Indicateur discret pendant le chargement d'un écran admin.
 function ChargementAdmin() {
@@ -141,8 +141,9 @@ export default function App() {
           {/* Configuration du site : compte technique `dev` uniquement. */}
           <Route path="apparence" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminAppearance /></Suspense></RouteDev>} />
           <Route path="entreprise" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminEntreprise /></Suspense></RouteDev>} />
-          <Route path="contenu" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminContenu /></Suspense></RouteDev>} />
+          <Route path="contenu" element={<Navigate to="/admin/site" replace />} />
           <Route path="site" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminSiteContent /></Suspense></RouteDev>} />
+          <Route path="site/services/:serviceId/page" element={<RouteDev><Suspense fallback={<ChargementAdmin />}><AdminServicePageEditor /></Suspense></RouteDev>} />
           <Route path="pages" element={<Navigate to="/admin/site?vue=pages" replace />} />
           <Route path="services" element={<Navigate to="/admin/site?vue=services" replace />} />
         </Route>

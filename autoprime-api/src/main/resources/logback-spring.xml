@@ -11,20 +11,24 @@
     -->
 
     <!-- Console : format lisible en développement -->
-    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
-            <charset>UTF-8</charset>
-        </encoder>
-    </appender>
+    <springProfile name="!prod &amp; !docker">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+                <charset>UTF-8</charset>
+            </encoder>
+        </appender>
+    </springProfile>
 
     <!-- Console : format structuré JSON (conteneurs / ELK) -->
-    <appender name="CONSOLE_JSON" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
-            <timeZone>UTC</timeZone>
-            <customFields>{"service":"autoprime-api"}</customFields>
-        </encoder>
-    </appender>
+    <springProfile name="prod | docker">
+        <appender name="CONSOLE_JSON" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <timeZone>UTC</timeZone>
+                <customFields>{"service":"autoprime-api"}</customFields>
+            </encoder>
+        </appender>
+    </springProfile>
 
     <!-- Fichier de logs structuré, tournant (10 Mo par fichier, 30 jours) -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">

@@ -15,6 +15,7 @@ export default function FooterSignature() {
 
   const entreprise = useEntreprise();
   const navLinks = useNavLinks();
+  const liensPlan = navLinks.flatMap((link) => [link, ...(link.sousLiens ?? [])]);
   const currentYear = new Date().getFullYear();
 
   return (
@@ -37,7 +38,7 @@ export default function FooterSignature() {
               <span className="absolute -bottom-1 left-0 h-0.5 w-8 bg-brand-red" />
             </h3>
             <ul className="space-y-2">
-              {navLinks.map((link) => (
+              {liensPlan.map((link) => (
                 <li key={link.to}>
                   <Link to={link.to} className="text-gray-300 hover:text-white hover:translate-x-1 inline-block transition-all duration-200 text-sm">
                     {link.name}

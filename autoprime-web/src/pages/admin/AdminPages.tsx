@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react"
 import { Link } from "react-router-dom"
+import { useAdminServices } from "@/config/contenu"
+import { cheminPageService } from "@/config/servicePages"
 import ServicePageEditor from "@/pages/admin/ServicePageEditor"
 import MediaFilePicker from "@/pages/admin/MediaFilePicker"
 import { PAGES_SITE, resetPages, setPage, usePages, type ClePage } from "@/config/pages"
@@ -42,6 +44,7 @@ function nouvelIdPage(): string {
 export default function AdminPages({ compact = false }: { compact?: boolean }) {
   const pages = usePages()
   const pagesPersonnalisees = usePagesPersonnalisees()
+  const services = useAdminServices()
   const actives = PAGES_SITE.filter((page) => pages[page.cle])
   const aucuneDesactivee = actives.length === PAGES_SITE.length
   const [editeurOuvert, setEditeurOuvert] = useState(false)
@@ -207,6 +210,61 @@ export default function AdminPages({ compact = false }: { compact?: boolean }) {
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      <section className="rounded-xl border border-border-light bg-white p-4 sm:p-5">
+        <div>
+          <h2 className="font-heading text-lg font-bold text-text-primary">Pages des services</h2>
+          <p className="mt-1 max-w-2xl text-sm text-text-secondary">
+            Ouvre une page pour modifier son introduction, ses sections et leur présentation. Les changements du service restent séparés.
+          </p>
+        </div>
+
+        {services.length === 0 ? (
+          <div className="mt-5 border-l-4 border-brand-blue bg-brand-light px-4 py-3">
+            <p className="text-sm font-semibold text-text-primary">Aucun service à gérer</p>
+            <p className="mt-1 text-sm text-text-secondary">Crée d’abord un service dans l’onglet Services, puis active sa page de présentation.</p>
+          </div>
+        ) : (
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {services.map((service) => {
+              const pageActive = service.creerPage !== false
+              return (
+                <article key={service.id} className="flex min-w-0 flex-col border border-border-light p-4">
+                  <div className="flex items-start gap-3">
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-template ${service.couleur || "bg-brand-red"} text-white`} aria-hidden="true">
+                      <span className="material-symbols-outlined text-xl">{service.icone || "handyman"}</span>
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate font-semibold text-text-primary">{service.titre}</h3>
+                      <p className={`mt-1 text-xs font-medium ${pageActive ? "text-green-700" : "text-text-muted"}`}>
+                        {pageActive ? "Page active" : "Page désactivée"}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-3 flex-1 text-sm text-text-secondary line-clamp-2">{service.description}</p>
+                  <div className="mt-4 flex items-center justify-between border-t border-border-light pt-3">
+                    {pageActive ? (
+                      <Link to={cheminPageService(service.id)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-brand-blue hover:underline">
+                        Voir la page
+                      </Link>
+                    ) : (
+                      <Link to="/admin/site?vue=services" className="text-sm font-semibold text-text-muted hover:text-brand-red">
+                        Activer dans Services
+                      </Link>
+                    )}
+                    <Link
+                      to={`/admin/site/services/${service.id}/page`}
+                      className="rounded-template px-3 py-2 text-sm font-semibold text-brand-red hover:bg-brand-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+                    >
+                      Modifier
+                    </Link>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
         )}
       </section>
 

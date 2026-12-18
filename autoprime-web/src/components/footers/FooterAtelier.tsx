@@ -15,6 +15,7 @@ export default function FooterAtelier() {
   const logos = useLogos();
   const entreprise = useEntreprise();
   const navLinks = useNavLinks();
+  const liensPlan = navLinks.flatMap((lien) => [lien, ...(lien.sousLiens ?? [])]);
   const annee = new Date().getFullYear();
 
   return (
@@ -32,7 +33,7 @@ export default function FooterAtelier() {
           <div>
             <p className={label}>Plan du site</p>
             <ul className="mt-4 space-y-2">
-              {navLinks.map((lien) => (
+              {liensPlan.map((lien) => (
                 <li key={lien.to}>
                   <Link
                     to={lien.to}

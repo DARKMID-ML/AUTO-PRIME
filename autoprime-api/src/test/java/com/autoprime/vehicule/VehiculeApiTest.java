@@ -1,8 +1,11 @@
 package com.autoprime.vehicule;
 
 import com.autoprime.ApiTestSupport;
+import com.autoprime.entity.Vehicule;
+import com.autoprime.repository.VehiculeRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
 import java.util.LinkedHashMap;
@@ -20,6 +23,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * connectés, validation des corps et filtre par service.
  */
 class VehiculeApiTest extends ApiTestSupport {
+
+    @Autowired
+    private VehiculeRepository vehiculeRepository;
 
     private static Map<String, Object> vehicule(String marque, String model, int annee, String service) {
         Map<String, Object> corps = new LinkedHashMap<>();
@@ -72,6 +78,29 @@ class VehiculeApiTest extends ApiTestSupport {
     }
 
     @Test
+    @DisplayName("la publication du véhicule utilise la Page Facebook connectée")
+    void publicationVehiculeNecessiteUnePageFacebookConnectee() throws Exception {
+        String token = tokenDev();
+        long id = creer(token, vehicule("Toyota", "Hilux", 2024, "Vente"));
+
+        mockMvc.perform(post("/api/vehicules/{id}/publier", id)
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corps(Map.of("facebook", true, "marketplace", false))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreur").value(
+                        "Connectez et sélectionnez une Page Facebook avant de publier."));
+    }
+
+    @Test
+    @DisplayName("la publication d'un véhicule inconnu renvoie 404")
+    void publicationVehiculeInconnu() throws Exception {
+        mockMvc.perform(post("/api/vehicules/{id}/publier", 9999)
+                        .header("Authorization", bearer(tokenDev())))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("un corps invalide est refusé en 400 avec un message clair")
     void corpsInvalide() throws Exception {
         mockMvc.perform(post("/api/vehicules")
@@ -112,6 +141,24 @@ class VehiculeApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.model").value("X5 xDrive"))
                 .andExpect(jsonPath("$.annee").value(2022))
                 .andExpect(jsonPath("$.prix").value("55 000 €"));
+    }
+
+    @Test
+    @DisplayName("la modification d'un véhicule conserve son statut de publication Facebook")
+    void miseAJourConserveLaPublicationFacebook() throws Exception {
+        String token = tokenDev();
+        long id = creer(token, vehicule("BMW", "X5", 2021, "Vente"));
+        Vehicule enregistre = vehiculeRepository.findById(id).orElseThrow();
+        enregistre.setIdPublicationFacebook("facebook-post-1");
+        vehiculeRepository.saveAndFlush(enregistre);
+
+        Map<String, Object> maj = vehicule("BMW", "X5 xDrive", 2022, "Vente");
+        mockMvc.perform(put("/api/vehicules/{id}", id)
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corps(maj)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idPublicationFacebook").value("facebook-post-1"));
     }
 
     @Test
