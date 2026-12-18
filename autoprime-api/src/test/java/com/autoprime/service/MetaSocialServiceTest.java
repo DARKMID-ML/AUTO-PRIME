@@ -42,8 +42,7 @@ class MetaSocialServiceTest {
                 .contains("client_id=1234567890")
                 .contains("pages_show_list")
                 .contains("pages_manage_posts")
-                .contains("instagram_basic")
-                .contains("instagram_content_publish")
+                .doesNotContain("instagram")
                 .contains("state=");
         assertThat(url).doesNotContain("client_secret");
     }
@@ -59,14 +58,14 @@ class MetaSocialServiceTest {
     }
 
     @Test
-    void publicationInstagramRefuseUneImageAbsente() {
+    void publicationFacebookRefuseUneUrlImageInvalide() {
         MetaSocialService service = service();
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> service.publier(new MetaSocialService.DemandePublication(
-                        "Présentation d'un véhicule", "", "", false, true)));
+                        "Présentation d'un véhicule", "http://example.com/auto.jpg", "", true)));
 
-        assertThat(exception).hasMessageContaining("Instagram nécessite une URL d'image JPEG publique en HTTPS");
+        assertThat(exception).hasMessageContaining("L'image doit être une URL publique HTTPS");
     }
 
     @Test
@@ -83,7 +82,7 @@ class MetaSocialServiceTest {
 
     @Test
     void callbackEchangeLesJetonsEtNePersisteQueLeJetonChiffre() {
-        RestClient.Builder builder = RestClient.builder();
+        RestClient.Builder builder = MetaSocialService.builderAvecConvertisseurGraph(RestClient.builder());
         MockRestServiceServer serveur = MockRestServiceServer.bindTo(builder).build();
         when(chiffrement.chiffrer("jeton-page-en-clair")).thenReturn("jeton-page-chiffre");
         MetaSocialService service = new MetaSocialService(repository, chiffrement, builder.build(),
@@ -94,9 +93,11 @@ class MetaSocialServiceTest {
         Matcher etat = Pattern.compile("[?&]state=([^&]+)").matcher(service.creerUrlAutorisation());
         assertThat(etat.find()).isTrue();
 
+        // Meta renvoie parfois l'échange de jeton avec le type « text/javascript ».
         serveur.expect(requestTo(containsString("code=code-test")))
                 .andExpect(method(HttpMethod.GET))
-                .andRespond(withSuccess("{\"access_token\":\"jeton-utilisateur-court\"}", MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess("{\"access_token\":\"jeton-utilisateur-court\"}",
+                        new MediaType("text", "javascript")));
         serveur.expect(requestTo(containsString("grant_type=fb_exchange_token")))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess("{\"access_token\":\"jeton-utilisateur-long\"}", MediaType.APPLICATION_JSON));
@@ -104,8 +105,7 @@ class MetaSocialServiceTest {
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header("Authorization", "Bearer jeton-utilisateur-long"))
                 .andRespond(withSuccess("""
-                        {"data":[{"id":"1234","name":"AutoPrime Page","access_token":"jeton-page-en-clair",
-                          "instagram_business_account":{"id":"5678","username":"autoprime"}}]}
+                        {"data":[{"id":"1234","name":"AutoPrime Page","access_token":"jeton-page-en-clair"}]}
                         """, MediaType.APPLICATION_JSON));
 
         service.traiterCallback("code-test", etat.group(1), null);
@@ -115,7 +115,6 @@ class MetaSocialServiceTest {
         verify(repository).saveAll(argThat(comptes -> {
             ConfigurationMetaCompte compte = comptes.iterator().next();
             return compte.getIdPage().equals("1234")
-                    && compte.getIdInstagram().equals("5678")
                     && compte.getJetonPageChiffre().equals("jeton-page-chiffre")
                     && compte.isSelectionne();
         }));
@@ -123,11 +122,11 @@ class MetaSocialServiceTest {
     }
 
     @Test
-    void unePublicationFacebookEtInstagramUtiliseLeJetonServeur() {
+    void unePublicationFacebookUtiliseLeJetonServeur() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer serveur = MockRestServiceServer.bindTo(builder).build();
         ConfigurationMetaCompte compte = new ConfigurationMetaCompte(
-                "1234", "AutoPrime Page", "5678", "autoprime", "jeton-chiffre", true);
+                "1234", "AutoPrime Page", "jeton-chiffre", true);
         when(repository.findFirstBySelectionneTrue()).thenReturn(Optional.of(compte));
         when(chiffrement.dechiffrer("jeton-chiffre")).thenReturn("page-token-test");
         MetaSocialService service = new MetaSocialService(repository, chiffrement, builder.build(),
@@ -140,24 +139,11 @@ class MetaSocialServiceTest {
                 .andExpect(header("Authorization", "Bearer page-token-test"))
                 .andExpect(content().string(containsString("caption=Annonce")))
                 .andRespond(withSuccess("{\"id\":\"facebook-post-1\"}", MediaType.APPLICATION_JSON));
-        serveur.expect(requestTo(containsString("/v27.0/5678/media")))
-                .andExpect(method(HttpMethod.POST))
-                .andExpect(header("Authorization", "Bearer page-token-test"))
-                .andExpect(content().string(containsString("image_url=https%3A%2F%2Fcdn.example.com%2Fauto.jpg")))
-                .andRespond(withSuccess("{\"id\":\"instagram-container-1\"}", MediaType.APPLICATION_JSON));
-        serveur.expect(requestTo(containsString("/v27.0/5678/media_publish")))
-                .andExpect(method(HttpMethod.POST))
-                .andExpect(header("Authorization", "Bearer page-token-test"))
-                .andExpect(content().string(containsString("creation_id=instagram-container-1")))
-                .andRespond(withSuccess("{\"id\":\"instagram-post-1\"}", MediaType.APPLICATION_JSON));
+        MetaSocialService.CanalPublication resultat = service.publier(new MetaSocialService.DemandePublication(
+                "Annonce AutoPrime", "https://cdn.example.com/auto.jpg", "", true));
 
-        MetaSocialService.ResultatPublication resultat = service.publier(new MetaSocialService.DemandePublication(
-                "Annonce AutoPrime", "https://cdn.example.com/auto.jpg", "", true, true));
-
-        assertThat(resultat.facebook().succes()).isTrue();
-        assertThat(resultat.facebook().id()).isEqualTo("facebook-post-1");
-        assertThat(resultat.instagram().succes()).isTrue();
-        assertThat(resultat.instagram().id()).isEqualTo("instagram-post-1");
+        assertThat(resultat.succes()).isTrue();
+        assertThat(resultat.id()).isEqualTo("facebook-post-1");
         serveur.verify();
     }
 

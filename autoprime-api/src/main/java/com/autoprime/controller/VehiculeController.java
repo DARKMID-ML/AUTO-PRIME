@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 import java.util.Map;
@@ -118,6 +119,9 @@ public class VehiculeController {
         } catch (IllegalStateException exception) {
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                     .body(Map.of("erreur", "Meta n'a pas accepté la publication. Vérifiez la connexion Facebook dans les paramètres."));
+        } catch (RestClientException exception) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(Map.of("erreur", "Impossible de joindre l'API Facebook pour publier cette annonce."));
         }
     }
 

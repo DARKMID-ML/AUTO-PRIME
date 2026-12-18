@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
@@ -81,18 +82,30 @@ public class MetaSocialService {
         this.urlAdmin = urlAdmin;
     }
 
+    static RestClient.Builder builderAvecConvertisseurGraph(RestClient.Builder builder) {
+        // L'API Graph renvoie parfois ses réponses JSON avec le type « text/javascript » ;
+        // les convertisseurs par défaut refusent ce type et la connexion échoue.
+        MappingJackson2HttpMessageConverter graphJson = new MappingJackson2HttpMessageConverter();
+        graphJson.setSupportedMediaTypes(List.of(
+                MediaType.APPLICATION_JSON,
+                new MediaType("text", "javascript")));
+        return builder.clone()
+                .messageConverters(convertisseurs -> convertisseurs.add(0, graphJson));
+    }
+
     private static RestClient creerClient(RestClient.Builder builder) {
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
         requestFactory.setReadTimeout(Duration.ofSeconds(15));
-        return builder.clone().requestFactory(requestFactory).build();
+        return builderAvecConvertisseurGraph(builder)
+                .requestFactory(requestFactory)
+                .build();
     }
 
     @Transactional(readOnly = true)
     public ConfigurationPublique lire() {
         List<Compte> comptes = repository.findAllByOrderByNomPageAsc().stream()
-                .map(compte -> new Compte(compte.getIdPage(), compte.getNomPage(), compte.getIdInstagram(),
-                        compte.getNomInstagram(), compte.isSelectionne()))
+                .map(compte -> new Compte(compte.getIdPage(), compte.getNomPage(), compte.isSelectionne()))
                 .toList();
         return new ConfigurationPublique(appConfigure(), uriRetour, comptes);
     }
@@ -110,7 +123,7 @@ public class MetaSocialService {
                 .queryParam("client_id", appId)
                 .queryParam("redirect_uri", uriRetour)
                 .queryParam("response_type", "code")
-                .queryParam("scope", "pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish")
+                .queryParam("scope", "pages_show_list,pages_read_engagement,pages_manage_posts")
                 .queryParam("state", etat)
                 .build().encode().toUriString();
     }
@@ -149,7 +162,7 @@ public class MetaSocialService {
         JsonNode comptesMeta = client.get()
                 .uri(UriComponentsBuilder.fromUriString(GRAPH_URL)
                         .pathSegment(versionApi, "me", "accounts")
-                        .queryParam("fields", "id,name,access_token,instagram_business_account{id,username}")
+                        .queryParam("fields", "id,name,access_token")
                         .queryParam("limit", 100)
                         .build().encode().toUri())
                 .headers(headers -> headers.setBearerAuth(jetonLong))
@@ -182,15 +195,8 @@ public class MetaSocialService {
             String nomPage = texte(page, "name");
             String jetonPage = texte(page, "access_token");
             if (!IDENTIFIANT_META.matcher(idPage).matches() || nomPage.isBlank() || jetonPage.isBlank()) continue;
-            JsonNode instagram = page.path("instagram_business_account");
-            String idInstagram = texte(instagram, "id");
-            String nomInstagram = texte(instagram, "username");
-            if (!IDENTIFIANT_META.matcher(idInstagram).matches()) {
-                idInstagram = null;
-                nomInstagram = null;
-            }
-            comptes.add(new ConfigurationMetaCompte(idPage, tronquer(nomPage, 255), idInstagram,
-                    tronquerOuNull(nomInstagram, 255), chiffrement.chiffrer(jetonPage), comptes.isEmpty()));
+            comptes.add(new ConfigurationMetaCompte(idPage, tronquer(nomPage, 255),
+                    chiffrement.chiffrer(jetonPage), comptes.isEmpty()));
         }
         return comptes;
     }
@@ -214,18 +220,12 @@ public class MetaSocialService {
         repository.deleteAll();
     }
 
-    public ResultatPublication publier(DemandePublication demande) {
+    public CanalPublication publier(DemandePublication demande) {
         validerPublication(demande);
         ConfigurationMetaCompte compte = repository.findFirstBySelectionneTrue()
                 .orElseThrow(() -> new IllegalArgumentException("Connectez et sélectionnez une Page Facebook avant de publier."));
         String jeton = chiffrement.dechiffrer(compte.getJetonPageChiffre());
-        CanalPublication facebook = demande.facebook()
-                ? publierFacebook(compte.getIdPage(), jeton, demande)
-                : CanalPublication.nonDemande();
-        CanalPublication instagram = demande.instagram()
-                ? publierInstagram(compte.getIdInstagram(), jeton, demande)
-                : CanalPublication.nonDemande();
-        return new ResultatPublication(facebook, instagram);
+        return publierFacebook(compte.getIdPage(), jeton, demande);
     }
 
     private CanalPublication publierFacebook(String idPage, String jeton, DemandePublication demande) {
@@ -254,33 +254,6 @@ public class MetaSocialService {
         }
     }
 
-    private CanalPublication publierInstagram(String idInstagram, String jeton, DemandePublication demande) {
-        try {
-            MultiValueMap<String, String> formulaire = new LinkedMultiValueMap<>();
-            formulaire.add("image_url", demande.urlImage().trim());
-            formulaire.add("caption", demande.message().trim());
-            JsonNode conteneur = client.post()
-                    .uri(graphUri(idInstagram, "media"))
-                    .headers(headers -> headers.setBearerAuth(jeton))
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(formulaire)
-                    .retrieve().body(JsonNode.class);
-            String idConteneur = texte(conteneur, "id");
-            if (idConteneur.isBlank()) return CanalPublication.echouee("Meta n'a pas préparé l'image Instagram.");
-
-            MultiValueMap<String, String> publication = new LinkedMultiValueMap<>();
-            publication.add("creation_id", idConteneur);
-            JsonNode reponse = client.post()
-                    .uri(graphUri(idInstagram, "media_publish"))
-                    .headers(headers -> headers.setBearerAuth(jeton))
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(publication)
-                    .retrieve().body(JsonNode.class);
-            return CanalPublication.reussie(texte(reponse, "id"));
-        } catch (RestClientException exception) {
-            return CanalPublication.echouee("Meta a refusé la publication Instagram. Vérifiez le compte professionnel, l'image et les permissions.");
-        }
-    }
 
     private URI graphUri(String id, String edge) {
         return UriComponentsBuilder.fromUriString(GRAPH_URL)
@@ -292,27 +265,16 @@ public class MetaSocialService {
                 || demande.message().trim().length() > 2200) {
             throw new IllegalArgumentException("Le texte doit contenir entre 1 et 2 200 caractères.");
         }
-        if (!demande.facebook() && !demande.instagram()) {
-            throw new IllegalArgumentException("Sélectionnez Facebook, Instagram ou les deux.");
+        if (!demande.facebook()) {
+            throw new IllegalArgumentException("Sélectionnez la Page Facebook pour publier.");
         }
         String image = urlHttps(demande.urlImage(), "L'image");
         String lien = urlHttps(demande.urlLien(), "Le lien");
-        if (demande.instagram()) {
-            if (image == null) throw new IllegalArgumentException("Instagram nécessite une URL d'image JPEG publique en HTTPS.");
-            String chemin = URI.create(image).getPath().toLowerCase();
-            if (!chemin.endsWith(".jpg") && !chemin.endsWith(".jpeg")) {
-                throw new IllegalArgumentException("Instagram accepte ici uniquement une image JPEG (.jpg ou .jpeg).");
-            }
-        }
         if (demande.urlImage() != null && !demande.urlImage().isBlank() && image == null) {
             throw new IllegalArgumentException("L'URL d'image est invalide.");
         }
         if (demande.urlLien() != null && !demande.urlLien().isBlank() && lien == null) {
             throw new IllegalArgumentException("L'URL du lien est invalide.");
-        }
-        if (demande.instagram() && repository.findFirstBySelectionneTrue()
-                .map(compte -> compte.getIdInstagram() == null || compte.getIdInstagram().isBlank()).orElse(false)) {
-            throw new IllegalArgumentException("La Page sélectionnée n'est pas liée à un compte Instagram professionnel.");
         }
     }
 
@@ -378,17 +340,11 @@ public class MetaSocialService {
         return valeur.length() <= limite ? valeur : valeur.substring(0, limite);
     }
 
-    private static String tronquerOuNull(String valeur, int limite) {
-        return valeur == null || valeur.isBlank() ? null : tronquer(valeur, limite);
-    }
-
     public record ConfigurationPublique(boolean appConfiguree, String uriRetour, List<Compte> comptes) { }
-    public record Compte(String idPage, String nomPage, String idInstagram, String nomInstagram, boolean selectionne) { }
+    public record Compte(String idPage, String nomPage, boolean selectionne) { }
     public record DemandeSelection(String idPage) { }
-    public record DemandePublication(String message, String urlImage, String urlLien, boolean facebook, boolean instagram) { }
-    public record ResultatPublication(CanalPublication facebook, CanalPublication instagram) { }
+    public record DemandePublication(String message, String urlImage, String urlLien, boolean facebook) { }
     public record CanalPublication(boolean demande, boolean succes, String id, String erreur) {
-        static CanalPublication nonDemande() { return new CanalPublication(false, false, null, null); }
         static CanalPublication reussie(String id) { return new CanalPublication(true, true, id, null); }
         static CanalPublication echouee(String erreur) { return new CanalPublication(true, false, null, erreur); }
     }

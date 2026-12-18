@@ -84,7 +84,6 @@ public class Vehicule {
     /** Date à laquelle l'annonce a été publiée sur Marketplace (déclaration manuelle). */
     @Column(name = "publie_marketplace_le")
     private LocalDateTime publieMarketplaceLe;
-
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -156,7 +155,6 @@ public class Vehicule {
 
     public LocalDateTime getPublieFacebookLe() { return publieFacebookLe; }
     public void setPublieFacebookLe(LocalDateTime publieFacebookLe) { this.publieFacebookLe = publieFacebookLe; }
-
     public LocalDateTime getPublieMarketplaceLe() { return publieMarketplaceLe; }
     public void setPublieMarketplaceLe(LocalDateTime publieMarketplaceLe) { this.publieMarketplaceLe = publieMarketplaceLe; }
 }

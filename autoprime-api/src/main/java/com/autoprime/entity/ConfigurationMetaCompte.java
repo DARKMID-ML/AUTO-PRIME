@@ -16,12 +16,6 @@ public class ConfigurationMetaCompte {
     @Column(nullable = false, length = 255)
     private String nomPage;
 
-    @Column(length = 64)
-    private String idInstagram;
-
-    @Column(length = 255)
-    private String nomInstagram;
-
     @Column(nullable = false, length = 8192)
     private String jetonPageChiffre;
 
@@ -31,20 +25,15 @@ public class ConfigurationMetaCompte {
     public ConfigurationMetaCompte() {
     }
 
-    public ConfigurationMetaCompte(String idPage, String nomPage, String idInstagram,
-                                   String nomInstagram, String jetonPageChiffre, boolean selectionne) {
+    public ConfigurationMetaCompte(String idPage, String nomPage, String jetonPageChiffre, boolean selectionne) {
         this.idPage = idPage;
         this.nomPage = nomPage;
-        this.idInstagram = idInstagram;
-        this.nomInstagram = nomInstagram;
         this.jetonPageChiffre = jetonPageChiffre;
         this.selectionne = selectionne;
     }
 
     public String getIdPage() { return idPage; }
     public String getNomPage() { return nomPage; }
-    public String getIdInstagram() { return idInstagram; }
-    public String getNomInstagram() { return nomInstagram; }
     public String getJetonPageChiffre() { return jetonPageChiffre; }
     public boolean isSelectionne() { return selectionne; }
     public void setSelectionne(boolean selectionne) { this.selectionne = selectionne; }

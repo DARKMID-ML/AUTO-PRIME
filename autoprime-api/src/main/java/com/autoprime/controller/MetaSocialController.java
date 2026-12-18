@@ -3,6 +3,8 @@ package com.autoprime.controller;
 import com.autoprime.config.AccesRole;
 import com.autoprime.service.MetaSocialService;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,6 +23,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/admin/meta")
 public class MetaSocialController {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(MetaSocialController.class);
 
     private final MetaSocialService service;
 
@@ -52,6 +56,7 @@ public class MetaSocialController {
             service.traiterCallback(code, state, erreurMeta);
             return redirection(service.urlAdmin(true));
         } catch (IllegalArgumentException | IllegalStateException | RestClientException exception) {
+            LOGGER.warn("Échec de la connexion Meta : {}", exception.getMessage());
             return redirection(service.urlAdmin(false));
         }
     }
