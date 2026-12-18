@@ -2,11 +2,16 @@ import { Link } from "react-router-dom"
 import { type Vehicule } from "@/types/vehicule"
 import { useSiteLayout } from "@/hooks/useSiteLayout"
 import { repliImage } from "@/utils/image"
+import { useAfficherPrixVehicules } from "@/config/affichagePrix"
 
 // Props du composant
 interface VehicleCardProps {
   vehicule: Vehicule  // Le véhicule à afficher
   onVoirDetails: (vehicule: Vehicule) => void  // Fonction appelée au clic sur DÉTAILS
+}
+
+interface CarteProps extends VehicleCardProps {
+  afficherPrix: boolean
 }
 
 // Couleur du badge de statut (compositions Signature et Catalogue)
@@ -35,9 +40,11 @@ const couleurStatut = (statut: string) => {
  */
 export default function VehicleCard({ vehicule, onVoirDetails }: VehicleCardProps) {
   const layout = useSiteLayout()
+  const afficherPrix = useAfficherPrixVehicules()
+  const props: CarteProps = { vehicule, onVoirDetails, afficherPrix }
 
-  if (layout === "atelier") return <CarteAtelier vehicule={vehicule} onVoirDetails={onVoirDetails} />
-  if (layout === "catalogue") return <CarteCatalogue vehicule={vehicule} onVoirDetails={onVoirDetails} />
+  if (layout === "atelier") return <CarteAtelier {...props} />
+  if (layout === "catalogue") return <CarteCatalogue {...props} />
 
   return (
     <div className="group bg-white rounded-2xl shadow-card hover:shadow-premium transition-all duration-300 overflow-hidden border border-border-light hover:-translate-y-1.5">
@@ -87,12 +94,14 @@ export default function VehicleCard({ vehicule, onVoirDetails }: VehicleCardProp
         )}
 
         <div className="flex items-center justify-between gap-3 border-t border-border-light pt-4">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
-              {vehicule.service === "Location" ? "Tarif journalier" : "Prix"}
-            </p>
-            <p className="text-brand-red font-extrabold text-lg leading-tight">{vehicule.prix}</p>
-          </div>
+          {afficherPrix && (
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                {vehicule.service === "Location" ? "Tarif journalier" : "Prix"}
+              </p>
+              <p className="text-brand-red font-extrabold text-lg leading-tight">{vehicule.prix}</p>
+            </div>
+          )}
           <div className="flex items-center gap-2">
             <button onClick={() => onVoirDetails(vehicule)} className="btn-premium text-white text-sm font-bold py-2.5 px-5 rounded-full">
               DÉTAILS
@@ -112,7 +121,7 @@ export default function VehicleCard({ vehicule, onVoirDetails }: VehicleCardProp
 }
 
 /** Composition « Atelier » — fiche d'inventaire ample, une voiture par rangée. */
-function CarteAtelier({ vehicule, onVoirDetails }: VehicleCardProps) {
+function CarteAtelier({ vehicule, onVoirDetails, afficherPrix }: CarteProps) {
   const encre = "text-[color:var(--at-ink,#171a1c)]"
   const regle = "border-[color:var(--at-line,rgba(23,26,28,.2))]"
 
@@ -173,12 +182,14 @@ function CarteAtelier({ vehicule, onVoirDetails }: VehicleCardProps) {
           </div>
 
           <div className={`mt-6 flex flex-wrap items-end justify-between gap-4 border-t ${regle} pt-5`}>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] opacity-70">
-                {vehicule.service === "Location" ? "Tarif journalier" : "Prix"}
-              </p>
-              <p className="mt-1 font-heading text-2xl leading-tight tabular-nums sm:text-3xl">{vehicule.prix}</p>
-            </div>
+            {afficherPrix && (
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] opacity-70">
+                  {vehicule.service === "Location" ? "Tarif journalier" : "Prix"}
+                </p>
+                <p className="mt-1 font-heading text-2xl leading-tight tabular-nums sm:text-3xl">{vehicule.prix}</p>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -201,7 +212,7 @@ function CarteAtelier({ vehicule, onVoirDetails }: VehicleCardProps) {
 }
 
 /** Composition « Catalogue » — fiche d'inventaire dense, chiffres alignés. */
-function CarteCatalogue({ vehicule, onVoirDetails }: VehicleCardProps) {
+function CarteCatalogue({ vehicule, onVoirDetails, afficherPrix }: CarteProps) {
   const lignes: [string, string][] =
     vehicule.service === "Location"
       ? [
@@ -249,12 +260,14 @@ function CarteCatalogue({ vehicule, onVoirDetails }: VehicleCardProps) {
         </dl>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
-              {vehicule.service === "Location" ? "Tarif / jour" : "Prix TTC"}
-            </p>
-            <p className="text-2xl font-bold tabular-nums text-text-primary">{vehicule.prix}</p>
-          </div>
+          {afficherPrix && (
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
+                {vehicule.service === "Location" ? "Tarif / jour" : "Prix TTC"}
+              </p>
+              <p className="text-2xl font-bold tabular-nums text-text-primary">{vehicule.prix}</p>
+            </div>
+          )}
           <div className="flex items-center gap-2">
             <button
               onClick={() => onVoirDetails(vehicule)}

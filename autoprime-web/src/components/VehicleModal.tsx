@@ -6,6 +6,7 @@ import { telHref } from "@/config/site"
 import { useEntreprise } from "@/config/entreprise"
 import { repliImage } from "@/utils/image"
 import { useModalLayout } from "@/hooks/useSiteLayout"
+import { useAfficherPrixVehicules } from "@/config/affichagePrix"
 
 // Props du composant
 interface VehicleModalProps {
@@ -27,6 +28,7 @@ interface ModaleProps {
   estVendu: boolean
   estLocation: boolean
   equipements: string[]
+  afficherPrix: boolean
   demandeOuverte: boolean
   onOuvrirDemande: () => void
   onFermerDemande: () => void
@@ -94,6 +96,7 @@ export default function VehicleModal({ vehicule, onClose, integre = false }: Veh
 
   // Style de la modale : réglage dédié (Admin → Apparence → Modale de détail), sinon composition du site
   const layout = useModalLayout()
+  const afficherPrix = useAfficherPrixVehicules()
 
   const commun: ModaleProps = {
     vehicule,
@@ -106,6 +109,7 @@ export default function VehicleModal({ vehicule, onClose, integre = false }: Veh
     estVendu,
     estLocation,
     equipements,
+    afficherPrix,
     demandeOuverte,
     onOuvrirDemande: () => setDemandeOuverte(true),
     onFermerDemande: () => setDemandeOuverte(false),
@@ -129,6 +133,7 @@ function ModaleSignature({
   estVendu,
   estLocation,
   equipements,
+  afficherPrix,
   demandeOuverte,
   onOuvrirDemande,
   onFermerDemande,
@@ -243,12 +248,14 @@ function ModaleSignature({
           </div>
 
           {/* Prix (tarif journalier pour la location) */}
-          <div className="mb-6">
-            {estLocation && (
-              <p className="text-xs font-semibold uppercase text-text-muted mb-1">Tarif journalier</p>
-            )}
-            <p className="text-xl font-bold text-brand-red">{vehicule.prix}</p>
-          </div>
+          {afficherPrix && (
+            <div className="mb-6">
+              {estLocation && (
+                <p className="text-xs font-semibold uppercase text-text-muted mb-1">Tarif journalier</p>
+              )}
+              <p className="text-xl font-bold text-brand-red">{vehicule.prix}</p>
+            </div>
+          )}
 
           {/* Boutons d'action (masqués si le véhicule est vendu) */}
           {!estVendu && (
@@ -345,6 +352,7 @@ function ModaleAtelier({
   photoActive,
   estLocation,
   equipements,
+  afficherPrix,
   demandeOuverte,
   onOuvrirDemande,
   onFermerDemande,
@@ -435,10 +443,12 @@ function ModaleAtelier({
 
             {/* Prix + actions, filet fort au-dessus */}
             <div className={`mt-5 flex flex-wrap items-baseline justify-between gap-4 border-t-2 border-[color:var(--at-ink,#171a1c)] pt-4`}>
-              <p className="font-heading text-2xl">
-                {estLocation && <span className={`mr-2 text-[13px] uppercase tracking-[0.16em] ${encre}/60`}>Tarif journalier</span>}
-                {vehicule.prix}
-              </p>
+              {afficherPrix && (
+                <p className="font-heading text-2xl">
+                  {estLocation && <span className={`mr-2 text-[13px] uppercase tracking-[0.16em] ${encre}/60`}>Tarif journalier</span>}
+                  {vehicule.prix}
+                </p>
+              )}
               <Link
                 to={`/vehicule/${vehicule.id}`}
                 className="font-heading text-sm underline underline-offset-4 hover:text-brand-red transition-colors"
@@ -537,6 +547,7 @@ function ModaleCatalogue({
   estVendu,
   estLocation,
   equipements,
+  afficherPrix,
   demandeOuverte,
   onOuvrirDemande,
   onFermerDemande,
@@ -620,12 +631,14 @@ function ModaleCatalogue({
                 ))}
               </dl>
 
-              <div className="mt-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
-                  {estLocation ? "Tarif / jour" : "Prix TTC"}
-                </p>
-                <p className="text-3xl font-bold tabular-nums text-text-primary">{vehicule.prix}</p>
-              </div>
+              {afficherPrix && (
+                <div className="mt-4">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
+                    {estLocation ? "Tarif / jour" : "Prix TTC"}
+                  </p>
+                  <p className="text-3xl font-bold tabular-nums text-text-primary">{vehicule.prix}</p>
+                </div>
+              )}
 
               {/* Actions : boutons carrés, barre utilitaire */}
               {!estVendu && (

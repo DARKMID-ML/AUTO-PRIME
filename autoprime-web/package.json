@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:prod": "VITE_API_URL=/ tsc -b && VITE_API_URL=/ vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "exa:search": "node scripts/exa-search.mjs"

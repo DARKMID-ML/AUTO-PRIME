@@ -11,6 +11,7 @@ import { usePages } from "@/config/pages";
 import VehicleModal from "@/components/VehicleModal";
 import SectionChiffres from "@/components/SectionChiffres";
 import Reveal from "@/components/Reveal";
+import { useAfficherPrixVehicules } from "@/config/affichagePrix";
 
 type Onglet = "Tous" | "Vente" | "Location";
 
@@ -37,6 +38,7 @@ export default function HomeAtelier() {
   const engagements = useEngagements();
   const temoignages = useTemoignages();
   const { vehicules } = useVehicules();
+  const afficherPrix = useAfficherPrixVehicules();
 
   const [onglet, setOnglet] = useState<Onglet>("Tous");
   const [vehiculeActif, setVehiculeActif] = useState<Vehicule | null>(null);
@@ -278,12 +280,14 @@ export default function HomeAtelier() {
                           </p>
 
                           <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-6">
-                            <div>
-                              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
-                                {vehicule.service === "Location" ? "Tarif journalier" : "Prix affiché"}
-                              </p>
-                              <p className="mt-1 font-heading text-xl font-extrabold tabular-nums text-text-primary md:text-2xl">{vehicule.prix}</p>
-                            </div>
+                            {afficherPrix && (
+                              <div>
+                                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
+                                  {vehicule.service === "Location" ? "Tarif journalier" : "Prix affiché"}
+                                </p>
+                                <p className="mt-1 font-heading text-xl font-extrabold tabular-nums text-text-primary md:text-2xl">{vehicule.prix}</p>
+                              </div>
+                            )}
                             <button
                               type="button"
                               onClick={() => setVehiculeActif(vehicule)}

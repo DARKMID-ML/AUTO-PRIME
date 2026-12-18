@@ -8,6 +8,7 @@ import { telHref } from "@/config/site"
 import { repliImage } from "@/utils/image"
 import DemandeModal from "@/components/DemandeModal"
 import { type Vehicule } from "@/types/vehicule"
+import { useAfficherPrixVehicules } from "@/config/affichagePrix"
 
 /**
  * ════════════════════════════════════════════════════════════════════════
@@ -109,6 +110,7 @@ export default function VehiculeDetails() {
   const { id } = useParams()
   const { vehicules, charge } = useVehicules()
   const layout = useSiteLayout()
+  const afficherPrix = useAfficherPrixVehicules()
 
   const vehicule = useMemo(
     () => vehicules.find((v) => String(v.id) === id) ?? null,
@@ -155,9 +157,9 @@ export default function VehiculeDetails() {
     )
   }
 
-  if (layout === "atelier") return <FicheAtelier vehicule={vehicule} />
-  if (layout === "catalogue") return <FicheCatalogue vehicule={vehicule} />
-  return <FicheSignature vehicule={vehicule} />
+  if (layout === "atelier") return <FicheAtelier vehicule={vehicule} afficherPrix={afficherPrix} />
+  if (layout === "catalogue") return <FicheCatalogue vehicule={vehicule} afficherPrix={afficherPrix} />
+  return <FicheSignature vehicule={vehicule} afficherPrix={afficherPrix} />
 }
 
 // ══════════════════════════════════════════════════════════════════════ //
@@ -210,7 +212,7 @@ function Atouts({ vehicule, variante }: { vehicule: Vehicule; variante: "pills" 
 //  Composition « Signature » — showroom nocturne                          //
 // ══════════════════════════════════════════════════════════════════════ //
 
-function FicheSignature({ vehicule }: { vehicule: Vehicule }) {
+function FicheSignature({ vehicule, afficherPrix }: { vehicule: Vehicule; afficherPrix: boolean }) {
   const entreprise = useEntreprise()
   const [demandeOuverte, setDemandeOuverte] = useState(false)
   const { vues, vue, setVue, courante } = useGalerie(vehicule)
@@ -246,13 +248,17 @@ function FicheSignature({ vehicule }: { vehicule: Vehicule }) {
 
           {/* Barre vitrée : prix + faits rapides */}
           <div className="mt-8 flex flex-wrap items-center gap-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 px-6 py-5 w-fit">
-            <div>
-              <p className="text-white/60 text-[10px] font-bold uppercase tracking-[0.2em]">
-                {estLocation ? "Tarif journalier" : "Prix"}
-              </p>
-              <p className="text-white font-extrabold text-2xl md:text-3xl leading-tight">{vehicule.prix}</p>
-            </div>
-            <div className="hidden md:block w-px h-12 bg-white/20" aria-hidden="true" />
+            {afficherPrix && (
+              <>
+                <div>
+                  <p className="text-white/60 text-[10px] font-bold uppercase tracking-[0.2em]">
+                    {estLocation ? "Tarif journalier" : "Prix"}
+                  </p>
+                  <p className="text-white font-extrabold text-2xl md:text-3xl leading-tight">{vehicule.prix}</p>
+                </div>
+                <div className="hidden md:block w-px h-12 bg-white/20" aria-hidden="true" />
+              </>
+            )}
             {[
               estLocation ? vehicule.places : vehicule.km,
               estLocation ? vehicule.climatisation : vehicule.carburant,
@@ -397,7 +403,7 @@ function FicheSignature({ vehicule }: { vehicule: Vehicule }) {
 //  Composition « Atelier » — fiche technique de concession                 //
 // ══════════════════════════════════════════════════════════════════════ //
 
-function FicheAtelier({ vehicule }: { vehicule: Vehicule }) {
+function FicheAtelier({ vehicule, afficherPrix }: { vehicule: Vehicule; afficherPrix: boolean }) {
   const entreprise = useEntreprise()
   const [demandeOuverte, setDemandeOuverte] = useState(false)
   const { vues, vue, setVue, courante } = useGalerie(vehicule)
@@ -433,10 +439,12 @@ function FicheAtelier({ vehicule }: { vehicule: Vehicule }) {
 
         {/* Ligne de prix façon accroche */}
         <div className={`mt-4 flex flex-wrap items-baseline justify-between gap-4 border-b-2 border-[color:var(--at-ink,#171a1c)] pb-4`}>
-          <p className="font-heading text-2xl">
-            {vehicule.prix}
-            {estLocation && <span className={`ml-1.5 text-sm ${encre}/60`}>/ jour</span>}
-          </p>
+          {afficherPrix && (
+            <p className="font-heading text-2xl">
+              {vehicule.prix}
+              {estLocation && <span className={`ml-1.5 text-sm ${encre}/60`}>/ jour</span>}
+            </p>
+          )}
           <span className={`text-[11px] uppercase tracking-[0.14em] ${encre}/60`}>
             Annonce · {vehicule.statut}
           </span>
@@ -565,7 +573,7 @@ function FicheAtelier({ vehicule }: { vehicule: Vehicule }) {
 //  Composition « Catalogue » — fiche produit d'inventaire                  //
 // ══════════════════════════════════════════════════════════════════════ //
 
-function FicheCatalogue({ vehicule }: { vehicule: Vehicule }) {
+function FicheCatalogue({ vehicule, afficherPrix }: { vehicule: Vehicule; afficherPrix: boolean }) {
   const entreprise = useEntreprise()
   const [demandeOuverte, setDemandeOuverte] = useState(false)
   const { vues, vue, setVue, courante } = useGalerie(vehicule)
@@ -682,13 +690,17 @@ function FicheCatalogue({ vehicule }: { vehicule: Vehicule }) {
             </h1>
             <p className="mt-2 text-sm text-text-secondary">{vehicule.description}</p>
 
-            <div className="mt-5 flex items-end gap-2">
-              <p className="text-3xl font-bold tabular-nums text-text-primary">{vehicule.prix}</p>
-              {estLocation && <p className="pb-1 text-sm text-text-muted">par jour</p>}
-            </div>
-            <p className="mt-1 text-[12px] text-text-muted">
-              {estLocation ? "Tarif de base — contacter l'agence pour les conditions." : "Prix affiché TTC — contacter l'agence pour une offre."}
-            </p>
+            {afficherPrix && (
+              <div className="mt-5 flex items-end gap-2">
+                <p className="text-3xl font-bold tabular-nums text-text-primary">{vehicule.prix}</p>
+                {estLocation && <p className="pb-1 text-sm text-text-muted">par jour</p>}
+              </div>
+            )}
+            {afficherPrix && (
+              <p className="mt-1 text-[12px] text-text-muted">
+                {estLocation ? "Tarif de base — contacter l'agence pour les conditions." : "Prix affiché TTC — contacter l'agence pour une offre."}
+              </p>
+            )}
           </div>
 
           {!estVendu ? (

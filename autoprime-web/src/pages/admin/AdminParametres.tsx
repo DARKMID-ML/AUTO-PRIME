@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { apiEnvoyer, apiGet, apiSend } from "@/config/api"
 import { estDev, seDeconnecter, useSession } from "@/config/auth"
 import { SITE } from "@/config/site"
+import { definirAffichagePrix, useAfficherPrixVehicules } from "@/config/affichagePrix"
 
 const carte = "rounded-xl border border-border-light bg-white"
 const champ =
@@ -102,6 +103,7 @@ export default function AdminParametres() {
   const dev = estDev(session)
   const roleLabel = dev ? "Développeur" : session?.role === "vendeur" ? "Vendeur" : "Administrateur"
   const peutGererSmtp = session?.role === "admin" || dev
+  const afficherPrix = useAfficherPrixVehicules()
 
   const [ancien, setAncien] = useState("")
   const [nouveau, setNouveau] = useState("")
@@ -135,6 +137,8 @@ export default function AdminParametres() {
     resultatRetourMeta === "connected" ? "La Page Facebook est connectée." : null,
   )
   const [resultatPublicationMeta, setResultatPublicationMeta] = useState<ResultatPublicationMeta | null>(null)
+  const [enregistrementPrix, setEnregistrementPrix] = useState(false)
+  const [erreurPrix, setErreurPrix] = useState<string | null>(null)
   const [publicationMeta, setPublicationMeta] = useState({
     message: "",
     urlImage: "",
@@ -372,6 +376,14 @@ export default function AdminParametres() {
     navigate("/admin/connexion", { replace: true })
   }
 
+  async function modifierAffichagePrix(visible: boolean) {
+    setErreurPrix(null)
+    setEnregistrementPrix(true)
+    const enregistre = await definirAffichagePrix(visible)
+    setEnregistrementPrix(false)
+    if (!enregistre) setErreurPrix("Le réglage est appliqué sur cet appareil, mais l'API n'a pas confirmé son enregistrement.")
+  }
+
   return (
     <div className="space-y-6">
       <header>
@@ -423,7 +435,8 @@ export default function AdminParametres() {
             <div className="space-y-4 p-5">
               <p className="text-sm text-text-secondary">
                 Le compte <span className="font-mono font-semibold text-text-primary">dev</span> n'est pas stocké en base :
-                son mot de passe se définit dans le fichier d'environnement de l'API.
+                son mot de passe se définit dans l'environnement de l'API. Avec le profil démo, utilisez
+                <span className="font-mono"> DEMO_ADMIN_MOT_DE_PASSE</span>.
               </p>
 
               <div className="rounded-lg bg-brand-surface px-4 py-3 font-mono text-xs text-text-secondary">
@@ -510,6 +523,30 @@ export default function AdminParametres() {
           </section>
         )}
       </div>
+
+      {peutGererSmtp && (
+        <section className={`${carte} p-5`}>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="font-heading text-lg font-bold text-text-primary">Affichage des prix</h2>
+              <p className="mt-1 max-w-2xl text-sm text-text-secondary">
+                Choisissez si les prix et tarifs des véhicules sont visibles par les visiteurs sur les fiches publiques.
+              </p>
+            </div>
+            <label className="flex items-center gap-3 text-sm font-semibold text-text-primary">
+              <input
+                type="checkbox"
+                checked={afficherPrix}
+                disabled={enregistrementPrix}
+                onChange={(evenement) => void modifierAffichagePrix(evenement.target.checked)}
+                className="h-4 w-4 accent-brand-red"
+              />
+              {afficherPrix ? "Prix visibles" : "Prix masqués"}
+            </label>
+          </div>
+          {erreurPrix && <p role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{erreurPrix}</p>}
+        </section>
+      )}
 
       {peutGererSmtp && (
         <section className={`${carte} overflow-hidden`}>

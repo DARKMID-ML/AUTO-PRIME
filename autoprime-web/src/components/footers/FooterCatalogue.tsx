@@ -3,6 +3,7 @@ import { useLogos } from "@/config/logo";
 import { SITE, mailtoHref, telHref } from "@/config/site";
 import { adresseComplete, useEntreprise } from "@/config/entreprise";
 import { usePages, type ClePage } from "@/config/pages";
+import { useNavLinks } from "@/config/nav";
 
 /**
  * Composition « Catalogue » — plan de site utilitaire.
@@ -14,6 +15,9 @@ export default function FooterCatalogue() {
 
   const entreprise = useEntreprise();
   const pages = usePages();
+  const pagesServices = useNavLinks()
+    .flatMap((lien) => lien.sousLiens ?? [])
+    .map((lien) => ({ nom: lien.name, to: lien.to }));
   const currentYear = new Date().getFullYear();
 
   type LienFooter = { nom: string; to: string; page?: ClePage };
@@ -34,6 +38,7 @@ export default function FooterCatalogue() {
         { nom: "Location courte & longue durée", to: "/location", page: "location" },
         { nom: "Transit & importation", to: "/transit", page: "transit" },
         { nom: "Tous nos services", to: "/services", page: "services" },
+        ...pagesServices,
       ],
     },
     {

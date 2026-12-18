@@ -5,6 +5,7 @@ import { SITE } from "@/config/site";
 import { useEntreprise } from "@/config/entreprise";
 import { NAV_CTA, useNavLinks } from "@/config/nav";
 import LienMesDemandes from "@/components/LienMesDemandes";
+import MenuServices from "@/components/navbars/MenuServices";
 
 /**
  * Composition « Signature » — barre de navigation en verre flottant.
@@ -44,7 +45,9 @@ export default function NavbarSignature() {
           </div>
 
           <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
+            {navLinks.map((link) => link.sousLiens ? (
+              <MenuServices key={link.to} parent={link} pages={link.sousLiens} variante="signature" />
+            ) : (
               <Link
                 key={link.to}
                 to={link.to}
@@ -77,7 +80,9 @@ export default function NavbarSignature() {
       {isMenuOpen && (
         <div className="md:hidden glass border-t border-border-standard animate-fade-in">
           <div className="px-4 pt-2 pb-4 space-y-1">
-            {navLinks.map((link) => (
+            {navLinks.map((link) => link.sousLiens ? (
+              <MenuServices key={link.to} parent={link} pages={link.sousLiens} variante="signature" mobile onNavigate={() => setIsMenuOpen(false)} />
+            ) : (
               <Link
                 key={link.to}
                 to={link.to}

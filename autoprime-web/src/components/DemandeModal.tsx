@@ -4,6 +4,7 @@ import type { Justificatif } from "@/types/demandes";
 import { joursEntre, messageRefus, useDemandes } from "@/store/demandes";
 import { capturer } from "@/config/analytics";
 import JustificatifsInput from "./JustificatifsInput";
+import { useAfficherPrixVehicules } from "@/config/affichagePrix";
 
 interface Props {
   vehicule: Vehicule;
@@ -21,6 +22,7 @@ const inputCls =
  */
 export default function DemandeModal({ vehicule, mode, onClose }: Props) {
   const { ajouterLocation, ajouterEssai } = useDemandes();
+  const afficherPrix = useAfficherPrixVehicules();
 
   const [client, setClient] = useState("");
   const [telephone, setTelephone] = useState("");
@@ -152,8 +154,8 @@ export default function DemandeModal({ vehicule, mode, onClose }: Props) {
               {estLocation ? "Demande de location" : "Demande d'essai"}
             </h2>
             <p className="text-sm text-text-secondary">
-              {vehicule.marque} {vehicule.model} · {vehicule.annee} ·{" "}
-              <span className="font-semibold text-brand-red">{vehicule.prix}</span>
+              {vehicule.marque} {vehicule.model} · {vehicule.annee}
+              {afficherPrix && <> · <span className="font-semibold text-brand-red">{vehicule.prix}</span></>}
             </p>
           </div>
           <button

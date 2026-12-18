@@ -5,6 +5,7 @@ import { SITE, telHref } from "@/config/site";
 import { adresseComplete, useEntreprise } from "@/config/entreprise";
 import { NAV_CTA, useNavLinks } from "@/config/nav";
 import { usePages } from "@/config/pages";
+import MenuServices from "@/components/navbars/MenuServices";
 
 /**
  * Composition « Catalogue » — barre utilitaire de concession.
@@ -150,7 +151,9 @@ export default function NavbarCatalogue() {
       {/* Rangée de rayons */}
       <div className="bg-white border-b-2 border-brand-red/20">
         <div className="max-w-[92rem] mx-auto px-5 hidden md:flex items-stretch">
-          {navLinks.map((link) => (
+          {navLinks.map((link) => link.sousLiens ? (
+            <MenuServices key={link.to} parent={link} pages={link.sousLiens} variante="catalogue" />
+          ) : (
             <Link
               key={link.to}
               to={link.to}
@@ -176,6 +179,20 @@ export default function NavbarCatalogue() {
 
       {isMenuOpen && (
         <div className="md:hidden bg-white border-b border-black/10 animate-slide-down">
+          <nav className="px-5 py-3" aria-label="Navigation principale">
+            {navLinks.map((link) => link.sousLiens ? (
+              <MenuServices key={link.to} parent={link} pages={link.sousLiens} variante="catalogue" mobile onNavigate={() => setIsMenuOpen(false)} />
+            ) : (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => setIsMenuOpen(false)}
+                className="block border-b border-black/10 py-3 text-sm font-semibold text-text-primary"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
           {rechercheDisponible && (
           <form onSubmit={lancerRecherche} className="flex items-stretch border-b border-black/10" role="search">
             <label className="sr-only" htmlFor="nav-recherche-mobile">Rechercher un véhicule</label>
