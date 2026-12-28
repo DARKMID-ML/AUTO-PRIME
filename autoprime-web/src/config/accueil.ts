@@ -18,7 +18,7 @@ export interface MediaAccueil {
 
 export const MEDIA_ACCUEIL_DEFAUT: MediaAccueil = {
   type: "image",
-  source: "",
+  source: "/images/vehicules/toyota-land-cruiser.jpg",
   fondIntegralAtelier: false,
 };
 
