@@ -22,15 +22,16 @@ export default function Services() {
             <PageHeader page="services" />
 
             {/* ----------Services publiés----------- */}
-            <section className="py-16 px-4 md:px-8 lg:px-16">
-                <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <main className="mobile-services-page">
+            <section className="mobile-services-list py-16 px-4 md:px-8 lg:px-16">
+                <div className="mobile-services-grid max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {services.map((service) => (
                         <div
                             key={service.id}
-                            className="bg-white rounded-2xl shadow-card hover:shadow-premium hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col border border-border-light"
+                            className="mobile-service-card bg-white rounded-2xl shadow-card hover:shadow-premium hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col border border-border-light"
                         >
                             {/* En-tête coloré avec icône (balayage lumineux + icône flottante) */}
-                            <div className={`${service.couleur} h-40 flex items-center justify-center card-shine`}>
+                            <div className={`mobile-service-media ${service.couleur} h-40 flex items-center justify-center card-shine`}>
                                 <span
                                     className="material-symbols-outlined text-white animate-bob"
                                     style={{ fontSize: "64px" }}
@@ -39,7 +40,7 @@ export default function Services() {
                                 </span>
                             </div>
                             {/* Contenu */}
-                            <div className="p-6 flex flex-col flex-grow">
+                            <div className="mobile-service-content p-6 flex flex-col flex-grow">
                                 <h3 className="text-xl font-bold text-gray-800 mb-3">
                                     {service.titre}
                                 </h3>
@@ -62,7 +63,7 @@ export default function Services() {
                                         to={service.lien}
                                         className="text-text-secondary hover:text-brand-red font-semibold inline-flex items-center gap-2 mt-3 transition-colors"
                                     >
-                                        Accéder au lien associé
+                                        En savoir plus
                                         <span className="material-symbols-outlined text-lg" aria-hidden="true">
                                             arrow_forward
                                         </span>
@@ -80,7 +81,7 @@ export default function Services() {
             </section>
 
             {/* ----------Statistiques----------- */}
-            <section className="bg-brand-blue-dark py-16 px-4 relative overflow-hidden">
+            <section className="mobile-services-stats bg-brand-blue-dark py-16 px-4 relative overflow-hidden">
                 {/* Formes flottantes + anneau rotatif (animations permanentes) */}
                 <div className="absolute -top-16 -left-16 w-64 h-64 bg-brand-red/20 rounded-full blur-3xl animate-float" aria-hidden="true"></div>
                 <div className="absolute -bottom-20 right-0 w-72 h-72 bg-brand-blue/30 rounded-full blur-3xl animate-float-slow" style={{ animationDelay: "2s" }} aria-hidden="true"></div>
@@ -100,7 +101,7 @@ export default function Services() {
             </section>
 
             {/* ----------Bannière CTA (dégradé animé en continu)----------- */}
-            <section className="bg-gradient-to-r from-brand-blue via-brand-red-dark to-brand-blue-dark bg-[length:220%_220%] animate-gradient-xy py-16 px-4 text-center relative overflow-hidden">
+            <section className="mobile-services-cta bg-gradient-to-r from-brand-blue via-brand-red-dark to-brand-blue-dark bg-[length:220%_220%] animate-gradient-xy py-16 px-4 text-center relative overflow-hidden">
                 <div className="absolute -top-24 left-1/4 w-72 h-72 bg-brand-red/20 rounded-full blur-3xl animate-float" aria-hidden="true" />
                 <div className="max-w-3xl mx-auto relative">
                     <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
@@ -117,6 +118,7 @@ export default function Services() {
                     </Link>
                 </div>
             </section>
+            </main>
         </>
     )
 }

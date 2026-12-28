@@ -136,7 +136,7 @@ export default function VehiculeDetails() {
 
   if (charge) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="mobile-vehicle-detail-state flex min-h-[60vh] items-center justify-center">
         <span className="material-symbols-outlined animate-spin text-4xl text-brand-red">progress_activity</span>
       </div>
     )
@@ -144,7 +144,7 @@ export default function VehiculeDetails() {
 
   if (!vehicule) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center px-4">
+      <div className="mobile-vehicle-detail-state flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center px-4">
         <span className="material-symbols-outlined text-5xl text-brand-blue">directions_car</span>
         <p className="text-lg font-bold text-text-primary">Véhicule introuvable</p>
         <p className="text-text-muted max-w-md">
@@ -220,7 +220,7 @@ function FicheSignature({ vehicule, afficherPrix }: { vehicule: Vehicule; affich
   const estVendu = vehicule.statut === "Vendu"
 
   return (
-    <main>
+    <main className="mobile-vehicle-detail mobile-vehicle-detail--signature">
       {/* --- Hero plein écran avec le véhicule --- */}
       <section className="relative min-h-[70svh] flex items-end overflow-hidden">
         <img
@@ -273,7 +273,7 @@ function FicheSignature({ vehicule, afficherPrix }: { vehicule: Vehicule; affich
 
           {/* Actions */}
           {!estVendu && (
-            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+            <div className="mobile-vehicle-actions mt-8 flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
                 onClick={() => setDemandeOuverte(true)}
@@ -414,7 +414,7 @@ function FicheAtelier({ vehicule, afficherPrix }: { vehicule: Vehicule; afficher
   const regle = "border-[color:var(--at-line,rgba(23,26,28,.2))]"
 
   return (
-    <main className={`bg-[color:var(--at-paper,#ece7dd)] ${encre}`}>
+    <main className={`mobile-vehicle-detail mobile-vehicle-detail--atelier bg-[color:var(--at-paper,#ece7dd)] ${encre}`}>
       <article className="max-w-3xl mx-auto px-5 py-12 md:py-16">
         {/* Manchette */}
         <nav className={`text-[11px] tracking-[0.18em] uppercase border-b ${regle} pb-2 mb-8 flex justify-between`}>
@@ -581,7 +581,7 @@ function FicheCatalogue({ vehicule, afficherPrix }: { vehicule: Vehicule; affich
   const estVendu = vehicule.statut === "Vendu"
 
   return (
-    <main className="bg-white">
+    <main className="mobile-vehicle-detail mobile-vehicle-detail--catalogue bg-white">
       {/* Fil d'ariane */}
       <nav className="border-b border-black/10 bg-brand-surface/60">
         <p className="max-w-6xl mx-auto px-4 py-3 text-[12px] uppercase tracking-[0.12em] text-text-muted flex gap-2 items-center">

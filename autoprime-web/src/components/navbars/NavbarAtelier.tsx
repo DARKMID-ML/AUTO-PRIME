@@ -6,6 +6,7 @@ import { adresseComplete, useEntreprise } from "@/config/entreprise";
 import { NAV_CTA, useNavLinks } from "@/config/nav";
 import LienMesDemandes from "@/components/LienMesDemandes";
 import MenuServices from "@/components/navbars/MenuServices";
+import ThemeToggle from "@/components/ThemeToggle";
 
 /**
  * Composition « Atelier » — barre de navigation classique, en haut.
@@ -64,21 +65,24 @@ export default function NavbarAtelier() {
             />
           </div>
 
-          <Link
-            to={NAV_CTA.to}
-            className="ml-auto hidden items-center gap-2 rounded-template bg-brand-red px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-90 md:inline-flex"
-            onClick={fermer}
-          >
-            {NAV_CTA.name}
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
-          </Link>
+          <div className="ml-auto hidden items-center gap-3 md:flex">
+            <ThemeToggle />
+            <Link
+              to={NAV_CTA.to}
+              className="inline-flex items-center gap-2 rounded-template bg-brand-red px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-90"
+              onClick={fermer}
+            >
+              {NAV_CTA.name}
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </Link>
+          </div>
 
           <button
             type="button"
             onClick={() => setOuvert(!ouvert)}
             aria-expanded={ouvert}
-            aria-label="Ouvrir le menu"
-            className="ml-auto flex h-10 w-10 items-center justify-center rounded-template border border-[color:var(--at-line)] text-text-primary md:hidden"
+            aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"}
+            className="ml-auto flex h-11 w-11 items-center justify-center rounded-template border border-[color:var(--at-line)] text-text-primary md:hidden"
           >
             <span className="material-symbols-outlined">{ouvert ? "close" : "menu"}</span>
           </button>
@@ -86,7 +90,7 @@ export default function NavbarAtelier() {
       </div>
 
       {ouvert && (
-        <div className="max-h-[calc(100svh-5rem)] animate-slide-down overflow-y-auto border-b-2 border-[color:var(--at-ink)] bg-[color:var(--at-paper)] px-5 py-4 md:hidden">
+        <div id="menu-mobile-atelier" className="atelier-mobile-menu max-h-[calc(100svh-5rem)] animate-slide-down overflow-y-auto border-b-2 border-[color:var(--at-ink)] bg-[color:var(--at-paper)] px-5 py-4 md:hidden">
           <nav className="space-y-0.5" aria-label="Navigation principale">
             {navLinks.map((lien) => lien.sousLiens ? (
               <MenuServices key={lien.to} parent={lien} pages={lien.sousLiens} variante="atelier" mobile onNavigate={fermer} />
@@ -127,6 +131,8 @@ export default function NavbarAtelier() {
               {adresseComplete(entreprise)}
             </p>
           </div>
+
+          <ThemeToggle className="mt-4 w-full" showLabel />
 
           <Link
             to={NAV_CTA.to}

@@ -6,6 +6,7 @@ import { adresseComplete, useEntreprise } from "@/config/entreprise";
 import { NAV_CTA, useNavLinks } from "@/config/nav";
 import { usePages } from "@/config/pages";
 import MenuServices from "@/components/navbars/MenuServices";
+import ThemeToggle from "@/components/ThemeToggle";
 
 /**
  * Composition « Catalogue » — barre utilitaire de concession.
@@ -120,6 +121,7 @@ export default function NavbarCatalogue() {
           )}
 
           <div className="hidden md:flex items-center gap-4 ml-auto">
+            <ThemeToggle />
             {pages.services && (
               <Link to="/services" className="flex flex-col items-center text-text-secondary hover:text-brand-red transition-colors">
                 <span className="material-symbols-outlined text-2xl" aria-hidden="true">storefront</span>
@@ -141,7 +143,7 @@ export default function NavbarCatalogue() {
                 <span className="material-symbols-outlined text-3xl">search</span>
               </Link>
             )}
-            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 text-text-primary" aria-expanded={isMenuOpen} aria-label="Ouvrir le menu">
+            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 text-text-primary" aria-expanded={isMenuOpen} aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}>
               <span className="material-symbols-outlined text-3xl">{isMenuOpen ? "close" : "menu"}</span>
             </button>
           </div>
@@ -149,7 +151,7 @@ export default function NavbarCatalogue() {
       </div>
 
       {/* Rangée de rayons */}
-      <div className="bg-white border-b-2 border-brand-red/20">
+      <div className="hidden border-b-2 border-brand-red/20 bg-white md:block">
         <div className="max-w-[92rem] mx-auto px-5 hidden md:flex items-stretch">
           {navLinks.map((link) => link.sousLiens ? (
             <MenuServices key={link.to} parent={link} pages={link.sousLiens} variante="catalogue" />
@@ -168,17 +170,10 @@ export default function NavbarCatalogue() {
           </span>
         </div>
 
-        <div className="md:hidden flex items-center gap-2 px-5 h-11 overflow-x-auto">
-          {navLinks.map((link) => (
-            <Link key={link.to} to={link.to} className="whitespace-nowrap text-[12px] font-bold uppercase tracking-wide text-text-secondary">
-              {link.name}
-            </Link>
-          ))}
-        </div>
       </div>
 
       {isMenuOpen && (
-        <div className="md:hidden bg-white border-b border-black/10 animate-slide-down">
+        <div id="menu-mobile-catalogue" className="catalogue-mobile-menu md:hidden bg-white border-b border-black/10 animate-slide-down">
           <nav className="px-5 py-3" aria-label="Navigation principale">
             {navLinks.map((link) => link.sousLiens ? (
               <MenuServices key={link.to} parent={link} pages={link.sousLiens} variante="catalogue" mobile onNavigate={() => setIsMenuOpen(false)} />
@@ -210,6 +205,7 @@ export default function NavbarCatalogue() {
           </form>
           )}
           <div className="px-5 py-4 space-y-2">
+            <ThemeToggle className="w-full" showLabel />
             <a href={telHref(entreprise.telephoneMobile)} className="flex items-center gap-2 text-sm font-semibold text-text-secondary">
               <span className="material-symbols-outlined text-xl" aria-hidden="true">call</span>
               {entreprise.telephoneMobile}

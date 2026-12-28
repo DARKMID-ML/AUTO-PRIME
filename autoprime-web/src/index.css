@@ -267,9 +267,9 @@
 .btn-premium {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--theme-primary, #C41E3A) 0%, var(--theme-primary-dark, #9e0027) 100%);
+  background: linear-gradient(135deg, var(--theme-primary-cta, var(--theme-primary-dark, #9e0027)) 0%, color-mix(in srgb, var(--theme-primary-cta, var(--theme-primary-dark, #9e0027)) 78%, #000000) 100%);
   box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--theme-primary, #C41E3A) 55%, transparent);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+  transition: transform 0.25s ease, filter 0.25s ease;
 }
 .btn-premium::after {
   content: "";
@@ -282,8 +282,11 @@
 }
 .btn-premium:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 36px -12px rgba(196, 30, 58, 0.65);
   filter: brightness(1.05);
+}
+
+:root [class~="bg-brand-red"][class~="text-white"] {
+  background-color: var(--theme-primary-cta, var(--theme-primary-dark, #9e0027));
 }
 
 .btn-ghost {
@@ -304,7 +307,6 @@
   transform: translateY(28px);
   transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
 }
 .reveal.is-visible {
   opacity: 1;
@@ -319,7 +321,6 @@
   transform: none;
   clip-path: inset(0 100% 0 0);
   transition: clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-  will-change: clip-path, opacity;
 }
 .reveal--wipe.is-visible { clip-path: inset(0 0 0 0); }
 .reveal--left.is-visible,
@@ -406,6 +407,127 @@
   }
 }
 
+/* Small screens: prioritize one clear action and keep secondary controls folded. */
+@media (max-width: 767px) {
+  :root[data-site-layout="signature"]:not([data-navbar-style]),
+  :root[data-navbar-style="signature"],
+  :root[data-site-layout="catalogue"]:not([data-navbar-style]),
+  :root[data-navbar-style="catalogue"] {
+    --nav-offset: 5.25rem;
+  }
+
+  :root[data-navbar-style="atelier"] {
+    --nav-offset: 5.5rem;
+  }
+
+  .signature-mobile-menu,
+  .catalogue-mobile-menu {
+    position: fixed;
+    inset: 5.125rem 0 0;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .atelier-mobile-menu {
+    position: fixed;
+    inset: 5.375rem 0 0;
+    max-height: none;
+    overscroll-behavior: contain;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  nav .md\:hidden a,
+  nav .md\:hidden button {
+    min-height: 44px;
+  }
+
+  .signature-hero {
+    min-height: 100svh;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 5rem;
+  }
+
+  .signature-hero-content {
+    width: 100%;
+    max-width: none;
+    padding: 1.75rem 1.25rem 1rem;
+    text-align: left;
+  }
+
+  .signature-hero-content h1 {
+    max-width: 15ch;
+    margin-bottom: 1rem;
+    font-size: clamp(2.5rem, 11vw, 3.5rem);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .signature-hero-content > p {
+    max-width: 34rem;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .signature-hero-content > div:last-child a {
+    display: flex;
+    min-height: 48px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .signature-hero-stats {
+    position: relative;
+    inset: auto;
+    padding: 0 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .signature-hero-stats > div {
+    max-width: none;
+    border-radius: var(--template-radius);
+  }
+
+  .signature-hero-stats > div > div {
+    padding: .75rem .4rem;
+  }
+
+  .signature-ambient-orb,
+  .signature-headlight,
+  .signature-road-glint {
+    display: none;
+  }
+
+  .signature-hero .animate-ken-burns {
+    animation: none;
+  }
+
+  .signature-vehicle-rail {
+    gap: .75rem;
+    padding-inline: 1rem;
+  }
+
+  .signature-vehicle-item {
+    flex-basis: calc(100vw - 3rem);
+    max-width: 440px;
+  }
+
+  .home-atelier .atelier-hero-visual {
+    min-height: 15rem;
+  }
+
+  .catalogue-hero-content {
+    gap: 1.75rem;
+    padding: 1.75rem 1rem 2rem;
+  }
+
+  .catalogue-hero-stats > div > div {
+    padding: .875rem .75rem;
+  }
+}
+
 #root {
   width: 100%;
   min-height: 100svh;
@@ -449,7 +571,7 @@ h1, h2, h3, h4, h5, h6 {
 .site-nav-offset { padding-top: var(--nav-offset, 8rem); }
 :root[data-site-layout="catalogue"] { --nav-offset: 11.5rem; }
 @media (max-width: 767px) {
-  :root[data-site-layout="catalogue"] { --nav-offset: 9.75rem; }
+  :root[data-site-layout="catalogue"] { --nav-offset: 5.125rem; }
 }
 
 /* ────────────────────────── Catalogue : inventaire ───────────────────────── */
@@ -633,3 +755,2377 @@ h1, h2, h3, h4, h5, h6 {
 :root[data-site-layout="atelier"][data-radius="rounded"] { --template-radius: 8px; }
 :root[data-site-layout="atelier"][data-radius="soft"] { --template-radius: 5px; }
 :root[data-site-layout="atelier"][data-radius="sharp"] { --template-radius: 2px; }
+
+/* Mouvement automobile propre à chaque composition. */
+@keyframes signature-headlight-sweep {
+  0%, 72% { opacity: 0; transform: translateX(0) skewX(-18deg); }
+  75% { opacity: 0.55; }
+  83% { opacity: 0; transform: translateX(190vw) skewX(-18deg); }
+  100% { opacity: 0; transform: translateX(190vw) skewX(-18deg); }
+}
+
+@keyframes signature-road-glint {
+  0% { opacity: 0; transform: scaleX(0); }
+  45% { opacity: 0.8; }
+  100% { opacity: 0.2; transform: scaleX(1); }
+}
+
+@keyframes atelier-inspection-scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100%); }
+}
+
+.signature-headlight {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.signature-headlight::before {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -45vw;
+  width: 34vw;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 22%), transparent);
+  opacity: 0;
+  animation: signature-headlight-sweep 8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.signature-road-glint {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  bottom: 10rem;
+  left: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 8%, rgb(255 255 255 / 15%) 40%, var(--color-brand-red) 72%, transparent 92%);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: signature-road-glint 1.4s cubic-bezier(0.16, 1, 0.3, 1) 600ms both;
+}
+
+.atelier-hero-visual::after {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 49.5%, rgb(255 255 255 / 24%) 50%, transparent 50.5%);
+  transform: translateY(-100%);
+  animation: atelier-inspection-scan 5.2s cubic-bezier(0.4, 0, 0.2, 1) 1.2s infinite;
+}
+
+.signature-vehicle-rail {
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--theme-primary) transparent;
+  scrollbar-width: thin;
+}
+
+.signature-vehicle-item {
+  flex: 0 0 min(84vw, 440px);
+}
+
+.home-catalogue .catalogue-results article img {
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.home-catalogue .catalogue-results article:hover img {
+  transform: scale(1.035);
+}
+
+/* Les autres pages publiques ont une arrivée brève, sans bloquer la navigation. */
+.public-route-motion {
+  animation: public-route-arrive 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes public-route-arrive {
+  from { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.992); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Atelier : travelling d'inspection lent, puis zoom photo au survol/focus. */
+@keyframes atelier-camera-drift {
+  from { transform: scale(1.02) translateX(0); }
+  to { transform: scale(1.075) translateX(-0.7%); }
+}
+
+.home-atelier .atelier-hero-visual img,
+.home-atelier .atelier-hero-visual video {
+  animation: atelier-camera-drift 14s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+  transform-origin: center;
+}
+
+.home-atelier .atelier-vehicle-card img {
+  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.home-atelier .atelier-vehicle-card:hover img,
+.home-atelier .atelier-vehicle-card:focus-within img {
+  transform: scale(1.055);
+}
+
+/* Catalogue : le fond circule doucement, les fiches entrent en cascade nette. */
+@keyframes catalogue-hero-cruise {
+  from { transform: scale(1.02) translateX(0); }
+  to { transform: scale(1.09) translateX(-0.8%); }
+}
+
+.home-catalogue .catalogue-hero-media {
+  animation: catalogue-hero-cruise 20s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+  transform-origin: center;
+}
+
+.home-catalogue .catalogue-results > .reveal > article {
+  opacity: 0;
+  transform: translateY(14px) scale(0.975);
+  transition: opacity 380ms cubic-bezier(0.2, 0, 0, 1), transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.home-catalogue .catalogue-results > .reveal.is-visible > article {
+  opacity: 1;
+  transform: none;
+}
+
+.home-catalogue .catalogue-results article:hover img,
+.home-catalogue .catalogue-results article:focus-within img {
+  transform: scale(1.055);
+}
+
+/* Sombre : les tons restent dérivés des deux couleurs secondaires du thème actif. */
+:root[data-color-mode="dark"] {
+  --dark-surface: color-mix(in srgb, var(--theme-secondary-dark, #101f30) 82%, var(--theme-secondary, #18324b));
+  --dark-surface-raised: color-mix(in srgb, var(--theme-secondary-dark, #101f30) 60%, var(--theme-secondary, #18324b));
+}
+
+:root[data-color-mode="dark"] body {
+  color: var(--color-text-primary);
+  background-color: var(--dark-surface);
+}
+
+:root[data-color-mode="dark"] .bg-white,
+:root[data-color-mode="dark"] .bg-white\/95 {
+  background-color: var(--dark-surface-raised);
+}
+
+:root[data-color-mode="dark"] .bg-brand-light {
+  background-color: var(--dark-surface);
+}
+
+:root[data-color-mode="dark"] .bg-brand-surface {
+  background-color: var(--dark-surface-raised);
+}
+
+:root[data-color-mode="dark"] .text-brand-red {
+  color: color-mix(in srgb, var(--theme-primary) 52%, var(--color-text-primary));
+}
+
+:root[data-color-mode="dark"] .text-brand-blue,
+:root[data-color-mode="dark"] .hover\:text-brand-blue:hover {
+  color: var(--color-text-secondary);
+}
+
+:root[data-color-mode="dark"] .btn-premium {
+  background: linear-gradient(135deg, var(--theme-primary-cta), color-mix(in srgb, var(--theme-primary-cta) 78%, #000000));
+}
+
+:root[data-color-mode="dark"][data-site-layout="atelier"] .btn-premium {
+  background: var(--at-ink);
+}
+
+:root[data-color-mode="dark"] .glass,
+:root[data-color-mode="dark"] .glass-dark {
+  border-color: var(--color-border-standard);
+  background-color: color-mix(in srgb, var(--dark-surface-raised) 90%, transparent);
+  color: var(--color-text-primary);
+}
+
+:root[data-color-mode="dark"] [class*="border-black/"] {
+  border-color: color-mix(in srgb, var(--color-text-primary) 22%, transparent);
+}
+
+:root[data-color-mode="dark"] .text-gray-500,
+:root[data-color-mode="dark"] .text-gray-600,
+:root[data-color-mode="dark"] .text-gray-700,
+:root[data-color-mode="dark"] .text-gray-800,
+:root[data-color-mode="dark"] .text-gray-900 {
+  color: var(--color-text-secondary);
+}
+
+:root[data-color-mode="dark"] input,
+:root[data-color-mode="dark"] select,
+:root[data-color-mode="dark"] textarea {
+  border-color: var(--color-border-standard);
+  background-color: var(--dark-surface-raised);
+  color: var(--color-text-primary);
+}
+
+:root[data-color-mode="dark"] input::placeholder,
+:root[data-color-mode="dark"] textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+:root[data-color-mode="dark"] option {
+  background-color: var(--dark-surface-raised);
+  color: var(--color-text-primary);
+}
+
+:root[data-color-mode="dark"] ::selection {
+  color: var(--color-text-primary);
+  background-color: color-mix(in srgb, var(--theme-primary) 55%, var(--dark-surface));
+}
+
+:root[data-color-mode="dark"] :focus-visible {
+  outline-color: color-mix(in srgb, var(--theme-primary) 52%, var(--color-text-primary));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-headlight::before,
+  .signature-road-glint,
+  .atelier-hero-visual::after {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+
+  .public-route-motion,
+  .home-atelier .atelier-hero-visual img,
+  .home-atelier .atelier-hero-visual video,
+  .home-catalogue .catalogue-hero-media {
+    animation: none;
+    transform: none;
+  }
+
+  .home-atelier .atelier-vehicle-card img,
+  .home-catalogue .catalogue-results article img,
+  .home-catalogue .catalogue-results > .reveal > article {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .home-atelier .atelier-vehicle-card:hover img,
+  .home-atelier .atelier-vehicle-card:focus-within img,
+  .home-catalogue .catalogue-results article:hover img,
+  .home-catalogue .catalogue-results article:focus-within img {
+    transform: none;
+  }
+}
+
+/* Inventaires mobiles : deux véhicules visibles côte à côte, cartes condensées. */
+@media (max-width: 767px) {
+  .vehicle-results-grid:not(.vehicle-results-list) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+  }
+
+  .vehicle-results-grid > *,
+  .vehicle-card {
+    min-width: 0;
+  }
+
+  .signature-vehicle-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    overflow: visible;
+    padding-inline: 0;
+    scroll-snap-type: none;
+  }
+
+  .signature-vehicle-item {
+    width: auto;
+    min-width: 0;
+    flex: initial;
+    scroll-snap-align: none;
+  }
+
+  .atelier-featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+  }
+
+  .home-atelier .atelier-vehicle-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-atelier .atelier-vehicle-card > div:first-child {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) {
+    min-width: 0;
+    padding: .625rem;
+  }
+
+  .home-atelier .atelier-vehicle-card h3 {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: .95rem;
+    line-height: 1.2;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > p:first-child {
+    font-size: .58rem;
+    line-height: 1.25;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > p:nth-of-type(2) {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: .64rem;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > div:last-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+    padding-top: .5rem;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > div:last-child button {
+    min-height: 44px;
+    justify-content: center;
+    padding: .3rem .4rem;
+    font-size: .58rem;
+    letter-spacing: .04em;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > div:last-child a {
+    min-height: 44px;
+    justify-content: center;
+    padding: .3rem .4rem;
+    font-size: .58rem;
+    letter-spacing: .04em;
+  }
+
+  .vehicle-card--signature .vehicle-card-media > img,
+  .vehicle-card--catalogue .vehicle-card-media > img {
+    height: 7rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-media > span {
+    top: .4rem;
+    right: .4rem;
+    gap: .25rem;
+    padding: .25rem .4rem;
+    font-size: .58rem;
+    line-height: 1.1;
+  }
+
+  .vehicle-card--signature .vehicle-card-content,
+  .vehicle-card--atelier .vehicle-card-content,
+  .vehicle-card--catalogue .vehicle-card-content {
+    padding: .625rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-brand,
+  .vehicle-card--catalogue .vehicle-card-brand {
+    overflow: hidden;
+    font-size: .6rem;
+    letter-spacing: .08em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vehicle-card--signature .vehicle-card-title,
+  .vehicle-card--catalogue .vehicle-card-title,
+  .vehicle-card--atelier .vehicle-card-content h3 {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: .95rem;
+    line-height: 1.15;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .vehicle-card--signature .vehicle-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .45rem;
+    margin-bottom: .5rem;
+    font-size: .64rem;
+    line-height: 1.3;
+  }
+
+  .vehicle-card--signature .vehicle-card-meta-item {
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    gap: .15rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-meta-item > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vehicle-card--signature .vehicle-card-meta-item .material-symbols-outlined {
+    flex: 0 0 auto;
+    font-size: .75rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-divider {
+    display: none;
+  }
+
+  .vehicle-card--signature .vehicle-card-actions {
+    gap: .4rem;
+    padding-top: .625rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-price > p:last-child,
+  .vehicle-card--catalogue .vehicle-card-price > p:last-child {
+    overflow-wrap: anywhere;
+    font-size: 1rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-price > p:first-child {
+    font-size: .52rem;
+    letter-spacing: .04em;
+  }
+
+  .vehicle-card--signature .vehicle-card-actions .btn-premium {
+    min-height: 2.75rem;
+    padding: .35rem .5rem;
+    font-size: .62rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-actions a {
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 2.75rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .vehicle-card--atelier .vehicle-card-media img {
+    padding: .25rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-media > span {
+    top: .35rem;
+    left: .35rem;
+    padding: .2rem .35rem;
+    font-size: .58rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-content h3 {
+    margin-top: .25rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-description {
+    display: none;
+  }
+
+  .vehicle-card--atelier .vehicle-card-specs {
+    gap: .2rem;
+    margin-top: .5rem;
+    padding-block: .4rem;
+    font-size: .62rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-specs > div:nth-child(n + 3),
+  .vehicle-card--catalogue .vehicle-card-specs > div:nth-child(n + 3) {
+    display: none;
+  }
+
+  .vehicle-card--atelier .vehicle-card-specs > div {
+    gap: .25rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-specs dd,
+  .vehicle-card--catalogue .vehicle-card-specs dd {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vehicle-card--atelier .vehicle-card-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: .5rem;
+    margin-top: .5rem;
+    padding-top: .5rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-price > p:last-child {
+    font-size: 1rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-actions > div:last-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .25rem;
+    width: 100%;
+  }
+
+  .vehicle-card--atelier .vehicle-card-actions button,
+  .vehicle-card--atelier .vehicle-card-actions a {
+    min-height: 2.75rem;
+    justify-content: center;
+    padding: .3rem .35rem;
+    font-size: .62rem;
+    line-height: 1.2;
+  }
+
+  .vehicle-card--catalogue .catalogue-card-status,
+  .vehicle-card--catalogue .catalogue-card-service {
+    padding: .25rem .35rem;
+    font-size: .55rem;
+    letter-spacing: .04em;
+    line-height: 1.1;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-specs {
+    margin-top: .5rem;
+    font-size: .62rem;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-specs > div {
+    gap: .25rem;
+    padding-block: .3rem;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .45rem;
+    padding-top: .625rem;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-actions > div:last-child {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: .3rem;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-actions button {
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-actions a {
+    display: flex;
+    min-width: 0;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: .3rem .35rem;
+    font-size: .58rem;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-actions > div:last-child {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+  }
+}
+
+/* Recomposition téléphone : les pages sont redistribuées, pas simplement réduites. */
+@media (min-width: 768px) {
+  .home-catalogue .catalogue-hero-fallback {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --mobile-page-gutter: 1rem;
+    --mobile-section-space: 2.75rem;
+  }
+
+  .mobile-market-page,
+  .mobile-services-page,
+  .mobile-content-page,
+  .mobile-vehicle-detail {
+    min-width: 0;
+    overflow: clip;
+  }
+
+  .mobile-market-page .site-nav-offset h1,
+  .mobile-content-page > section:first-child h1,
+  .mobile-custom-page > header h1 {
+    max-width: 15ch;
+    font-size: clamp(2rem, 9vw, 2.75rem);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .public-page-header {
+    scroll-margin-top: var(--nav-offset, 5.25rem);
+  }
+
+  .public-page-header--catalogue > div {
+    padding-inline: var(--mobile-page-gutter);
+  }
+
+  .public-page-header--catalogue > div > div:first-child {
+    gap: .375rem;
+    min-height: 44px;
+    padding-block: 0;
+    font-size: .65rem;
+  }
+
+  .public-page-header--catalogue > div > div:nth-child(2) {
+    gap: .5rem;
+    padding-block: .75rem .875rem;
+  }
+
+  .public-page-header--catalogue h1 {
+    max-width: 14ch;
+    font-size: clamp(1.875rem, 8vw, 2.25rem);
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .public-page-header--catalogue p {
+    max-width: 38ch;
+    line-height: 1.5;
+  }
+
+  .public-page-header--catalogue > div > div:nth-child(2) > div:first-child > p:last-child {
+    margin-top: .5rem;
+    max-width: 34ch;
+    font-size: .875rem;
+    line-height: 1.45;
+  }
+
+  .public-page-header--catalogue > div > div:nth-child(2) > div:nth-child(2) {
+    gap: .5rem;
+  }
+
+  .public-page-header--atelier > div > div:nth-child(2) {
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+
+  .public-page-header--atelier h1,
+  .public-page-header--signature h1 {
+    max-width: 14ch;
+    font-size: clamp(2rem, 8vw, 2.5rem);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .public-page-header--signature > div > p:nth-of-type(2) {
+    margin-top: 1.25rem;
+  }
+
+  .public-page-header--signature > div > h1 + p {
+    max-width: 38ch;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .mobile-market-page .site-nav-offset p,
+  .mobile-content-page > section:first-child p,
+  .mobile-custom-page > header p {
+    text-wrap: pretty;
+  }
+
+  .mobile-market-page .site-nav-offset a[href^="/"],
+  .mobile-market-page .site-nav-offset a[href^="#"] {
+    min-height: 44px;
+  }
+
+  .mobile-market-toolbar {
+    padding: .625rem var(--mobile-page-gutter);
+  }
+
+  .mobile-market-toolbar-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .5rem;
+  }
+
+  .mobile-market-toolbar-inner > div:first-child {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .mobile-market-toolbar-inner > div:nth-child(2) {
+    min-height: 44px;
+    align-self: center;
+  }
+
+  .mobile-market-toolbar-inner > div:nth-child(2) button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .mobile-market-toolbar-inner > div:last-child {
+    justify-content: flex-end;
+    gap: .5rem;
+    min-width: 0;
+  }
+
+  .mobile-market-toolbar-inner > div:last-child label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mobile-market-toolbar-inner > div:last-child select {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding-inline: .625rem;
+  }
+
+  .mobile-market-toolbar-inner input,
+  .mobile-market-toolbar-inner select,
+  .mobile-filter-panel select {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .mobile-market-content {
+    padding: .875rem .75rem 3rem;
+  }
+
+  .mobile-market-layout {
+    gap: .875rem;
+  }
+
+  .mobile-filter-panel {
+    padding: .875rem;
+    border-radius: .75rem;
+    box-shadow: none;
+  }
+
+  .mobile-filter-heading {
+    gap: .5rem;
+    margin-bottom: .625rem;
+  }
+
+  .mobile-filter-panel h2 {
+    min-width: 0;
+    margin-bottom: 0;
+    font-size: .95rem;
+  }
+
+  .mobile-filter-actions {
+    flex-shrink: 0;
+    gap: .25rem;
+  }
+
+  .mobile-filter-toggle,
+  .mobile-filter-reset {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .mobile-filter-panel h2 .material-symbols-outlined {
+    animation: none;
+  }
+
+  .mobile-filter-panel button,
+  .mobile-filter-panel label {
+    min-height: 44px;
+  }
+
+  .mobile-market-page--sale .mobile-filter-panel #filtres-vente:not(.hidden) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem .75rem;
+  }
+
+  .mobile-market-page--sale .mobile-filter-panel #filtres-vente > div {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .mobile-market-page--sale .mobile-filter-panel #filtres-vente label {
+    gap: .4rem;
+    margin-bottom: .125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-market-page--sale .mobile-filter-panel #filtres-vente select {
+    padding-inline: .5rem;
+  }
+
+  .mobile-market-page--rental .mobile-filter-panel {
+    display: block;
+  }
+
+  .mobile-market-page--rental .mobile-filter-heading {
+    margin-bottom: .5rem;
+  }
+
+  .mobile-market-page--rental .mobile-filter-panel #filtres-location:not(.hidden) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .25rem .75rem;
+  }
+
+  .mobile-market-page--rental .mobile-filter-panel #filtres-location > button {
+    grid-column: 1 / -1;
+  }
+
+  .mobile-market-page--rental .mobile-filter-panel #filtres-location > div {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .mobile-market-page--rental .mobile-filter-panel #filtres-location > div:nth-of-type(3) {
+    grid-column: 1 / -1;
+  }
+
+  .mobile-market-page--rental .mobile-filter-panel > div label {
+    min-height: 40px;
+    gap: .4rem;
+    margin-bottom: .125rem;
+    font-size: .8rem;
+  }
+
+  .mobile-market-page--rental .mobile-filter-panel > div:nth-of-type(2) button {
+    min-height: 42px;
+    padding-inline: .625rem;
+    font-size: .78rem;
+  }
+
+  .vehicle-results-grid:not(.vehicle-results-list) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+  }
+
+  .vehicle-results-list {
+    gap: .875rem;
+  }
+
+  .mobile-market-results,
+  .vehicle-results-grid > *,
+  .vehicle-card {
+    min-width: 0;
+  }
+
+  .vehicle-card--signature,
+  .vehicle-card--catalogue,
+  .vehicle-card--atelier {
+    height: 100%;
+    border-radius: .75rem;
+    box-shadow: none;
+  }
+
+  .vehicle-card--signature .vehicle-card-media,
+  .vehicle-card--catalogue .vehicle-card-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .vehicle-card--signature .vehicle-card-media > img,
+  .vehicle-card--catalogue .vehicle-card-media > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vehicle-card--signature .vehicle-card-content,
+  .vehicle-card--catalogue .vehicle-card-content,
+  .vehicle-card--atelier .vehicle-card-content {
+    padding: .75rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-brand,
+  .vehicle-card--catalogue .vehicle-card-brand {
+    font-size: .75rem;
+    line-height: 1.35;
+  }
+
+  .vehicle-card--signature .vehicle-card-title,
+  .vehicle-card--catalogue .vehicle-card-title,
+  .vehicle-card--atelier .vehicle-card-content h3 {
+    font-size: .95rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .vehicle-card--signature .vehicle-card-meta {
+    gap: .3rem .5rem;
+    margin-bottom: .5rem;
+    font-size: .75rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-specs {
+    font-size: .75rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-meta-item {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .vehicle-card--signature .vehicle-card-meta-item > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vehicle-card--signature .vehicle-card-actions,
+  .vehicle-card--catalogue .vehicle-card-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+    padding-top: .625rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-actions > div:last-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: .375rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-actions button,
+  .vehicle-card--signature .vehicle-card-actions a,
+  .vehicle-card--catalogue .vehicle-card-actions button,
+  .vehicle-card--catalogue .vehicle-card-actions a {
+    min-width: 0;
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .vehicle-card--signature .vehicle-card-actions button {
+    padding-inline: .4rem;
+    font-size: .75rem;
+  }
+
+  .vehicle-card--signature .vehicle-card-actions a {
+    width: 44px;
+    flex-basis: 44px;
+  }
+
+  .vehicle-card--signature .vehicle-card-price > p:last-child,
+  .vehicle-card--catalogue .vehicle-card-price > p:last-child,
+  .vehicle-card--atelier .vehicle-card-price > p:last-child {
+    font-size: 1rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vehicle-card--signature .vehicle-card-price > p:first-child,
+  .vehicle-card--catalogue .vehicle-card-price > p:first-child {
+    font-size: .75rem;
+    letter-spacing: .04em;
+  }
+
+  .vehicle-card--atelier .vehicle-card-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .vehicle-card--atelier .vehicle-card-media img {
+    padding: .375rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-media > span {
+    top: .4rem;
+    left: .4rem;
+    padding: .25rem .4rem;
+    font-size: .75rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-description {
+    display: none;
+  }
+
+  .vehicle-card--atelier .vehicle-card-specs {
+    display: grid;
+    gap: .125rem;
+    margin-top: .5rem;
+    padding-block: .375rem;
+    font-size: .75rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-specs > div:nth-child(n + 3),
+  .vehicle-card--catalogue .vehicle-card-specs > div:nth-child(n + 3) {
+    display: none;
+  }
+
+  .vehicle-card--atelier .vehicle-card-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+    margin-top: .5rem;
+    padding-top: .625rem;
+  }
+
+  .vehicle-card--atelier .vehicle-card-actions > div:last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .375rem;
+    width: 100%;
+  }
+
+  .vehicle-card--atelier .vehicle-card-actions button,
+  .vehicle-card--atelier .vehicle-card-actions a {
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    padding: .35rem;
+    font-size: .75rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .vehicle-card--catalogue .catalogue-card-status,
+  .vehicle-card--catalogue .catalogue-card-service {
+    max-width: 70%;
+    padding: .25rem .4rem;
+    font-size: .75rem;
+    line-height: 1.15;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-specs {
+    margin-top: .5rem;
+    font-size: .75rem;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-specs > div {
+    gap: .25rem;
+    padding-block: .35rem;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-actions > div:last-child {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: .375rem;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-actions button {
+    width: 44px;
+    padding: 0;
+  }
+
+  .vehicle-card--catalogue .vehicle-card-actions a {
+    justify-content: center;
+    padding-inline: .35rem;
+    font-size: .75rem;
+    white-space: normal;
+  }
+
+  .signature-hero {
+    min-height: min(52rem, 100svh);
+    align-items: flex-start;
+  }
+
+  .signature-hero-content {
+    padding: 7.5rem 1rem 13rem;
+    text-align: left;
+  }
+
+  .signature-hero-content > h1 {
+    max-width: 12ch;
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+    line-height: .98;
+    text-wrap: balance;
+  }
+
+  .signature-hero-content > p {
+    max-width: 34ch;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .signature-hero-content > div:last-child {
+    align-items: stretch;
+  }
+
+  .signature-hero-content > div:last-child a {
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  .signature-hero-stats {
+    bottom: 1rem;
+    padding: 0 1rem;
+  }
+
+  .signature-hero-stats > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: .875rem;
+    overflow: hidden;
+  }
+
+  .signature-hero-stats > div > div {
+    padding: .625rem .5rem;
+  }
+
+  .signature-hero-stats > div > div p:first-child {
+    font-size: 1.25rem;
+  }
+
+  .home-signature #services > .max-w-7xl {
+    display: grid;
+    gap: .625rem;
+  }
+
+  .home-signature #services > .max-w-7xl > .reveal > div {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0 .75rem;
+    align-items: start;
+    padding: .875rem;
+    text-align: left;
+    border-radius: .75rem;
+    box-shadow: none;
+  }
+
+  .home-signature #services > .max-w-7xl > .reveal > div > div {
+    grid-row: 1 / span 3;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    border-radius: .625rem;
+    transform: none;
+  }
+
+  .home-signature #services > .max-w-7xl > .reveal > div h3,
+  .home-signature #services > .max-w-7xl > .reveal > div p,
+  .home-signature #services > .max-w-7xl > .reveal > div a {
+    margin-top: .125rem;
+    margin-bottom: .25rem;
+  }
+
+  .signature-vehicle-rail,
+  .home-atelier .atelier-featured-grid {
+    display: flex;
+    gap: .875rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-inline: -1rem;
+    padding: 0 1rem 1rem;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .signature-vehicle-rail::-webkit-scrollbar,
+  .home-atelier .atelier-featured-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .signature-vehicle-item,
+  .home-atelier .atelier-featured-grid > .reveal {
+    flex: 0 0 min(82vw, 22rem);
+    width: min(82vw, 22rem);
+    scroll-snap-align: start;
+  }
+
+  .home-signature section,
+  .home-atelier > section,
+  .home-catalogue > section {
+    scroll-margin-top: 5rem;
+  }
+
+  .home-signature section.py-20,
+  .home-atelier section.py-16,
+  .home-catalogue section.py-12 {
+    padding-block: var(--mobile-section-space);
+  }
+
+  .home-signature .signature-vehicle-rail ~ div a,
+  .home-atelier section a,
+  .home-catalogue section a {
+    min-height: 44px;
+  }
+
+  .home-atelier > section:first-of-type {
+    padding-inline: 1rem;
+  }
+
+  .home-atelier > section:first-of-type > div > div:first-child {
+    padding-block: 2.25rem;
+  }
+
+  .home-atelier .atelier-hero-visual {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: .75rem;
+  }
+
+  .home-atelier .atelier-hero-visual > .reveal {
+    inset-inline: .875rem;
+    bottom: .875rem;
+  }
+
+  .home-atelier .atelier-vehicle-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-atelier .atelier-vehicle-card > div:first-child {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) {
+    min-width: 0;
+    padding: .75rem;
+  }
+
+  .home-atelier .atelier-vehicle-card h3 {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 1rem;
+    line-height: 1.2;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > p:first-child {
+    font-size: .75rem;
+    line-height: 1.35;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > p:nth-of-type(2) {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: .75rem;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > div:last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > div:last-child button,
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > div:last-child a {
+    min-height: 44px;
+    justify-content: center;
+    padding: .4rem;
+    font-size: .75rem;
+  }
+
+  .home-atelier .atelier-featured-grid .atelier-vehicle-card {
+    height: 100%;
+  }
+
+  .home-catalogue .catalogue-hero-content {
+    gap: 1.5rem;
+    padding: 1.25rem 1rem 1.5rem;
+  }
+
+  .home-catalogue .catalogue-hero-media {
+    opacity: .5;
+  }
+
+  .home-catalogue .catalogue-hero-stats,
+  .home-catalogue .catalogue-hero-shortcuts {
+    display: none;
+  }
+
+  .home-catalogue .catalogue-hero-content h1 {
+    max-width: 16ch;
+    font-size: clamp(1.875rem, 8vw, 2.25rem);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .home-catalogue .catalogue-hero-content form {
+    margin-top: 1.25rem;
+    gap: .5rem;
+    padding: .625rem;
+  }
+
+  .home-catalogue .catalogue-hero-content form select,
+  .home-catalogue .catalogue-hero-content form input,
+  .home-catalogue .catalogue-hero-content form button {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .home-catalogue .catalogue-hero-stats > .reveal > div {
+    min-height: 5rem;
+    padding: .75rem;
+  }
+
+  .home-catalogue #inventaire {
+    padding-block: 1.5rem;
+  }
+
+  .home-catalogue #inventaire > div {
+    gap: 1rem;
+    padding-inline: 1rem;
+  }
+
+  .home-catalogue .catalogue-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+  }
+
+  .home-catalogue .catalogue-results > .reveal {
+    min-width: 0;
+  }
+
+  .home-catalogue .catalogue-departments > div {
+    padding: 1.5rem 1rem;
+  }
+
+  .home-catalogue .catalogue-departments-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+    background: transparent;
+  }
+
+  .home-catalogue .catalogue-department-card {
+    min-height: 9.5rem;
+    padding: .75rem;
+    border: 1px solid var(--color-border-light);
+  }
+
+  .home-catalogue .catalogue-department-card > span:first-of-type {
+    font-size: 1.5rem;
+  }
+
+  .home-catalogue .catalogue-department-card h3 {
+    margin-top: .5rem;
+    font-size: .875rem;
+    line-height: 1.2;
+  }
+
+  .home-catalogue .catalogue-department-card p {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: .25rem;
+    font-size: .75rem;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .home-catalogue .catalogue-testimonials > div {
+    padding-inline: 1rem;
+  }
+
+  .home-catalogue .catalogue-testimonials > div > .reveal > div {
+    align-items: flex-start;
+    gap: .5rem;
+  }
+
+  .home-catalogue .catalogue-testimonial-rail {
+    display: flex;
+    gap: .75rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-inline: -1rem;
+    padding: 0 1rem .75rem;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .home-catalogue .catalogue-testimonial-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-catalogue .catalogue-testimonial-item {
+    flex: 0 0 min(86vw, 22rem);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .home-catalogue .catalogue-testimonial-card {
+    padding: 1rem;
+  }
+
+  .mobile-services-list,
+  .mobile-services-stats,
+  .mobile-services-cta,
+  .mobile-contact-content,
+  .mobile-transit-process,
+  .mobile-transit-form-section,
+  .mobile-requests-page {
+    padding-block: var(--mobile-section-space);
+  }
+
+  .mobile-services-grid {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+  }
+
+  .mobile-service-card {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    border-radius: .75rem;
+    box-shadow: none;
+  }
+
+  .mobile-service-media {
+    grid-row: 1 / span 2;
+    width: 4rem;
+    height: 100%;
+    min-height: 100%;
+  }
+
+  .mobile-service-media .material-symbols-outlined {
+    font-size: 1.75rem !important;
+    animation: none;
+  }
+
+  .mobile-service-content {
+    min-width: 0;
+    padding: .875rem;
+  }
+
+  .mobile-service-content h3 {
+    margin-bottom: .25rem;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .mobile-service-content p {
+    font-size: .875rem;
+    line-height: 1.45;
+  }
+
+  .mobile-service-content a {
+    min-height: 44px;
+    margin-top: .375rem;
+    font-size: .875rem;
+  }
+
+  .mobile-services-stats .max-w-7xl {
+    gap: 1.25rem .75rem;
+  }
+
+  .mobile-services-stats .max-w-7xl > div {
+    min-width: 0;
+  }
+
+  .mobile-services-stats .max-w-7xl > div p:first-child {
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+  }
+
+  .mobile-services-cta {
+    text-align: left;
+  }
+
+  .mobile-services-cta h2 {
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+
+  .mobile-services-cta p {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .mobile-services-cta a {
+    display: flex;
+    min-height: 48px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .mobile-contact-content {
+    padding-inline: 0;
+  }
+
+  .mobile-contact-layout {
+    gap: 2rem;
+    padding-inline: 1rem;
+  }
+
+  .mobile-contact-details h2,
+  .mobile-contact-form h2 {
+    margin-bottom: 1rem;
+    font-size: 1.35rem;
+  }
+
+  .mobile-contact-details > div.flex.items-start {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0 .75rem;
+    margin-bottom: .75rem;
+    padding: .75rem;
+    border: 1px solid var(--color-border-light);
+    border-radius: .75rem;
+    background: var(--color-brand-surface);
+  }
+
+  .mobile-contact-details > div.flex.items-start > .material-symbols-outlined {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    margin: 0;
+    border-radius: .625rem;
+    background: color-mix(in srgb, var(--theme-primary) 12%, var(--color-brand-surface));
+  }
+
+  .mobile-contact-details > div.flex.items-start > div {
+    min-width: 0;
+  }
+
+  .mobile-contact-details a {
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-contact-details > div.bg-brand-surface {
+    margin-top: 1rem;
+    padding: 1rem;
+  }
+
+  .mobile-contact-form {
+    padding: 1rem;
+    border: 1px solid var(--color-border-light);
+    border-radius: .875rem;
+    background: var(--color-brand-surface);
+  }
+
+  .mobile-contact-form form > div {
+    margin-bottom: .875rem;
+  }
+
+  .mobile-contact-form input,
+  .mobile-contact-form select,
+  .mobile-contact-form textarea,
+  .mobile-request-search input {
+    min-height: 48px;
+    border-radius: .625rem;
+    font-size: 16px;
+  }
+
+  .mobile-contact-form textarea {
+    min-height: 8rem;
+  }
+
+  .mobile-contact-form form > button {
+    display: flex;
+    min-height: 48px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mobile-contact-feedback > div > div {
+    padding: 1.25rem;
+  }
+
+  .mobile-transit-process > div > div:first-child {
+    margin-bottom: 1.5rem;
+    text-align: left;
+  }
+
+  .mobile-transit-process > div > div:first-child h2 {
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+
+  .mobile-transit-process > div > div:first-child p {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .mobile-transit-steps {
+    gap: .75rem;
+  }
+
+  .mobile-transit-step {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0 .75rem;
+    align-items: center;
+    padding: .875rem;
+    border: 1px solid var(--color-border-light);
+    border-radius: .75rem;
+    background: var(--color-brand-surface);
+    text-align: left;
+  }
+
+  .mobile-transit-step > div:first-child {
+    grid-row: 1 / span 2;
+    margin: 0;
+    animation: none;
+  }
+
+  .mobile-transit-step > div:first-child > div:first-child {
+    width: 3rem;
+    height: 3rem;
+    border-radius: .75rem;
+    box-shadow: none;
+  }
+
+  .mobile-transit-step > div:first-child > div:first-child .material-symbols-outlined {
+    font-size: 1.5rem !important;
+  }
+
+  .mobile-transit-step > div:first-child > span {
+    top: -.35rem;
+    right: -.35rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-width: 1px;
+    animation: none;
+  }
+
+  .mobile-transit-step h3 {
+    margin: 0 0 .125rem;
+    font-size: .95rem;
+  }
+
+  .mobile-transit-step p {
+    font-size: .8rem;
+    line-height: 1.4;
+  }
+
+  .mobile-transit-form-section > div {
+    gap: 1.5rem;
+  }
+
+  .mobile-transit-form-section h2 {
+    font-size: 1.65rem;
+    line-height: 1.1;
+  }
+
+  .mobile-transit-form-section img {
+    height: 12rem;
+    border-radius: .75rem;
+  }
+
+  .mobile-transit-form {
+    padding: 1rem;
+    border-radius: .875rem;
+    box-shadow: none;
+  }
+
+  .mobile-transit-form input,
+  .mobile-transit-form select,
+  .mobile-transit-form textarea {
+    min-height: 48px;
+    border-radius: .625rem;
+    font-size: 16px;
+  }
+
+  .mobile-transit-form textarea {
+    min-height: 7rem;
+  }
+
+  .mobile-transit-form form > button {
+    display: flex;
+    min-height: 48px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mobile-requests-page > div {
+    padding-inline: 1rem;
+    gap: .875rem;
+  }
+
+  .mobile-request-search,
+  .mobile-request-card {
+    padding: 1rem;
+    border-radius: .75rem;
+    box-shadow: none;
+  }
+
+  .mobile-request-search button,
+  .mobile-request-card button {
+    min-height: 44px;
+  }
+
+  .mobile-request-search input {
+    padding-inline: .875rem;
+  }
+
+  .mobile-request-card > div:first-child {
+    align-items: flex-start;
+    gap: .5rem;
+  }
+
+  .mobile-request-card > div:first-child > span {
+    flex: 0 0 auto;
+    max-width: 40%;
+    text-align: center;
+  }
+
+  .mobile-request-card h3 {
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-request-card > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mobile-content-page > section:first-child,
+  .mobile-custom-page > header {
+    padding-block: 2.25rem;
+  }
+
+  .mobile-service-detail > section:first-child > div {
+    gap: 1.5rem;
+    padding: 2rem 1rem;
+  }
+
+  .mobile-service-detail > section:first-child > div > div:first-child > p:last-of-type,
+  .mobile-custom-page > header > div > div p:last-child {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .mobile-service-detail > section:first-child a,
+  .mobile-custom-page a {
+    min-height: 44px;
+  }
+
+  .mobile-custom-page > header > div {
+    gap: 1.25rem;
+    padding: 2rem 1rem;
+  }
+
+  .mobile-content-page--unavailable {
+    display: grid;
+    align-content: center;
+    min-height: 60svh;
+    padding: 2rem 1rem;
+  }
+
+  .mobile-content-page--unavailable > div {
+    text-align: left;
+  }
+
+  .mobile-content-page--unavailable h1 {
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+
+  .mobile-content-page--unavailable a {
+    min-height: 48px;
+  }
+
+  .mobile-vehicle-detail-state {
+    min-height: 60svh;
+    padding: 2rem 1rem;
+  }
+
+  .mobile-vehicle-detail--signature > section:first-of-type {
+    min-height: 78svh;
+  }
+
+  .mobile-vehicle-detail--signature > section:first-of-type > div.relative.z-10 {
+    padding: 8rem 1rem 2rem;
+  }
+
+  .mobile-vehicle-detail--signature > section:first-of-type h1 {
+    max-width: 12ch;
+    font-size: clamp(2.25rem, 10vw, 3rem);
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .mobile-vehicle-detail--signature > section:first-of-type > span {
+    top: 6rem;
+    left: 1rem;
+    font-size: .7rem;
+  }
+
+  .mobile-vehicle-detail--signature > section:first-of-type > div.relative.z-10 > div:nth-of-type(2) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: .75rem;
+    margin-top: 1.25rem;
+    padding: .875rem;
+    border-radius: .75rem;
+  }
+
+  .mobile-vehicle-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+    margin-top: .875rem;
+  }
+
+  .mobile-vehicle-actions a,
+  .mobile-vehicle-actions button {
+    display: flex;
+    min-height: 48px;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    padding-inline: 1rem;
+    font-size: .8rem;
+  }
+
+  .mobile-vehicle-detail--signature > section:nth-of-type(2) {
+    padding: 2rem 1rem;
+  }
+
+  .mobile-vehicle-detail--signature > section:nth-of-type(2) > div {
+    gap: 1.5rem;
+  }
+
+  .mobile-vehicle-detail--signature figure img {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .mobile-vehicle-detail--atelier > article {
+    padding: 1.5rem 1rem;
+  }
+
+  .mobile-vehicle-detail--atelier > article > nav {
+    flex-wrap: wrap;
+    gap: .375rem;
+    margin-bottom: 1.5rem;
+    font-size: .65rem;
+  }
+
+  .mobile-vehicle-detail--atelier > article h1 {
+    font-size: clamp(2rem, 9vw, 2.75rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .mobile-vehicle-detail--atelier figure img {
+    aspect-ratio: 4 / 3;
+    max-height: none;
+  }
+
+  .mobile-vehicle-detail--atelier figure figcaption {
+    display: grid;
+    gap: .25rem;
+    line-height: 1.45;
+  }
+
+  .mobile-vehicle-detail--atelier article > footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .75rem;
+  }
+
+  .mobile-vehicle-detail--catalogue > nav p {
+    overflow-x: auto;
+    padding-inline: 1rem;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .mobile-vehicle-detail--catalogue > div.max-w-6xl {
+    gap: 1.5rem;
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .mobile-vehicle-detail--catalogue > div.max-w-6xl > section > div:first-child {
+    aspect-ratio: 4 / 3;
+  }
+
+  .mobile-vehicle-detail--catalogue > div.max-w-6xl > section > div:first-child img {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+  }
+
+  .mobile-vehicle-detail--catalogue > div.max-w-6xl > aside {
+    border-radius: .75rem;
+  }
+
+  .mobile-vehicle-detail--catalogue > div.max-w-6xl > aside > div:first-child,
+  .mobile-vehicle-detail--catalogue > div.max-w-6xl > aside > div:nth-child(2) {
+    padding: 1rem;
+  }
+
+  .mobile-vehicle-detail--catalogue > div.max-w-6xl > aside button,
+  .mobile-vehicle-detail--catalogue > div.max-w-6xl > aside a {
+    min-height: 48px;
+  }
+
+  .mobile-market-page button,
+  .mobile-services-page button,
+  .mobile-contact-content button,
+  .mobile-transit-form-section button,
+  .mobile-requests-page button,
+  .mobile-content-page a,
+  .mobile-vehicle-detail a,
+  .mobile-vehicle-detail button {
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--theme-primary) 18%, transparent);
+  }
+
+  .mobile-market-page :focus-visible,
+  .mobile-services-page :focus-visible,
+  .mobile-contact-content :focus-visible,
+  .mobile-transit-form-section :focus-visible,
+  .mobile-requests-page :focus-visible,
+  .mobile-content-page :focus-visible,
+  .mobile-vehicle-detail :focus-visible {
+    outline: 2px solid var(--theme-primary, var(--color-brand-red));
+    outline-offset: 3px;
+  }
+}
+
+/* Accueils mobile : hiérarchie et parcours dédiés, sans modifier le desktop. */
+@media (max-width: 767px) {
+  html:has(.home-catalogue) nav.fixed.top-0,
+  html:has(.home-atelier) nav.fixed.top-0 {
+    right: auto;
+    width: 100dvw;
+  }
+
+  html:has(.home-catalogue) nav.fixed.top-0 > div > div {
+    gap: .5rem;
+    padding-inline: .75rem;
+  }
+
+  html:has(.home-catalogue) nav.fixed.top-0 .md\:hidden {
+    gap: 0;
+  }
+
+  html:has(.home-catalogue) nav.fixed.top-0 .md\:hidden > a,
+  html:has(.home-catalogue) nav.fixed.top-0 .md\:hidden > button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: .5rem;
+  }
+
+  .home-catalogue > .catalogue-home-hero {
+    isolation: isolate;
+  }
+
+  .home-catalogue > .catalogue-home-hero::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-brand-blue-dark) 12%, transparent) 0%,
+      color-mix(in srgb, var(--color-brand-blue-dark) 68%, transparent) 42%,
+      color-mix(in srgb, var(--color-brand-blue-dark) 96%, transparent) 100%
+    );
+    content: "";
+    pointer-events: none;
+  }
+
+  .home-catalogue .catalogue-hero-media {
+    z-index: 0;
+    opacity: .8;
+    object-position: center;
+  }
+
+  .home-catalogue .catalogue-hero-content {
+    z-index: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 1rem 1.5rem;
+  }
+
+  .home-catalogue .catalogue-hero-content h1 {
+    max-width: 11ch;
+    margin-top: .5rem;
+    font-family: var(--font-heading);
+    font-size: clamp(2.75rem, 12vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: .96;
+    text-wrap: balance;
+  }
+
+  .home-catalogue .catalogue-hero-content > div:first-child > .reveal:nth-child(3) p {
+    max-width: 34ch;
+    margin-top: .75rem;
+    color: color-mix(in srgb, white 82%, transparent);
+    font-size: .9375rem;
+    line-height: 1.5;
+  }
+
+  .home-catalogue .catalogue-home-search {
+    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+    gap: .5rem;
+    margin-top: 1rem;
+    padding: .625rem;
+    border: 1px solid color-mix(in srgb, white 28%, transparent);
+    background: var(--color-brand-surface);
+    box-shadow: none;
+  }
+
+  .home-catalogue .catalogue-home-search select,
+  .home-catalogue .catalogue-home-search input,
+  .home-catalogue .catalogue-home-search button {
+    min-width: 0;
+    min-height: 48px;
+    font-size: .875rem;
+  }
+
+  .home-catalogue .catalogue-home-search select {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: .5rem;
+    font-size: .8125rem;
+  }
+
+  .home-catalogue .catalogue-home-search > div.relative {
+    min-width: 0;
+  }
+
+  .home-catalogue .catalogue-home-search input {
+    padding-left: 2.25rem;
+    padding-right: .5rem;
+    font-size: .8125rem;
+  }
+
+  .home-catalogue .catalogue-home-search button {
+    grid-column: 1 / -1;
+    padding-inline: .75rem;
+    background-color: var(--theme-primary-cta, var(--color-brand-red-dark));
+  }
+
+  .home-catalogue .catalogue-department-card {
+    display: grid;
+    min-height: 6.5rem;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: .25rem .625rem;
+    padding: .875rem;
+    border-radius: 0;
+  }
+
+  .home-catalogue .catalogue-department-card > span:first-of-type {
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-size: 1.5rem;
+  }
+
+  .home-catalogue .catalogue-department-card h3 {
+    min-width: 0;
+    margin: 0;
+    font-size: .8125rem;
+    line-height: 1.25;
+  }
+
+  .home-catalogue .catalogue-department-card p {
+    display: none;
+  }
+
+  .home-atelier > section.atelier-home-hero:first-of-type {
+    min-height: 0;
+    padding-inline: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .home-atelier .atelier-home-hero-layout {
+    width: 100%;
+    min-height: calc(100svh - var(--nav-offset, 5.5rem));
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .home-atelier .atelier-home-hero-layout::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-brand-blue-dark) 62%, transparent) 0%,
+      color-mix(in srgb, var(--color-brand-blue-dark) 80%, transparent) 52%,
+      color-mix(in srgb, var(--color-brand-blue-dark) 96%, transparent) 100%
+    );
+    content: "";
+    pointer-events: none;
+  }
+
+  .home-atelier .atelier-home-hero-copy {
+    position: relative;
+    z-index: 2;
+    min-height: calc(100svh - var(--nav-offset, 5.5rem));
+    max-width: none;
+    justify-content: flex-start;
+    padding: 3rem 1rem 1.25rem;
+    border: 0;
+    color: white;
+  }
+
+  .home-atelier .atelier-home-hero-copy h1 {
+    max-width: 11ch;
+    color: white !important;
+    font-size: clamp(2.75rem, 12vw, 3.5rem);
+    line-height: .95;
+    text-wrap: balance;
+  }
+
+  .home-atelier .atelier-home-hero-copy > .reveal:first-child p {
+    color: color-mix(in srgb, white 82%, transparent);
+  }
+
+  .home-atelier .atelier-home-hero-copy > .reveal:nth-child(3) p {
+    max-width: 34ch;
+    color: color-mix(in srgb, white 86%, transparent);
+    font-size: .9375rem;
+    line-height: 1.5;
+  }
+
+  .home-atelier .atelier-home-hero-copy > .reveal:nth-child(4) > div {
+    gap: .5rem;
+    margin-top: 1.25rem;
+  }
+
+  .home-atelier .atelier-home-hero-copy > .reveal:nth-child(4) a {
+    min-height: 48px;
+    border-color: color-mix(in srgb, white 72%, transparent);
+    padding-inline: .875rem;
+    font-size: .6875rem;
+    line-height: 1.25;
+  }
+
+  .home-atelier .atelier-home-hero-copy > .reveal:nth-child(4) a:first-child {
+    background-color: var(--theme-primary-cta, var(--color-brand-red-dark));
+  }
+
+  .home-atelier .atelier-home-hero-copy > .reveal:nth-child(4) a:last-child {
+    color: white !important;
+  }
+
+  .home-atelier .atelier-home-hero-copy > .reveal:last-child {
+    margin-top: auto;
+  }
+
+  .home-atelier .atelier-home-hero-copy > .reveal:last-child dl {
+    gap: .5rem;
+    margin-top: 1.5rem;
+    padding-top: .75rem;
+    border-color: color-mix(in srgb, white 38%, transparent);
+    color: color-mix(in srgb, white 82%, transparent);
+  }
+
+  .home-atelier .atelier-home-hero-copy > .reveal:last-child dl dt {
+    color: color-mix(in srgb, white 65%, transparent);
+    font-size: .5625rem;
+  }
+
+  .home-atelier .atelier-home-hero-copy > .reveal:last-child dl dd {
+    color: white;
+    font-size: .875rem;
+  }
+
+  .home-atelier .atelier-hero-visual {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+
+  .home-atelier .atelier-home-hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+  }
+
+  .home-atelier .atelier-home-hero-shade {
+    display: none;
+  }
+
+  .home-atelier .atelier-hero-visual > .reveal {
+    display: none;
+  }
+
+  .home-atelier .atelier-services-grid {
+    gap: .625rem;
+  }
+
+  .home-atelier .atelier-service-card {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: .125rem .75rem;
+    min-width: 0;
+    padding: .875rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .home-atelier .atelier-service-card > span:first-child {
+    grid-row: 1 / span 2;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .home-atelier .atelier-service-card h3,
+  .home-atelier .atelier-service-card p {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .home-atelier .atelier-service-card h3 {
+    font-size: .9375rem;
+  }
+
+  .home-atelier .atelier-service-card p {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: .125rem;
+    font-size: .75rem;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .home-atelier .atelier-service-card > span:last-child {
+    display: none;
+  }
+
+  .home-atelier .atelier-featured-grid > .reveal {
+    flex-basis: min(86vw, 22rem);
+    width: min(86vw, 22rem);
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .home-atelier .atelier-vehicle-card {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > div:last-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > div:last-child button,
+  .home-atelier .atelier-vehicle-card > div:nth-child(2) > div:last-child a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-inline: .375rem;
+    font-size: .6875rem;
+    text-align: center;
+  }
+
+  .home-signature .signature-hero {
+    min-height: min(48rem, 80svh);
+    align-items: flex-end;
+    justify-content: stretch;
+  }
+
+  .home-signature .signature-hero > .signature-hero-shade {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-brand-blue-dark) 18%, transparent) 0%,
+      color-mix(in srgb, var(--color-brand-blue-dark) 62%, transparent) 42%,
+      color-mix(in srgb, var(--color-brand-blue-dark) 96%, transparent) 100%
+    ) !important;
+  }
+
+  .home-signature .signature-hero-accent,
+  .home-signature .signature-ambient-orb,
+  .home-signature .signature-headlight,
+  .home-signature .signature-road-glint {
+    display: none;
+  }
+
+  .home-signature .signature-hero-content {
+    width: 100%;
+    margin: 0;
+    padding: 4.5rem 1rem 7rem;
+    text-align: left;
+  }
+
+  .home-signature .signature-hero-content > h1 {
+    max-width: 13ch;
+    margin-bottom: 1rem;
+    font-size: clamp(2.4rem, 10vw, 3.25rem);
+    letter-spacing: -.035em;
+    line-height: .97;
+    text-wrap: balance;
+  }
+
+  .home-signature .signature-hero-content > p {
+    max-width: 34ch;
+    margin-bottom: 1rem;
+    font-size: .9375rem;
+    line-height: 1.5;
+  }
+
+  .home-signature .signature-hero-content > div:last-child {
+    gap: .5rem;
+  }
+
+  .home-signature .signature-hero-content > div:last-child a {
+    min-height: 48px;
+    padding-block: .75rem;
+    border-radius: 0;
+  }
+
+  .home-signature .signature-hero-content > div:last-child a:first-child {
+    background-color: var(--theme-primary-cta, var(--color-brand-red-dark));
+  }
+
+  .home-signature .signature-hero-stats {
+    bottom: .75rem;
+    padding-inline: 1rem;
+  }
+
+  .home-signature .signature-hero-stats > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 0;
+  }
+
+  .home-signature .signature-hero-stats > div > div:nth-child(n + 3) {
+    display: none;
+  }
+
+  .home-signature .signature-hero-stats > div > div {
+    padding: .5rem .625rem;
+  }
+
+  .home-signature .signature-brand-strip {
+    display: none;
+  }
+
+  .home-signature :is(a, button):focus-visible,
+  .home-atelier :is(a, button):focus-visible,
+  .home-catalogue :is(a, button, input, select):focus-visible {
+    outline: 2px solid var(--theme-primary, var(--color-brand-red));
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .home-signature .signature-hero img,
+  .home-signature .animate-fade-up,
+  .home-signature .animate-ken-burns,
+  .home-catalogue .animate-soft-glow,
+  .home-atelier .line-grow {
+    animation: none !important;
+  }
+}

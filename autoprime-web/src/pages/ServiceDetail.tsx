@@ -19,7 +19,7 @@ export default function ServiceDetail() {
 
   if (!service || service.creerPage === false) {
     return (
-      <main className="min-h-[60vh] px-4 py-20">
+      <main className="mobile-content-page mobile-content-page--unavailable min-h-[60vh] px-4 py-20">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold text-brand-red">Service indisponible</p>
           <h1 className="mt-3 text-3xl font-bold text-text-primary">Cette page n’existe pas</h1>
@@ -70,7 +70,7 @@ export default function ServiceDetail() {
   )
 
   return (
-    <main>
+    <main className="mobile-content-page mobile-service-detail">
       <section className="relative overflow-hidden bg-brand-blue-dark text-white">
         <div className="mx-auto max-w-7xl px-4 py-10 md:px-8 lg:px-16 lg:py-16">
           <Link

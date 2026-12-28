@@ -66,6 +66,7 @@ export default function Location() {
     const [brouillon, setBrouillon] = useState<FiltresLocation>(FILTRES_VIDES)
     const [tri, setTri] = useState("pertinence")
     const triEffectif = !afficherPrix && tri === "prix" ? "pertinence" : tri
+    const [filtresOuverts, setFiltresOuverts] = useState(false)
     const [page, setPage] = useState(1)
     const [vehiculeActif, setVehiculeActif] = useState<Vehicule | null>(null)
 
@@ -125,6 +126,7 @@ export default function Location() {
 
     return (
         <>
+            <main className="mobile-market-page mobile-market-page--rental">
             {/* ============================== */}
             {/* EN-TÊTE (commun aux compositions) */}
             {/* ============================== */}
@@ -136,8 +138,8 @@ export default function Location() {
             {/* ============================== */}
             {/* BARRE D'OUTILS : TRI            */}
             {/* ============================== */}
-            <section className="bg-white border-b border-border-standard py-4 px-4">
-                <div className="max-w-7xl mx-auto flex items-center justify-end gap-2">
+            <section className="mobile-market-toolbar bg-white border-b border-border-standard py-4 px-4">
+                <div className="mobile-market-toolbar-inner max-w-7xl mx-auto flex items-center justify-end gap-2">
                     <label htmlFor="tri-location" className="text-sm text-text-secondary">Trier par :</label>
                     <select
                         id="tri-location"
@@ -158,19 +160,32 @@ export default function Location() {
             {/* ============================== */}
             {/* CONTENU : FILTRES + GRILLE      */}
             {/* ============================== */}
-            <section className="py-12 px-4 bg-brand-light relative overflow-hidden">
+            <section className="mobile-market-content py-12 px-4 bg-brand-light relative overflow-hidden">
                 {/* Orbes flottantes derrière le catalogue (animations permanentes) */}
                 <div className="absolute top-10 -left-24 w-72 h-72 bg-brand-red/10 rounded-full blur-3xl animate-drift pointer-events-none" aria-hidden="true" />
                 <div className="absolute bottom-10 -right-24 w-80 h-80 bg-brand-blue/10 rounded-full blur-3xl animate-float-slow pointer-events-none" aria-hidden="true" />
-                <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[260px_1fr] gap-8 relative">
+                <div className="mobile-market-layout max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[260px_1fr] gap-8 relative">
 
                     {/* ----------BARRE LATÉRALE DE FILTRES (sticky)----------- */}
-                    <aside className="md:sticky md:top-24 md:self-start bg-white rounded-2xl shadow-card border border-border-light p-5 h-fit">
-                        <h2 className="text-lg font-bold text-text-primary flex items-center gap-2 mb-5">
-                            <span className="material-symbols-outlined text-brand-red animate-bob">filter_alt</span>
-                            Filtres
-                        </h2>
+                    <aside className="mobile-filter-panel md:sticky md:top-24 md:self-start bg-white rounded-2xl shadow-card border border-border-light p-5 h-fit">
+                        <div className="mobile-filter-heading mb-5 flex items-center justify-between gap-3">
+                            <h2 className="mb-0 flex items-center gap-2 text-lg font-bold text-text-primary">
+                                <span className="material-symbols-outlined text-brand-red animate-bob">filter_alt</span>
+                                Filtres
+                            </h2>
+                            <button
+                                type="button"
+                                onClick={() => setFiltresOuverts(!filtresOuverts)}
+                                aria-expanded={filtresOuverts}
+                                aria-controls="filtres-location"
+                                className="mobile-filter-toggle inline-flex min-h-11 items-center gap-1 text-sm font-medium text-text-secondary md:hidden"
+                            >
+                                {filtresOuverts ? "Masquer" : "Afficher"}
+                                <span className="material-symbols-outlined text-lg" aria-hidden="true">{filtresOuverts ? "expand_less" : "expand_more"}</span>
+                            </button>
+                        </div>
 
+                        <div id="filtres-location" className={filtresOuverts ? "block" : "hidden md:block"}>
                         {/* Filtre Type de véhicule (avec compteur) */}
                         <div className="mb-5">
                             <p className="text-sm font-semibold text-text-primary mb-2">Type de véhicule</p>
@@ -249,12 +264,13 @@ export default function Location() {
                         >
                             Réinitialiser
                         </button>
+                        </div>
                     </aside>
 
                     {/* ----------GRILLE DE VÉHICULES----------- */}
-                    <div>
+                    <div className="mobile-market-results">
                         {visibles.length > 0 ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                            <div className="vehicle-results-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 {visibles.map((vehicule) => (
                                     <VehicleCard
                                         key={vehicule.id}
@@ -285,7 +301,7 @@ export default function Location() {
 
                         {/* ----------PAGINATION----------- */}
                         {totalPages > 1 && (
-                            <div className="flex items-center justify-center gap-2 mt-10">
+                            <div className="mobile-pagination flex items-center justify-center gap-2 mt-10">
                                 <button
                                     onClick={() => setPage(pageActive - 1)}
                                     disabled={pageActive === 1}
@@ -317,6 +333,8 @@ export default function Location() {
                     </div>
                 </div>
             </section>
+
+            </main>
 
             {/* ----------MODALE DE DÉTAIL----------- */}
             {vehiculeActif && (

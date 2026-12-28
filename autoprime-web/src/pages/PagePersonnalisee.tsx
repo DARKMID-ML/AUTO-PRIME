@@ -15,7 +15,7 @@ export default function PagePersonnalisee() {
 
   if (!page) {
     return (
-      <main className="min-h-[60vh] px-4 py-20">
+      <main className="mobile-content-page mobile-content-page--unavailable min-h-[60vh] px-4 py-20">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold text-brand-red">Page indisponible</p>
           <h1 className="mt-3 font-heading text-3xl font-bold text-text-primary">Cette page n’existe pas</h1>
@@ -32,7 +32,7 @@ export default function PagePersonnalisee() {
   const afficherImage = imagePageValide(page.imageUrl);
 
   return (
-    <main>
+    <main className="mobile-content-page mobile-custom-page">
       <header className="relative overflow-hidden bg-brand-blue-dark text-white">
         {afficherImage && (
           <img src={page.imageUrl.trim()} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />

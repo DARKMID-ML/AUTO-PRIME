@@ -3,66 +3,24 @@ import { Link } from "react-router-dom"
 import ImageHero from "../assets/voiture.jpg"
 import { useEntreprise } from "@/config/entreprise"
 import { apiSend } from "@/config/api"
+import { useTextesSite } from "@/config/textesSite"
 import PageHeader from "@/components/PageHeader"
-
-// Les 5 étapes du processus d'importation
-const etapes = [
-    {
-        id: 1,
-        titre: "Demande de devis",
-        icone: "description",
-        description: "Vous nous indiquez le véhicule recherché et votre budget.",
-    },
-    {
-        id: 2,
-        titre: "Sélection du véhicule",
-        icone: "search",
-        description: "Nous trouvons le meilleur véhicule en Europe, USA ou Dubaï.",
-    },
-    {
-        id: 3,
-        titre: "Achat et formalités",
-        icone: "payments",
-        description: "Nous achetons le véhicule et gérons toutes les formalités.",
-    },
-    {
-        id: 4,
-        titre: "Transport maritime",
-        icone: "sailing",
-        description: "Votre véhicule est expédié par voie maritime jusqu'au Mali.",
-    },
-    {
-        id: 5,
-        titre: "Livraison à Bamako",
-        icone: "done_all",
-        description: "Dédouanement effectué et livraison de votre véhicule à Bamako.",
-    },
-]
-
-// Les 3 avantages du service transit
-const avantages = [
-    {
-        id: 1,
-        titre: "Transparence",
-        icone: "visibility",
-        description: "Un devis clair, sans frais cachés, communiqué dès le départ.",
-    },
-    {
-        id: 2,
-        titre: "Sécurité",
-        icone: "verified_user",
-        description: "Votre véhicule est assuré et suivi pendant tout le transport.",
-    },
-    {
-        id: 3,
-        titre: "Délai rapide",
-        icone: "schedule",
-        description: "Une livraison en moyenne en 6 à 8 semaines après l'achat.",
-    },
-]
 
 export default function Transit() {
     const entreprise = useEntreprise()
+    const textes = useTextesSite()
+    const etapes = [
+        { id: 1, icone: "description", titre: textes["transit.etape1.titre"], description: textes["transit.etape1.description"] },
+        { id: 2, icone: "search", titre: textes["transit.etape2.titre"], description: textes["transit.etape2.description"] },
+        { id: 3, icone: "payments", titre: textes["transit.etape3.titre"], description: textes["transit.etape3.description"] },
+        { id: 4, icone: "sailing", titre: textes["transit.etape4.titre"], description: textes["transit.etape4.description"] },
+        { id: 5, icone: "done_all", titre: textes["transit.etape5.titre"], description: textes["transit.etape5.description"] },
+    ]
+    const avantages = [
+        { id: 1, icone: "visibility", titre: textes["transit.avantage1.titre"], description: textes["transit.avantage1.description"] },
+        { id: 2, icone: "verified_user", titre: textes["transit.avantage2.titre"], description: textes["transit.avantage2.description"] },
+        { id: 3, icone: "schedule", titre: textes["transit.avantage3.titre"], description: textes["transit.avantage3.description"] },
+    ]
     // Envoi de la demande de devis : POST /api/devis-transit
     // 'repos' → formulaire ; 'enCours' → attente ; 'ok' → confirmation ; 'echec' → erreur
     const [envoi, setEnvoi] = useState<'repos' | 'enCours' | 'ok' | 'echec'>('repos')
@@ -107,7 +65,7 @@ export default function Transit() {
             {/* ============================== */}
             {/* PROCESSUS D'IMPORTATION (5 étapes) */}
             {/* ============================== */}
-            <section className="py-16 px-4 md:px-8">
+            <section className="mobile-transit-process py-16 px-4 md:px-8">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-12">
                         <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
@@ -118,14 +76,14 @@ export default function Transit() {
                         </p>
                     </div>
 
-                    <div className="relative grid grid-cols-1 md:grid-cols-5 gap-8">
+                    <div className="mobile-transit-steps relative grid grid-cols-1 md:grid-cols-5 gap-8">
                         {/* Ligne de connexion entre les étapes (desktop, pointillés qui défilent) */}
                         <div className="hidden md:block absolute top-10 left-[10%] right-[10%] h-0.5 z-0 ligne-fluide" aria-hidden="true"></div>
 
                         {etapes.map((etape, index) => (
                             <div
                                 key={etape.id}
-                                className="group relative z-10 flex flex-col items-center text-center"
+                                className="mobile-transit-step group relative z-10 flex flex-col items-center text-center"
                             >
                                 {/* Grand cercle avec icône (balancement permanent décalé) + cercle numéroté */}
                                 <div className="relative mb-4 animate-bob" style={{ animationDelay: `${index * 0.6}s` }}>
@@ -157,24 +115,35 @@ export default function Transit() {
             {/* ============================== */}
             {/* FORMULAIRE DE DEMANDE DE DEVIS  */}
             {/* ============================== */}
-            <section className="py-16 px-4 md:px-8 bg-brand-light" id="devis">
+            <section className="mobile-transit-form-section py-16 px-4 md:px-8 bg-brand-light" id="devis">
                 <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
 
                     {/* ----------COLONNE GAUCHE : INFORMATIONS----------- */}
                     <div>
                         <h2 className="text-3xl font-bold text-text-primary mb-4">
-                            Demander un Devis Personnalisé
+                            {textes["transit.devis.titre"]}
                         </h2>
                         <p className="text-text-secondary leading-relaxed mb-6">
-                            Expliquez-nous le véhicule que vous souhaitez importer : notre équipe
-                            établit un devis détaillé sous 24 heures, sans engagement.
+                            {textes["transit.devis.description"]}
                         </p>
 
-                        <img
-                            src={ImageHero}
-                            alt={`Équipe ${entreprise.nom} à votre service`}
-                            className="w-full h-56 object-cover rounded-lg shadow-card mb-6"
-                        />
+                        <figure className="relative mb-6 overflow-hidden rounded-lg shadow-card">
+                            <img
+                                src={ImageHero}
+                                alt={`Véhicule illustrant un projet d’importation automobile chez ${entreprise.nom}`}
+                                className="h-56 w-full object-cover"
+                                loading="lazy"
+                                decoding="async"
+                            />
+                            <figcaption className="absolute inset-x-0 bottom-0 bg-brand-blue-dark/90 px-5 py-4 text-white">
+                                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">
+                                    {textes["transit.visuel.kicker"]}
+                                </p>
+                                <p className="mt-1 font-heading text-lg font-bold leading-tight">
+                                    {textes["transit.visuel.legende"]}
+                                </p>
+                            </figcaption>
+                        </figure>
 
                         {/* Avantages */}
                         <div className="space-y-4">
@@ -195,18 +164,18 @@ export default function Transit() {
                     </div>
 
                     {/* ----------COLONNE DROITE : FORMULAIRE----------- */}
-                    <div className="bg-white rounded-lg shadow-card p-6 md:p-8">
+                    <div className="mobile-transit-form bg-white rounded-lg shadow-card p-6 md:p-8">
                         {envoi === 'ok' ? (
                             <div className="bg-green-50 border border-green-400 text-green-700 p-8 rounded-lg text-center">
                                 <span className="material-symbols-outlined text-5xl mb-2 animate-pulse">check_circle</span>
                                 <p className="text-lg font-medium">
-                                    Demande envoyée ! Notre équipe vous contactera sous 24 heures.
+                                    {textes["transit.devis.confirmation"]}
                                 </p>
                                 <button
                                     onClick={() => setEnvoi('repos')}
                                     className="mt-4 text-brand-red hover:text-brand-red-dark font-semibold underline"
                                 >
-                                    Envoyer une autre demande
+                                    {textes["transit.devis.autre"]}
                                 </button>
                             </div>
                         ) : (

@@ -29,7 +29,7 @@ export type LayoutPreset = keyof typeof layoutPresets;
 export const siteLayouts = {
   signature: {
     label: "Signature",
-    description: "Showroom nocturne : hero cinématique plein écran, sections centrées, cartes arrondies et ombres.",
+    description: "Showroom nocturne : hero cinématique plein écran, rail de véhicules, cartes arrondies et ombres.",
     display: "preset" as const,
   },
   atelier: {
@@ -57,6 +57,17 @@ export const layoutDisplayStacks: Record<SiteLayout, (preset: TypographyPreset) 
 };
 export type ThemeSettings = { color: ColorTheme; typography: TypographyPreset; layout: LayoutPreset; siteLayout: SiteLayout; radius: "rounded" | "soft" | "sharp"; navbarStyle?: SiteLayout; footerStyle?: SiteLayout; modalStyle?: SiteLayout; customPrimary?: string };
 export const THEME_STORAGE_KEY = "autoprime:theme-settings";
+export const COLOR_MODE_STORAGE_KEY = "autoprime:color-mode";
+
+export type ColorMode = "light" | "dark";
+
+export function getColorMode(): ColorMode {
+  try {
+    return localStorage.getItem(COLOR_MODE_STORAGE_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
 
 const isKey = <T extends Record<string, unknown>>(value: string, map: T): value is Extract<keyof T, string> => value in map;
 
@@ -93,25 +104,45 @@ export function applyTheme(settings: ThemeSettings = getThemeSettings()) {
   const root = document.documentElement;
   const baseColors = colorThemes[settings.color];
   const colors = settings.customPrimary ? { ...baseColors, primary: settings.customPrimary } : baseColors;
+  const colorMode = getColorMode();
+  const ctaColor = settings.customPrimary
+    ? `color-mix(in srgb, ${colors.primary} 32%, #000000)`
+    : `color-mix(in srgb, ${colors.primaryDark} 80%, #000000)`;
+  const darkSurface = `color-mix(in srgb, ${colors.secondaryDark} 82%, ${colors.secondary})`;
+  const raisedDarkSurface = `color-mix(in srgb, ${colors.secondaryDark} 60%, ${colors.secondary})`;
   const fonts = typographyPresets[settings.typography];
   root.style.setProperty("--color-brand-red", colors.primary);
   root.style.setProperty("--theme-primary", colors.primary);
   root.style.setProperty("--theme-primary-dark", colors.primaryDark);
+  root.style.setProperty("--theme-primary-cta", ctaColor);
   root.style.setProperty("--color-brand-red-dark", colors.primaryDark);
   root.style.setProperty("--color-brand-blue", colors.secondary);
   root.style.setProperty("--color-brand-blue-dark", colors.secondaryDark);
   root.style.setProperty("--theme-secondary", colors.secondary);
   root.style.setProperty("--theme-secondary-dark", colors.secondaryDark);
-  root.style.setProperty("--color-brand-light", colors.surface);
+  root.style.setProperty("--color-brand-light", colorMode === "dark" ? darkSurface : colors.surface);
+  root.style.setProperty("--color-brand-surface", colorMode === "dark" ? raisedDarkSurface : colors.surface);
   root.style.setProperty("--font-heading", layoutDisplayStacks[settings.siteLayout](settings.typography));
   root.style.setProperty("--font-body", `'${fonts.body}', sans-serif`);
   root.style.setProperty("--layout-gap", layoutPresets[settings.layout]);
   root.style.setProperty("--color-theme-accent", colors.accent);
-  root.style.setProperty("--color-border-standard", `${colors.primary}33`);
-  root.style.setProperty("--color-border-light", `${colors.primary}1A`);
-  root.style.setProperty("--color-text-primary", colors.secondaryDark);
-  root.style.setProperty("--color-text-secondary", `${colors.secondaryDark}CC`);
-  root.style.setProperty("--color-text-muted", `${colors.secondaryDark}80`);
+  root.style.setProperty("--color-border-standard", colorMode === "dark" ? `color-mix(in srgb, ${colors.surface} 24%, transparent)` : `${colors.primary}33`);
+  root.style.setProperty("--color-border-light", colorMode === "dark" ? `color-mix(in srgb, ${colors.surface} 14%, transparent)` : `${colors.primary}1A`);
+  root.style.setProperty("--color-text-primary", colorMode === "dark" ? colors.surface : colors.secondaryDark);
+  root.style.setProperty("--color-text-secondary", colorMode === "dark" ? `color-mix(in srgb, ${colors.surface} 82%, ${darkSurface})` : `${colors.secondaryDark}CC`);
+  root.style.setProperty("--color-text-muted", colorMode === "dark" ? `color-mix(in srgb, ${colors.surface} 70%, ${darkSurface})` : `${colors.secondaryDark}B3`);
+  root.dataset.colorMode = colorMode;
+  root.style.colorScheme = colorMode;
+  if (colorMode === "dark") {
+    root.style.setProperty("--at-paper", darkSurface);
+    root.style.setProperty("--at-paper-deep", raisedDarkSurface);
+    root.style.setProperty("--at-ink", colors.surface);
+    root.style.setProperty("--at-steel", `color-mix(in srgb, ${colors.surface} 78%, ${darkSurface})`);
+    root.style.setProperty("--at-line", `color-mix(in srgb, ${colors.surface} 24%, transparent)`);
+    root.style.setProperty("--at-line-soft", `color-mix(in srgb, ${colors.surface} 10%, transparent)`);
+  } else {
+    ["--at-paper", "--at-paper-deep", "--at-ink", "--at-steel", "--at-line", "--at-line-soft"].forEach((property) => root.style.removeProperty(property));
+  }
   root.dataset.radius = settings.radius;
   root.dataset.layout = settings.layout;
   root.dataset.siteLayout = settings.siteLayout;
@@ -132,4 +163,12 @@ export function applyTheme(settings: ThemeSettings = getThemeSettings()) {
   if (favicon) favicon.href = SITE.favicon;
   const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (description) description.content = entreprise.descriptionPage;
+}
+
+export function setColorMode(mode: ColorMode) {
+  try {
+    localStorage.setItem(COLOR_MODE_STORAGE_KEY, mode);
+  } catch { /* stockage indisponible : appliquer tout de même le thème à cet onglet */ }
+  applyTheme();
+  window.dispatchEvent(new Event("autoprime:color-mode-updated"));
 }

@@ -43,18 +43,20 @@ class ParametresApiTest extends ApiTestSupport {
         String pages = "{\"mes-demandes\":true,\"vente\":false}";
         String pagesLibres = "[{\"slug\":\"atelier\",\"titre\":\"Notre atelier\"}]";
         String pagesContenu = "{\"vente\":{\"position\":\"after\",\"sections\":[]}}";
+        String textesPages = "{\"signature.hero.titre\":\"Votre prochain véhicule\",\"transit.etape1.titre\":\"Demande de devis\"}";
         String accueil = "[{\"url\":\"/api/site/media/test.jpg\",\"type\":\"image\",\"nom\":\"test.jpg\"}]";
         String afficherPrix = "false";
 
         mockMvc.perform(put("/api/site/parametres")
                         .header("Authorization", bearer(tokenDev()))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(corps(Map.of("theme", "atelier", "pages", pages, "pages-libres", pagesLibres, "pages-contenu", pagesContenu, "accueil", accueil, "afficher-prix", afficherPrix))))
+                        .content(corps(Map.of("theme", "atelier", "pages", pages, "pages-libres", pagesLibres, "pages-contenu", pagesContenu, "textes-pages", textesPages, "accueil", accueil, "afficher-prix", afficherPrix))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.theme").value("atelier"))
                 .andExpect(jsonPath("$.pages").value(pages))
                 .andExpect(jsonPath("$.pages-libres").value(pagesLibres))
                 .andExpect(jsonPath("$.pages-contenu").value(pagesContenu))
+                .andExpect(jsonPath("$.textes-pages").value(textesPages))
                 .andExpect(jsonPath("$.accueil").value(accueil))
                 .andExpect(jsonPath("$.afficher-prix").value(afficherPrix));
 
@@ -64,6 +66,7 @@ class ParametresApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.pages").value(pages))
                 .andExpect(jsonPath("$.pages-libres").value(pagesLibres))
                 .andExpect(jsonPath("$.pages-contenu").value(pagesContenu))
+                .andExpect(jsonPath("$.textes-pages").value(textesPages))
                 .andExpect(jsonPath("$.accueil").value(accueil))
                 .andExpect(jsonPath("$.afficher-prix").value(afficherPrix));
     }

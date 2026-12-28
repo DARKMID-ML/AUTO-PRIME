@@ -32,6 +32,18 @@ const CLASSES_VITESSE: Record<RevealSpeed, string> = {
   quick: "reveal--quick",
 }
 
+const elementsObserves = new Map<Element, () => void>()
+const observateurPartage = typeof IntersectionObserver === "undefined"
+  ? null
+  : new IntersectionObserver((entrees) => {
+      entrees.forEach((entree) => {
+        if (!entree.isIntersecting) return
+        elementsObserves.get(entree.target)?.()
+        elementsObserves.delete(entree.target)
+        observateurPartage?.unobserve(entree.target)
+      })
+    }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" })
+
 // Enveloppe un bloc de page et le fait apparaître lorsqu'il entre dans le viewport.
 // Respecte prefers-reduced-motion via les règles CSS .reveal* dans index.css.
 export default function Reveal({
@@ -49,26 +61,18 @@ export default function Reveal({
 
   useEffect(() => {
     // Pas d'observer possible : rien à faire (déjà visible)
-    if (typeof IntersectionObserver === "undefined") return
+    const observateur = observateurPartage
+    if (!observateur) return
 
     const element = elementRef.current
     if (!element) return
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setVisible(true)
-            // Une seule fois : on n'observe plus après l'apparition
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
-    )
-
-    observer.observe(element)
-    return () => observer.disconnect()
+    elementsObserves.set(element, () => setVisible(true))
+    observateur.observe(element)
+    return () => {
+      elementsObserves.delete(element)
+      observateur.unobserve(element)
+    }
   }, [])
 
   return (

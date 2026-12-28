@@ -31,7 +31,8 @@ export type CleSite =
   | "afficher-prix"
   | "pages"
   | "pages-libres"
-  | "pages-contenu";
+  | "pages-contenu"
+  | "textes-pages";
 
 /** Clé localStorage que chaque réglage alimente. */
 const STOCKAGE: Record<CleSite, string> = {
@@ -48,6 +49,7 @@ const STOCKAGE: Record<CleSite, string> = {
   pages: "autoprime:pages",
   "pages-libres": "autoprime:pages-libres",
   "pages-contenu": "autoprime:pages-contenu",
+  "textes-pages": "autoprime:textes-site",
 };
 
 /** Événement écouté par les modules concernés pour se recomposer. */
@@ -65,9 +67,11 @@ const EVENEMENTS: Record<CleSite, string> = {
   pages: "autoprime:pages-updated",
   "pages-libres": "autoprime:pages-libres-updated",
   "pages-contenu": "autoprime:pages-contenu-updated",
+  "textes-pages": "autoprime:textes-site-updated",
 };
 
 let chargement: Promise<void> | null = null;
+let clesChargeesServeur: Set<string> | null = null;
 
 /**
  * Charge les réglages du site et les applique au navigateur courant.
@@ -78,6 +82,7 @@ export function chargerParametresSite(): Promise<void> {
   chargement = (async () => {
     const parametres = await apiGet<Record<string, string>>("/api/site/parametres");
     if (!parametres) return;
+    clesChargeesServeur = new Set(Object.keys(parametres));
     for (const [cle, valeur] of Object.entries(parametres)) {
       const cleSite = cle as CleSite;
       const stockage = STOCKAGE[cleSite];
@@ -91,6 +96,11 @@ export function chargerParametresSite(): Promise<void> {
     }
   })();
   return chargement;
+}
+
+/** Indique si le dernier chargement confirmé par le serveur contient ce réglage. */
+export function parametreSitePresent(cle: CleSite): boolean | null {
+  return clesChargeesServeur?.has(cle) ?? null;
 }
 
 /**

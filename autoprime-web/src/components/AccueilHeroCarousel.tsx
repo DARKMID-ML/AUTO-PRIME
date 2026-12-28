@@ -6,10 +6,11 @@ interface AccueilHeroCarouselProps {
   className: string;
   ariaLabel?: string;
   controlsClassName?: string;
+  fallbackClassName?: string;
 }
 
 /** Défilement manuel et automatique des médias du hero d'accueil. */
-export default function AccueilHeroCarousel({ fallback, className, ariaLabel = "Galerie de l'accueil", controlsClassName = "right-4 top-4 sm:right-5 sm:top-5" }: AccueilHeroCarouselProps) {
+export default function AccueilHeroCarousel({ fallback, className, ariaLabel = "Galerie de l'accueil", controlsClassName = "right-4 top-4 sm:right-5 sm:top-5", fallbackClassName }: AccueilHeroCarouselProps) {
   const media = useMediaAccueil();
   const slides = useMemo<MediaAccueilElement[]>(() => {
     if (media.galerieAtelier?.length) return media.galerieAtelier;
@@ -29,6 +30,9 @@ export default function AccueilHeroCarousel({ fallback, className, ariaLabel = "
   const enPause = survol || focus || pauseManuelle || mouvementReduit;
   const indexActif = slides.length > 0 ? index % slides.length : 0;
   const diapositive = slides[indexActif];
+  const imageClassName = fallbackClassName && !media.galerieAtelier?.length && !media.source.trim()
+    ? `${className} ${fallbackClassName}`
+    : className;
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -90,7 +94,7 @@ export default function AccueilHeroCarousel({ fallback, className, ariaLabel = "
           key={diapositive.id}
           src={urlMediaAccueil(diapositive.source)}
           alt=""
-          className={className}
+          className={imageClassName}
           aria-hidden="true"
           fetchPriority="high"
         />

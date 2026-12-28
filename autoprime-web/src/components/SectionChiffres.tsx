@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useVehicules } from "@/hooks/useVehicules"
 import { useEntreprise } from "@/config/entreprise"
 import { useSiteLayout } from "@/hooks/useSiteLayout"
+import { useTextesSite, type TextesSite } from "@/config/textesSite"
 import { type Vehicule } from "@/types/vehicule"
 
 /**
@@ -31,28 +32,28 @@ function anciennete(entreprise: ReturnType<typeof useEntreprise>): number {
 }
 
 /** Construit la liste des chiffres clés (catalogue = valeur dynamique). */
-function listeChiffres(vehicules: Vehicule[], entreprise: ReturnType<typeof useEntreprise>): Chiffre[] {
+function listeChiffres(vehicules: Vehicule[], entreprise: ReturnType<typeof useEntreprise>, textes: TextesSite): Chiffre[] {
   return [
     {
       valeur: anciennete(entreprise),
       suffixe: "+",
-      libelle: "années d'expérience",
+      libelle: textes["commun.chiffres.experience"],
       icone: "workspace_premium",
     },
     {
       valeur: vehicules.length,
-      libelle: "véhicules au catalogue",
+      libelle: textes["commun.chiffres.vehicules"],
       icone: "directions_car",
     },
     {
       valeur: 4,
-      libelle: "continents d'importation",
+      libelle: textes["commun.chiffres.continents"],
       icone: "public",
     },
     {
       valeur: 500,
       suffixe: "+",
-      libelle: "clients accompagnés",
+      libelle: textes["commun.chiffres.clients"],
       icone: "sentiment_satisfied",
     },
   ]
@@ -62,8 +63,9 @@ export default function SectionChiffres() {
   const layout = useSiteLayout()
   const { vehicules } = useVehicules()
   const entreprise = useEntreprise()
+  const textes = useTextesSite()
 
-  const chiffres = listeChiffres(vehicules, entreprise)
+  const chiffres = listeChiffres(vehicules, entreprise, textes)
 
   const [visible, setVisible] = useState(false)
   const bande = useRef<HTMLElement | null>(null)
@@ -134,7 +136,7 @@ export default function SectionChiffres() {
             layout === "signature" || layout === "atelier" ? "text-white/55" : "text-brand-red"
           }`}
         >
-          L'agence en chiffres
+          {textes["commun.chiffres.titre"]}
         </p>
 
         <dl

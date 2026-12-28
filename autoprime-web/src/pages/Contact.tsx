@@ -39,7 +39,7 @@ export default function Contact() {
         return (
             <>
                 <PageHeader page="contact" />
-                <section className="py-16 bg-brand-light">
+                <section className="mobile-contact-feedback py-16 bg-brand-light">
                     <div className="max-w-7xl mx-auto px-4">
                         <div className="bg-green-50 border border-green-400 text-green-700 p-8 rounded-lg text-center max-w-lg mx-auto">
                             <span className="material-symbols-outlined text-4xl mb-2 animate-pulse">check_circle</span>
@@ -71,16 +71,16 @@ export default function Contact() {
             {/* ============================== */}
             {/* BLOC B : CONTENU 2 COLONNES     */}
             {/* ============================== */}
-            <section className="py-16 bg-brand-light relative overflow-hidden">
+            <section className="mobile-contact-content py-16 bg-brand-light relative overflow-hidden">
                 {/* Formes flottantes (animations permanentes) */}
                 <div className="absolute -top-16 -right-16 w-64 h-64 bg-brand-red/15 rounded-full blur-3xl animate-float" aria-hidden="true"></div>
                 <div className="absolute -bottom-20 -left-16 w-72 h-72 bg-brand-blue/15 rounded-full blur-3xl animate-float-slow" style={{ animationDelay: "2s" }} aria-hidden="true"></div>
-                <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-12 relative">
+                <div className="mobile-contact-layout max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-12 relative">
 
                     {/* ============================== */}
                     {/* COLONNE GAUCHE : COORDONNÉES    */}
                     {/* ============================== */}
-                    <div>
+                    <div className="mobile-contact-details">
                         <h2 className="text-2xl font-bold text-text-primary mb-6">
                             Nos Coordonnées
                         </h2>
@@ -159,7 +159,7 @@ export default function Contact() {
                     {/* ============================== */}
                     {/* COLONNE DROITE : FORMULAIRE     */}
                     {/* ============================== */}
-                    <div>
+                    <div className="mobile-contact-form">
                         <h2 className="text-2xl font-bold text-text-primary mb-6">
                             Envoyez-nous un message
                         </h2>

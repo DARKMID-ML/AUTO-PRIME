@@ -47,6 +47,7 @@ export default function Vente() {
     const [localisationsSel, setLocalisationsSel] = useState<string[]>([])
     const [tri, setTri] = useState("recents")
     const [vue, setVue] = useState<"grille" | "liste">("grille")
+    const [filtresOuverts, setFiltresOuverts] = useState(false)
     const [page, setPage] = useState(1)
     const [vehiculeActif, setVehiculeActif] = useState<Vehicule | null>(null)
 
@@ -117,6 +118,7 @@ export default function Vente() {
 
     return (
         <>
+            <main className="mobile-market-page mobile-market-page--sale">
             {/* ============================== */}
             {/* EN-TÊTE (commun aux compositions) */}
             {/* ============================== */}
@@ -128,8 +130,8 @@ export default function Vente() {
             {/* ============================== */}
             {/* BARRE D'OUTILS : VUE + TRI      */}
             {/* ============================== */}
-            <section className="bg-white border-b border-border-standard py-4 px-4">
-                <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <section className="mobile-market-toolbar bg-white border-b border-border-standard py-4 px-4">
+                <div className="mobile-market-toolbar-inner max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     {/* Recherche libre (même champ que la barre de navigation) */}
                     <div className="relative flex-1 sm:max-w-md">
                         <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-xl text-text-muted" aria-hidden="true">search</span>
@@ -200,7 +202,7 @@ export default function Vente() {
             {/* ============================== */}
             {/* CONTENU : FILTRES + GRILLE      */}
             {/* ============================== */}
-            <section className="py-12 px-4 bg-brand-light relative overflow-hidden">
+            <section className="mobile-market-content py-12 px-4 bg-brand-light relative overflow-hidden">
                 {/* Orbes décoratifs réservés aux compositions qui les utilisent. */}
                 {layout !== "atelier" && (
                     <>
@@ -208,23 +210,36 @@ export default function Vente() {
                         <div className="absolute bottom-10 -right-24 w-80 h-80 bg-brand-blue/10 rounded-full blur-3xl animate-float-slow pointer-events-none" aria-hidden="true" />
                     </>
                 )}
-                <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[260px_1fr] gap-8 relative">
+                <div className="mobile-market-layout max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[260px_1fr] gap-8 relative">
 
                     {/* ----------BARRE LATÉRALE DE FILTRES (sticky)----------- */}
-                    <aside className="md:sticky md:top-24 md:self-start bg-white rounded-2xl shadow-card border border-border-light p-5 h-fit">
-                        <div className="flex items-center justify-between mb-5">
+                    <aside className="mobile-filter-panel md:sticky md:top-24 md:self-start bg-white rounded-2xl shadow-card border border-border-light p-5 h-fit">
+                        <div className="mobile-filter-heading flex items-center justify-between mb-5">
                             <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
                                 <span className="material-symbols-outlined text-brand-red animate-bob">filter_alt</span>
                                 Filtres
                             </h2>
-                            <button
-                                onClick={reinitialiser}
-                                className="text-sm text-brand-red hover:text-brand-red-dark font-medium transition-colors"
-                            >
-                                Réinitialiser
-                            </button>
+                            <div className="mobile-filter-actions flex items-center gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setFiltresOuverts(!filtresOuverts)}
+                                    aria-expanded={filtresOuverts}
+                                    aria-controls="filtres-vente"
+                                    className="mobile-filter-toggle inline-flex min-h-11 items-center gap-1 text-sm font-medium text-text-secondary md:hidden"
+                                >
+                                    {filtresOuverts ? "Masquer" : "Afficher"}
+                                    <span className="material-symbols-outlined text-lg" aria-hidden="true">{filtresOuverts ? "expand_less" : "expand_more"}</span>
+                                </button>
+                                <button
+                                    onClick={reinitialiser}
+                                    className="mobile-filter-reset text-sm text-brand-red hover:text-brand-red-dark font-medium transition-colors"
+                                >
+                                    Réinitialiser
+                                </button>
+                            </div>
                         </div>
 
+                        <div id="filtres-vente" className={filtresOuverts ? "block" : "hidden md:block"}>
                         {/* Filtre Marque */}
                         <div className="mb-5">
                             <label htmlFor="filtre-marque" className="block text-sm font-semibold text-text-primary mb-2">
@@ -271,7 +286,7 @@ export default function Vente() {
                         <div className="mb-5">
                             <p className="text-sm font-semibold text-text-primary mb-2">Carburant</p>
                             {carburants.map((c) => (
-                                <label key={c} className="flex items-center gap-2 text-sm text-text-secondary mb-2 cursor-pointer">
+                                <label key={c} className="flex min-h-11 items-center gap-2 text-sm text-text-secondary mb-2 cursor-pointer">
                                     <input
                                         type="checkbox"
                                         checked={carburantsSel.includes(c)}
@@ -290,7 +305,7 @@ export default function Vente() {
                         <div>
                             <p className="text-sm font-semibold text-text-primary mb-2">Localisation</p>
                             {localisations.map((l) => (
-                                <label key={l} className="flex items-center gap-2 text-sm text-text-secondary mb-2 cursor-pointer">
+                                <label key={l} className="flex min-h-11 items-center gap-2 text-sm text-text-secondary mb-2 cursor-pointer">
                                     <input
                                         type="checkbox"
                                         checked={localisationsSel.includes(l)}
@@ -304,16 +319,17 @@ export default function Vente() {
                                 </label>
                             ))}
                         </div>
+                        </div>
                     </aside>
 
                     {/* ----------GRILLE DE VÉHICULES----------- */}
-                    <div>
+                    <div className="mobile-market-results">
                         {visibles.length > 0 ? (
                             <div className={layout === "atelier"
-                                ? "grid grid-cols-1 gap-6 xl:grid-cols-3"
+                                ? "vehicle-results-grid grid grid-cols-1 gap-6 xl:grid-cols-3"
                                 : vue === "liste"
-                                    ? "grid grid-cols-1 gap-8"
-                                    : "grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"}>
+                                    ? "vehicle-results-grid vehicle-results-list grid grid-cols-1 gap-8"
+                                    : "vehicle-results-grid grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"}>
                                 {visibles.map((vehicule) => (
                                     <VehicleCard
                                         key={vehicule.id}
@@ -344,7 +360,7 @@ export default function Vente() {
 
                         {/* ----------PAGINATION----------- */}
                         {totalPages > 1 && (
-                            <div className="flex items-center justify-center gap-2 mt-10">
+                            <div className="mobile-pagination flex items-center justify-center gap-2 mt-10">
                                 <button
                                     onClick={() => setPage(pageActive - 1)}
                                     disabled={pageActive === 1}
@@ -376,6 +392,8 @@ export default function Vente() {
                     </div>
                 </div>
             </section>
+
+            </main>
 
             {/* ----------MODALE DE DÉTAIL----------- */}
             {vehiculeActif && (

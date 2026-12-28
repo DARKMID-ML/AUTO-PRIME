@@ -4,6 +4,7 @@ import { estDev, seDeconnecter, useSession, type Role } from "@/config/auth";
 import { usePages, type ClePage } from "@/config/pages";
 import { useLogos } from "@/config/logo";
 import { SITE } from "@/config/site";
+import ThemeToggle from "@/components/ThemeToggle";
 
 type Entree = {
   to: string;
@@ -158,6 +159,10 @@ export default function AdminLayout() {
           </div>
         ))}
       </nav>
+
+      <div className="px-3 pb-3">
+        <ThemeToggle className="w-full" showLabel />
+      </div>
 
       {/* Compte + sortie */}
       <div className="space-y-3 border-t border-white/10 px-3 py-4">

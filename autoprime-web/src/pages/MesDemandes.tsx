@@ -81,7 +81,7 @@ export default function MesDemandes() {
       {/* En-tête (commun aux compositions) */}
       <PageHeader page="mes-demandes" />
 
-      <section className="py-12 bg-brand-light min-h-[60vh]">
+      <section className="mobile-requests-page py-12 bg-brand-light min-h-[60vh]">
         <div className="max-w-4xl mx-auto px-4 space-y-6">
           {/* Recherche */}
           <form
@@ -89,7 +89,7 @@ export default function MesDemandes() {
               e.preventDefault();
               setRecherche({ nom: nom.trim(), tel: telephone.trim() });
             }}
-            className="bg-white rounded-2xl shadow-card p-5 space-y-4"
+            className="mobile-request-search bg-white rounded-2xl shadow-card p-5 space-y-4"
           >
             <h2 className="font-bold text-text-primary">Retrouver mes demandes</h2>
             <p className="text-sm text-text-muted">
@@ -136,7 +136,7 @@ export default function MesDemandes() {
 
               {/* Demande de location */}
               {mesLocations.map((d) => (
-                <article key={d.id} className="bg-white rounded-2xl shadow-card p-5 space-y-3">
+                <article key={d.id} className="mobile-request-card bg-white rounded-2xl shadow-card p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="font-bold text-text-primary">{d.vehicule}</h3>
@@ -179,7 +179,7 @@ export default function MesDemandes() {
 
               {/* Demande d'essai */}
               {mesEssais.map((d) => (
-                <article key={d.id} className="bg-white rounded-2xl shadow-card p-5 space-y-3">
+                <article key={d.id} className="mobile-request-card bg-white rounded-2xl shadow-card p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="font-bold text-text-primary">
@@ -211,7 +211,7 @@ export default function MesDemandes() {
 
               {/* Sinistres */}
               {mesSinistres.map((s) => (
-                <article key={s.id} className="bg-white rounded-2xl shadow-card p-5 space-y-3">
+                <article key={s.id} className="mobile-request-card bg-white rounded-2xl shadow-card p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="font-bold text-text-primary">

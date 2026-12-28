@@ -2,7 +2,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import { applyTheme, getThemeSettings, THEME_STORAGE_KEY } from './config/theme'
+import { applyTheme, getThemeSettings, THEME_STORAGE_KEY, COLOR_MODE_STORAGE_KEY } from './config/theme'
 import { initialiserAnalytics } from './config/analytics'
 import { chargerParametresSite } from './config/parametresSite'
 import  App  from './App.tsx'
@@ -22,7 +22,7 @@ void chargerParametresSite()
 
 window.addEventListener('autoprime:theme-updated', () => applyTheme())
 window.addEventListener('storage', (event) => {
-  if (!event.key || event.key === THEME_STORAGE_KEY) applyTheme()
+  if (!event.key || event.key === THEME_STORAGE_KEY || event.key === COLOR_MODE_STORAGE_KEY) applyTheme()
 })
 
 createRoot(document.getElementById('root')!).render(

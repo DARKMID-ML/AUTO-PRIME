@@ -6,13 +6,12 @@ import { useVehicules } from "@/hooks/useVehicules"
 import { type Vehicule } from "@/types/vehicule"
 import { useDomaines, useEngagements, useTemoignages } from "@/config/contenu"
 import { useEntreprise } from "@/config/entreprise"
+import { useTextesSite } from "@/config/textesSite"
 import VehicleCard from "@/components/VehicleCard"
 import VehicleModal from "@/components/VehicleModal"
 import SectionTitle from "@/components/SectionTitle"
 import Reveal from "@/components/Reveal"
 import SectionChiffres from "@/components/SectionChiffres"
-
-const ongletsVedettes = ["Tous", "Vente", "Location"] as const
 
 const marquesAffichees = [
   "Toyota", "Mercedes-Benz", "BMW", "Ford", "Hyundai",
@@ -21,16 +20,22 @@ const marquesAffichees = [
 
 /**
  * Composition « Signature » — showroom nocturne.
- * Hero cinématique plein écran, bandeau de marques, sections centrées,
+ * Hero cinématique plein écran, bandeau de marques, rail de véhicules,
  * cartes arrondies et ombres douces.
  */
 export default function HomeSignature() {
   const entreprise = useEntreprise()
+  const textes = useTextesSite()
   const domaineListe = useDomaines()
   const engagements = useEngagements()
   const temoignages = useTemoignages()
-  const [ongletActif, setOngletActif] = useState<(typeof ongletsVedettes)[number]>("Tous")
+  const [ongletActif, setOngletActif] = useState<"Tous" | "Vente" | "Location">("Tous")
   const [vehiculeActif, setVehiculeActif] = useState<Vehicule | null>(null)
+  const ongletsVedettes = [
+    { valeur: "Tous" as const, libelle: textes["signature.vedettes.tous"] },
+    { valeur: "Vente" as const, libelle: textes["signature.vedettes.vente"] },
+    { valeur: "Location" as const, libelle: textes["signature.vedettes.location"] },
+  ]
 
   const { vehicules } = useVehicules()
 
@@ -41,46 +46,49 @@ export default function HomeSignature() {
 
   return (
     <>
-      <main>
+      <main className="home-signature">
         {/* ----------HERO PLEIN ÉCRAN----------- */}
-        <section className="relative min-h-svh flex items-center justify-center overflow-hidden">
+        <section className="signature-hero relative min-h-svh flex items-center justify-center overflow-hidden">
           <AccueilHeroCarousel fallback={ImageHero} className="absolute inset-0 h-full w-full object-cover animate-ken-burns" ariaLabel="Galerie d'accueil Signature" />
-          <div className="absolute inset-0 bg-gradient-to-b from-brand-blue-dark/85 via-brand-blue/60 to-brand-blue-dark/90" aria-hidden="true" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(196,30,58,0.35),transparent_55%)]" aria-hidden="true" />
+          <div className="signature-hero-shade absolute inset-0 bg-gradient-to-b from-brand-blue-dark/85 via-brand-blue/60 to-brand-blue-dark/90" aria-hidden="true" />
+          <div className="signature-hero-accent absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(196,30,58,0.35),transparent_55%)]" aria-hidden="true" />
+          <div className="signature-headlight" aria-hidden="true" />
+          <div className="signature-road-glint" aria-hidden="true" />
 
-          <div className="absolute top-1/4 left-8 w-24 h-24 rounded-full bg-brand-red/30 blur-2xl animate-float" aria-hidden="true" />
-          <div className="absolute top-1/3 right-10 w-36 h-36 rounded-full bg-brand-blue/40 blur-3xl animate-float-slow" aria-hidden="true" />
-          <div className="absolute bottom-44 left-1/4 w-16 h-16 rounded-full bg-white/10 blur-xl animate-float" style={{ animationDelay: "1.5s" }} aria-hidden="true" />
+          <div className="signature-ambient-orb absolute top-1/4 left-8 w-24 h-24 rounded-full bg-brand-red/30 blur-2xl animate-float" aria-hidden="true" />
+          <div className="signature-ambient-orb absolute top-1/3 right-10 w-36 h-36 rounded-full bg-brand-blue/40 blur-3xl animate-float-slow" aria-hidden="true" />
+          <div className="signature-ambient-orb absolute bottom-44 left-1/4 w-16 h-16 rounded-full bg-white/10 blur-xl animate-float" style={{ animationDelay: "1.5s" }} aria-hidden="true" />
 
-          <div className="container mx-auto px-4 relative z-20 text-center pt-24 pb-32">
+          <div className="signature-hero-content container mx-auto px-4 relative z-20 text-center pt-24 pb-32">
             <span className="inline-flex items-center gap-2 glass-dark text-white text-xs md:text-sm font-semibold uppercase tracking-[0.2em] px-5 py-2 rounded-full mb-6 animate-fade-up">
               <span className="relative flex w-2 h-2" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-brand-red opacity-75 animate-ping" />
                 <span className="relative inline-flex w-2 h-2 rounded-full bg-brand-red" />
               </span>
-              {entreprise.adresseVille}, {entreprise.adressePays} — depuis {entreprise.anciennete}
+              <span className="hidden md:inline">{entreprise.adresseVille}, {entreprise.adressePays} — depuis {entreprise.anciennete}</span>
+              <span className="md:hidden">{entreprise.adresseVille}, {entreprise.adressePays} — {entreprise.anciennete}</span>
             </span>
 
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.05] tracking-tight mb-6 animate-fade-up" style={{ animationDelay: "120ms" }}>
-              Votre partenaire{" "}
-              <span className="text-gradient-animated">automobile de confiance</span>
+              <span className="hidden md:inline text-gradient-animated">{textes["signature.hero.titre"]}</span>
+              <span className="md:hidden">{textes["signature.hero.titreMobile"]}</span>
             </h1>
 
             <p className="text-lg md:text-2xl text-gray-200 max-w-3xl mx-auto mb-10 animate-fade-up" style={{ animationDelay: "240ms" }}>
-              Achat, vente, location et importation de véhicules — une expertise complète au service de votre projet.
+              {textes["signature.hero.description"]}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-up" style={{ animationDelay: "360ms" }}>
-              <a href="#services" className="btn-premium animate-pulse-glow text-white font-bold py-4 px-8 rounded-full">
-                Découvrir nos services
+              <a href="#services" className="btn-premium text-white font-bold py-4 px-8 rounded-full">
+                {textes["signature.hero.services"]}
               </a>
               <Link to="/vente" className="btn-ghost text-white font-bold py-4 px-8 rounded-full">
-                Explorer nos véhicules
+                {textes["signature.hero.catalogue"]}
               </Link>
             </div>
           </div>
 
-          <div className="absolute bottom-0 inset-x-0 z-20 px-4 pb-8">
+          <div className="signature-hero-stats absolute bottom-0 inset-x-0 z-20 px-4 pb-8">
             <div className="max-w-5xl mx-auto glass-dark rounded-2xl grid grid-cols-2 md:grid-cols-4 divide-x divide-white/10">
               {entreprise.statistiques.map((stat) => (
                 <div key={stat.id} className="px-4 py-5 text-center">
@@ -102,7 +110,7 @@ export default function HomeSignature() {
         </section>
 
         {/* ---------BANDEAU DES MARQUES----------- */}
-        <div className="bg-brand-blue-dark border-y border-white/10 py-5 overflow-hidden" aria-hidden="true">
+        <div className="signature-brand-strip bg-brand-blue-dark border-y border-white/10 py-5 overflow-hidden" aria-hidden="true">
           <div className="flex w-max items-center gap-12 whitespace-nowrap animate-marquee">
             {[...marquesAffichees, ...marquesAffichees].map((marque, index) => (
               <span key={`${marque}-${index}`} className="flex items-center gap-12 text-white/45 font-bold uppercase tracking-[0.3em] text-sm md:text-base">
@@ -116,7 +124,7 @@ export default function HomeSignature() {
         {/* ---------DOMAINES D'EXPERTISE----------- */}
         <section className="py-20 px-4 md:px-8 lg:px-16 bg-brand-light" id="services">
           <Reveal>
-            <SectionTitle kicker="Notre expertise" titre="Nos Domaines d'Expertise" sousTitre="Découvrez notre expertise dans différents domaines de l'industrie automobile." />
+            <SectionTitle kicker={textes["signature.expertise.kicker"]} titre={textes["signature.expertise.titre"]} sousTitre={textes["signature.expertise.description"]} />
           </Reveal>
           <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
             {domaineListe.map((domaine, index) => (
@@ -130,7 +138,7 @@ export default function HomeSignature() {
                   <h3 className="text-xl font-bold text-text-primary mb-3">{domaine.titre}</h3>
                   <p className="text-text-secondary leading-relaxed flex-grow">{domaine.description}</p>
                   <Link to={domaine.lien} className="group/link text-brand-red hover:text-brand-red-dark font-semibold inline-flex items-center gap-2 mt-6 transition-colors">
-                    En savoir plus
+                    {textes["signature.expertise.lien"]}
                     <span className="material-symbols-outlined text-lg transition-transform group-hover/link:translate-x-1">arrow_forward</span>
                   </Link>
                 </div>
@@ -142,31 +150,31 @@ export default function HomeSignature() {
         {/* ---------VÉHICULES EN VEDETTE----------- */}
         <section className="py-20 px-4 md:px-8 lg:px-16 bg-white">
           <Reveal>
-            <SectionTitle kicker="Catalogue" titre="Véhicules en Vedette" sousTitre="Une sélection de nos véhicules disponibles à la vente et à la location." />
+            <SectionTitle kicker={textes["signature.vedettes.kicker"]} titre={textes["signature.vedettes.titre"]} sousTitre={textes["signature.vedettes.description"]} />
           </Reveal>
 
           <Reveal>
             <div className="flex flex-wrap justify-center gap-3 mb-10">
               {ongletsVedettes.map((onglet) => (
                 <button
-                  key={onglet}
-                  onClick={() => setOngletActif(onglet)}
-                  aria-pressed={ongletActif === onglet}
+                  key={onglet.valeur}
+                  onClick={() => setOngletActif(onglet.valeur)}
+                  aria-pressed={ongletActif === onglet.valeur}
                   className={`text-sm font-bold py-2.5 px-6 rounded-full transition-all duration-300 ${
-                    ongletActif === onglet
+                    ongletActif === onglet.valeur
                       ? "btn-premium text-white"
                       : "bg-brand-surface text-text-secondary border border-border-standard hover:border-brand-red hover:text-brand-red"
                   }`}
                 >
-                  {onglet}
+                  {onglet.libelle}
                 </button>
               ))}
             </div>
           </Reveal>
 
-          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="signature-vehicle-rail mx-auto flex w-full max-w-7xl gap-6 overflow-x-auto px-1 pb-5 snap-x snap-mandatory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-red" role="region" aria-label="Véhicules en vedette" tabIndex={0}>
             {vedettes.map((vehicule, index) => (
-              <Reveal key={vehicule.id} delay={(index % 3) * 100}>
+              <Reveal key={vehicule.id} className="signature-vehicle-item shrink-0 snap-start" delay={(index % 3) * 100}>
                 <VehicleCard vehicule={vehicule} onVoirDetails={setVehiculeActif} />
               </Reveal>
             ))}
@@ -175,10 +183,10 @@ export default function HomeSignature() {
           <Reveal>
             <div className="text-center mt-12 flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/vente" className="btn-premium text-white font-bold py-3 px-8 rounded-full">
-                Voir tous les véhicules à vendre
+                {textes["signature.vedettes.venteLien"]}
               </Link>
               <Link to="/location" className="border-2 border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white font-bold py-3 px-8 rounded-full transition-colors">
-                Voir les véhicules en location
+                {textes["signature.vedettes.locationLien"]}
               </Link>
             </div>
           </Reveal>
@@ -191,7 +199,7 @@ export default function HomeSignature() {
           <div className="hidden lg:block absolute top-16 right-8 w-64 h-64 rounded-full border-2 border-dashed border-white/10 animate-spin-slow" aria-hidden="true" />
           <div className="relative max-w-7xl mx-auto">
             <Reveal>
-              <SectionTitle sombre kicker="Nos engagements" titre="Pourquoi Nous Choisir" sousTitre={`Quatre raisons qui font la confiance de nos clients ${entreprise.anciennete}.`} />
+              <SectionTitle sombre kicker={textes["signature.engagements.kicker"]} titre={textes["signature.engagements.titre"]} sousTitre={textes["signature.engagements.description"].replace("{anciennete}", entreprise.anciennete)} />
             </Reveal>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {engagements.map((valeur, index) => (
@@ -217,7 +225,7 @@ export default function HomeSignature() {
         {/* ---------TÉMOIGNAGES CLIENTS----------- */}
         <section className="py-20 px-4 md:px-8 lg:px-16 bg-brand-light">
           <Reveal>
-            <SectionTitle kicker="Ils nous font confiance" titre="Témoignages Clients" sousTitre="L'avis de nos clients est notre meilleure réputation." />
+            <SectionTitle kicker={textes["signature.temoignages.kicker"]} titre={textes["signature.temoignages.titre"]} sousTitre={textes["signature.temoignages.description"]} />
           </Reveal>
           <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
             {temoignages.map((avis, index) => (
@@ -237,7 +245,7 @@ export default function HomeSignature() {
                     </span>
                     <div>
                       <p className="font-bold text-text-primary text-sm">{avis.nom}</p>
-                      <p className="text-text-muted text-xs">Client vérifié</p>
+                      <p className="text-text-muted text-xs">{textes["signature.temoignages.verifie"]}</p>
                     </div>
                   </figcaption>
                 </figure>
@@ -251,14 +259,14 @@ export default function HomeSignature() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(255,255,255,0.15),transparent_50%)]" aria-hidden="true" />
           <Reveal>
             <div className="max-w-3xl mx-auto text-center relative">
-              <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">Prêt à trouver votre prochain véhicule ?</h2>
-              <p className="text-white/90 text-lg mb-8">Notre équipe est à votre écoute pour concrétiser votre projet — achat, location ou importation.</p>
+              <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">{textes["signature.cta.titre"]}</h2>
+              <p className="text-white/90 text-lg mb-8">{textes["signature.cta.description"]}</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link to="/contact" className="bg-white text-brand-red hover:bg-gray-100 font-bold py-4 px-8 rounded-full transition-colors">
-                  Contacter un expert
+                  {textes["signature.cta.contact"]}
                 </Link>
                 <Link to="/vente" className="btn-ghost text-white font-bold py-4 px-8 rounded-full">
-                  Voir le catalogue
+                  {textes["signature.cta.catalogue"]}
                 </Link>
               </div>
             </div>

@@ -6,6 +6,7 @@ import { useEntreprise } from "@/config/entreprise";
 import { NAV_CTA, useNavLinks } from "@/config/nav";
 import LienMesDemandes from "@/components/LienMesDemandes";
 import MenuServices from "@/components/navbars/MenuServices";
+import ThemeToggle from "@/components/ThemeToggle";
 
 /**
  * Composition « Signature » — barre de navigation en verre flottant.
@@ -63,14 +64,15 @@ export default function NavbarSignature() {
             />
           </div>
 
-          <div className="hidden md:block">
+          <div className="hidden items-center gap-3 md:flex">
+            <ThemeToggle />
             <Link to={NAV_CTA.to} className="btn-premium inline-block text-white font-bold py-2.5 px-5 rounded-full">
               {NAV_CTA.name}
             </Link>
           </div>
 
           <div className="md:hidden">
-            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 text-text-primary" aria-expanded={isMenuOpen} aria-label="Ouvrir le menu">
+            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 text-text-primary" aria-expanded={isMenuOpen} aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}>
               <span className="material-symbols-outlined text-3xl">{isMenuOpen ? "close" : "menu"}</span>
             </button>
           </div>
@@ -78,7 +80,7 @@ export default function NavbarSignature() {
       </div>
 
       {isMenuOpen && (
-        <div className="md:hidden glass border-t border-border-standard animate-fade-in">
+        <div id="menu-mobile-signature" className="signature-mobile-menu md:hidden glass border-t border-border-standard animate-fade-in">
           <div className="px-4 pt-2 pb-4 space-y-1">
             {navLinks.map((link) => link.sousLiens ? (
               <MenuServices key={link.to} parent={link} pages={link.sousLiens} variante="signature" mobile onNavigate={() => setIsMenuOpen(false)} />
@@ -96,6 +98,7 @@ export default function NavbarSignature() {
               className="block px-3 py-2 text-base font-medium text-text-primary hover:text-brand-red transition-colors"
               onClick={() => setIsMenuOpen(false)}
             />
+            <ThemeToggle className="mt-3 w-full" showLabel />
             <Link
               to={NAV_CTA.to}
               onClick={() => setIsMenuOpen(false)}

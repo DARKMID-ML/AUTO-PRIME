@@ -60,7 +60,7 @@ export default function PageHeader({ page, meta, action, image }: PageHeaderProp
 
   if (layout === "catalogue") {
     return (
-      <section className="site-nav-offset border-b-4 border-brand-red bg-white text-text-primary">
+      <section className="public-page-header public-page-header--catalogue site-nav-offset border-b-4 border-brand-red bg-white text-text-primary">
         <div className="mx-auto max-w-7xl px-4">
           <div className="flex items-center gap-2 border-b border-black/10 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">
             <Link to="/" className="transition-colors hover:text-brand-red">
@@ -90,7 +90,7 @@ export default function PageHeader({ page, meta, action, image }: PageHeaderProp
 
   if (layout === "atelier") {
     return (
-      <section className="site-nav-offset border-b-2 border-[color:var(--at-ink)] bg-[color:var(--at-paper)] text-text-primary">
+      <section className="public-page-header public-page-header--atelier site-nav-offset border-b-2 border-[color:var(--at-ink)] bg-[color:var(--at-paper)] text-text-primary">
         <div className="mx-auto max-w-[92rem] px-5">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-[color:var(--at-line)] py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
             <span className="flex items-center gap-2">
@@ -130,7 +130,7 @@ export default function PageHeader({ page, meta, action, image }: PageHeaderProp
   }
 
   return (
-    <section className="site-nav-offset relative overflow-hidden bg-gradient-to-br from-brand-blue-dark via-brand-blue-dark to-brand-blue pb-14 text-white">
+    <section className="public-page-header public-page-header--signature site-nav-offset relative overflow-hidden bg-gradient-to-br from-brand-blue-dark via-brand-blue-dark to-brand-blue pb-14 text-white">
       {image && (
         <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" aria-hidden="true" />
       )}

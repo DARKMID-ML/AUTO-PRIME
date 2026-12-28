@@ -1,12 +1,14 @@
 import { useSearchParams } from "react-router-dom"
 import AdminPages from "@/pages/admin/AdminPages"
 import AdminServices from "@/pages/admin/AdminServices"
+import AdminSiteTexts from "@/pages/admin/AdminSiteTexts"
 
-type Vue = "services" | "pages"
+type Vue = "services" | "pages" | "textes"
 
 export default function AdminSiteContent() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const vue: Vue = searchParams.get("vue") === "pages" ? "pages" : "services"
+  const vueParam = searchParams.get("vue")
+  const vue: Vue = vueParam === "pages" || vueParam === "textes" ? vueParam : "services"
 
   function changerVue(nouvelleVue: Vue) {
     setSearchParams({ vue: nouvelleVue }, { preventScrollReset: true })
@@ -20,7 +22,7 @@ export default function AdminSiteContent() {
           Pages et services
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-text-secondary">
-          Gérez les services, leurs pages de présentation et les autres pages du site depuis un seul endroit.
+          Gérez les services, les pages et les textes éditoriaux du site depuis un seul endroit.
         </p>
       </header>
 
@@ -49,10 +51,22 @@ export default function AdminSiteContent() {
           <span className="material-symbols-outlined text-[19px]" aria-hidden="true">article</span>
           Pages du site
         </button>
+        <button
+          id="onglet-textes"
+          type="button"
+          role="tab"
+          aria-selected={vue === "textes"}
+          aria-controls="panneau-contenu-site"
+          onClick={() => changerVue("textes")}
+          className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red ${vue === "textes" ? "border-brand-red text-brand-red" : "border-transparent text-text-secondary hover:border-border-standard hover:text-text-primary"}`}
+        >
+          <span className="material-symbols-outlined text-[19px]" aria-hidden="true">edit_note</span>
+          Textes des pages
+        </button>
       </div>
 
-      <section id="panneau-contenu-site" role="tabpanel" aria-labelledby={vue === "services" ? "onglet-services" : "onglet-pages"}>
-        {vue === "services" ? <AdminServices compact /> : <AdminPages compact />}
+      <section id="panneau-contenu-site" role="tabpanel" aria-labelledby={vue === "services" ? "onglet-services" : vue === "pages" ? "onglet-pages" : "onglet-textes"}>
+        {vue === "services" ? <AdminServices compact /> : vue === "pages" ? <AdminPages compact /> : <AdminSiteTexts />}
       </section>
     </div>
   )

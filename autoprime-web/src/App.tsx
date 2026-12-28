@@ -48,10 +48,14 @@ function ChargementAdmin() {
 
 // Layout du site public : Navbar + page + Footer
 function PublicLayout() {
+  const { pathname } = useLocation()
+
   return (
     <>
       <Navbar />
-      <Outlet />
+      <div key={pathname} className="public-route-motion">
+        <Outlet />
+      </div>
       <Footer />
     </>
   )

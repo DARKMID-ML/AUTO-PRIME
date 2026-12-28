@@ -47,8 +47,8 @@ export default function VehicleCard({ vehicule, onVoirDetails }: VehicleCardProp
   if (layout === "catalogue") return <CarteCatalogue {...props} />
 
   return (
-    <div className="group bg-white rounded-2xl shadow-card hover:shadow-premium transition-all duration-300 overflow-hidden border border-border-light hover:-translate-y-1.5">
-      <div className="relative overflow-hidden card-shine">
+    <div className="vehicle-card vehicle-card--signature group bg-white rounded-2xl shadow-card hover:shadow-premium transition-all duration-300 overflow-hidden border border-border-light hover:-translate-y-1.5">
+      <div className="vehicle-card-media relative overflow-hidden card-shine">
         <img
           src={vehicule.image}
           alt={`${vehicule.marque} ${vehicule.model}`}
@@ -63,39 +63,51 @@ export default function VehicleCard({ vehicule, onVoirDetails }: VehicleCardProp
         </span>
       </div>
 
-      <div className="p-5">
-        <p className="text-brand-blue text-xs font-bold uppercase tracking-widest mb-1">{vehicule.marque}</p>
-        <h3 className="text-text-primary text-lg font-bold mb-2 group-hover:text-brand-red transition-colors">{vehicule.model}</h3>
+      <div className="vehicle-card-content p-5">
+        <p className="vehicle-card-brand text-brand-blue text-xs font-bold uppercase tracking-widest mb-1">{vehicule.marque}</p>
+        <h3 className="vehicle-card-title text-text-primary text-lg font-bold mb-2 group-hover:text-brand-red transition-colors">{vehicule.model}</h3>
 
-        <div className="flex items-center text-text-muted text-sm mb-3">
-          <span className="material-symbols-outlined text-sm mr-1">calendar_today</span>
-          {vehicule.annee}
-          <span className="mx-2">•</span>
-          <span className="material-symbols-outlined text-sm mr-1">location_on</span>
-          {vehicule.localisation}
+        <div className="vehicle-card-meta flex items-center text-text-muted text-sm mb-3">
+          <span className="vehicle-card-meta-item inline-flex items-center">
+            <span className="material-symbols-outlined text-sm mr-1" aria-hidden="true">calendar_today</span>
+            <span>{vehicule.annee}</span>
+          </span>
+          <span className="vehicle-card-divider mx-2" aria-hidden="true">•</span>
+          <span className="vehicle-card-meta-item inline-flex items-center">
+            <span className="material-symbols-outlined text-sm mr-1" aria-hidden="true">location_on</span>
+            <span>{vehicule.localisation}</span>
+          </span>
         </div>
 
         {vehicule.service === "Location" ? (
-          <div className="flex items-center text-text-muted text-sm mb-4">
-            <span className="material-symbols-outlined text-sm mr-1">event_seat</span>
-            {vehicule.places}
-            <span className="mx-2">•</span>
-            <span className="material-symbols-outlined text-sm mr-1">ac_unit</span>
-            Clim. : {vehicule.climatisation}
+          <div className="vehicle-card-meta vehicle-card-specs flex items-center text-text-muted text-sm mb-4">
+            <span className="vehicle-card-meta-item inline-flex items-center">
+              <span className="material-symbols-outlined text-sm mr-1" aria-hidden="true">event_seat</span>
+              <span>{vehicule.places}</span>
+            </span>
+            <span className="vehicle-card-divider mx-2" aria-hidden="true">•</span>
+            <span className="vehicle-card-meta-item inline-flex items-center">
+              <span className="material-symbols-outlined text-sm mr-1" aria-hidden="true">ac_unit</span>
+              <span>Clim. : {vehicule.climatisation}</span>
+            </span>
           </div>
         ) : (
-          <div className="flex items-center text-text-muted text-sm mb-4">
-            <span className="material-symbols-outlined text-sm mr-1">speed</span>
-            {vehicule.km}
-            <span className="mx-2">•</span>
-            <span className="material-symbols-outlined text-sm mr-1">local_gas_station</span>
-            {vehicule.carburant}
+          <div className="vehicle-card-meta vehicle-card-specs flex items-center text-text-muted text-sm mb-4">
+            <span className="vehicle-card-meta-item inline-flex items-center">
+              <span className="material-symbols-outlined text-sm mr-1" aria-hidden="true">speed</span>
+              <span>{vehicule.km}</span>
+            </span>
+            <span className="vehicle-card-divider mx-2" aria-hidden="true">•</span>
+            <span className="vehicle-card-meta-item inline-flex items-center">
+              <span className="material-symbols-outlined text-sm mr-1" aria-hidden="true">local_gas_station</span>
+              <span>{vehicule.carburant}</span>
+            </span>
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3 border-t border-border-light pt-4">
+        <div className="vehicle-card-actions flex items-center justify-between gap-3 border-t border-border-light pt-4">
           {afficherPrix && (
-            <div>
+            <div className="vehicle-card-price">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
                 {vehicule.service === "Location" ? "Tarif journalier" : "Prix"}
               </p>
@@ -141,8 +153,8 @@ function CarteAtelier({ vehicule, onVoirDetails, afficherPrix }: CarteProps) {
         ]
 
   return (
-    <article className={`flex h-full flex-col overflow-hidden rounded-template border ${regle} border-t-2 border-t-[color:var(--at-ink,#171a1c)] bg-[color:var(--at-paper,#ece7dd)] ${encre}`}>
-      <figure className={`relative aspect-[16/10] min-w-0 bg-white ${regle}`}>
+    <article className={`vehicle-card vehicle-card--atelier flex h-full flex-col overflow-hidden rounded-template border ${regle} border-t-2 border-t-[color:var(--at-ink,#171a1c)] bg-[color:var(--at-paper,#ece7dd)] ${encre}`}>
+      <figure className={`vehicle-card-media relative aspect-[16/10] min-w-0 bg-white ${regle}`}>
           <Link
             to={`/vehicule/${vehicule.id}`}
             aria-label={`Ouvrir la fiche complète du ${vehicule.marque} ${vehicule.model}`}
@@ -161,7 +173,7 @@ function CarteAtelier({ vehicule, onVoirDetails, afficherPrix }: CarteProps) {
           </span>
       </figure>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-6">
+      <div className="vehicle-card-content flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] opacity-80">
               {vehicule.marque} <span aria-hidden="true">/</span> {vehicule.type}
@@ -169,9 +181,9 @@ function CarteAtelier({ vehicule, onVoirDetails, afficherPrix }: CarteProps) {
             <h3 className="mt-2 font-heading text-3xl leading-tight tracking-[-0.01em] sm:text-4xl">
               {vehicule.marque} {vehicule.model}
             </h3>
-            <p className="mt-4 max-w-2xl text-base leading-7 opacity-75">{vehicule.description}</p>
+            <p className="vehicle-card-description mt-4 max-w-2xl text-base leading-7 opacity-75">{vehicule.description}</p>
 
-            <dl className={`mt-6 grid grid-cols-1 gap-x-8 gap-y-3 border-y ${regle} py-4 text-sm sm:grid-cols-2 sm:text-base`}>
+            <dl className={`vehicle-card-specs mt-6 grid grid-cols-1 gap-x-8 gap-y-3 border-y ${regle} py-4 text-sm sm:grid-cols-2 sm:text-base`}>
               {caracteristiques.map(([libelle, valeur]) => (
                 <div key={libelle} className="flex min-w-0 items-baseline justify-between gap-3">
                   <dt className="shrink-0 opacity-70">{libelle}</dt>
@@ -181,9 +193,9 @@ function CarteAtelier({ vehicule, onVoirDetails, afficherPrix }: CarteProps) {
             </dl>
           </div>
 
-          <div className={`mt-6 flex flex-wrap items-end justify-between gap-4 border-t ${regle} pt-5`}>
+          <div className={`vehicle-card-actions mt-6 flex flex-wrap items-end justify-between gap-4 border-t ${regle} pt-5`}>
             {afficherPrix && (
-              <div>
+              <div className="vehicle-card-price">
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] opacity-70">
                   {vehicule.service === "Location" ? "Tarif journalier" : "Prix"}
                 </p>
@@ -229,8 +241,8 @@ function CarteCatalogue({ vehicule, onVoirDetails, afficherPrix }: CarteProps) {
         ]
 
   return (
-    <article className="group flex h-full flex-col rounded-template border border-black/10 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-brand-red/50 hover:shadow-[0_18px_40px_-30px_rgba(15,23,42,0.45)]">
-      <div className="catalogue-card-media relative overflow-hidden">
+    <article className="vehicle-card vehicle-card--catalogue group flex h-full flex-col rounded-template border border-black/10 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-brand-red/50 hover:shadow-[0_18px_40px_-30px_rgba(15,23,42,0.45)]">
+      <div className="vehicle-card-media catalogue-card-media relative overflow-hidden">
         <img
           src={vehicule.image}
           alt={`${vehicule.marque} ${vehicule.model}`}
@@ -246,11 +258,11 @@ function CarteCatalogue({ vehicule, onVoirDetails, afficherPrix }: CarteProps) {
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-red">{vehicule.marque}</p>
-        <h3 className="mt-1 text-xl font-bold leading-tight text-text-primary transition-colors duration-200 group-hover:text-brand-red">{vehicule.model}</h3>
+      <div className="vehicle-card-content flex flex-1 flex-col p-4">
+        <p className="vehicle-card-brand text-[11px] font-bold uppercase tracking-[0.16em] text-brand-red">{vehicule.marque}</p>
+        <h3 className="vehicle-card-title mt-1 text-xl font-bold leading-tight text-text-primary transition-colors duration-200 group-hover:text-brand-red">{vehicule.model}</h3>
 
-        <dl className="mt-3 divide-y divide-black/5 border-y border-black/10 text-[13px]">
+        <dl className="vehicle-card-specs mt-3 divide-y divide-black/5 border-y border-black/10 text-[13px]">
           {lignes.map(([libelle, valeur]) => (
             <div key={libelle} className="flex items-center justify-between py-1.5">
               <dt className="text-text-muted">{libelle}</dt>
@@ -259,9 +271,9 @@ function CarteCatalogue({ vehicule, onVoirDetails, afficherPrix }: CarteProps) {
           ))}
         </dl>
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+        <div className="vehicle-card-actions mt-auto flex items-end justify-between gap-3 pt-4">
           {afficherPrix && (
-            <div>
+            <div className="vehicle-card-price">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
                 {vehicule.service === "Location" ? "Tarif / jour" : "Prix TTC"}
               </p>
